@@ -18,6 +18,7 @@ import { Spinner } from "../common/Spinner";
 import ImageViewModal from "./ImageViewModal";
 import EditCollectionModal from "./EditCollectionModal";
 import DeleteCollectionModal from "./DeleteCollectionModal";
+import RemoveCollectionObjectModal from "./RemoveCollectionObjectModal";
 import SlideShowModal from "./SlideShowModal";
 import SlideShowOverlay from "./SlideShowOverlay";
 
@@ -92,6 +93,7 @@ export function CurateCollectionPage({
   // Modal state
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [objectToRemove, setObjectToRemove] = useState<CollectionObject | null>(null);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [imageViewUrl, setImageViewUrl] = useState<string | null>(null);
 
@@ -178,17 +180,12 @@ export function CurateCollectionPage({
 
   const handleRemove = useCallback(
     async (object: CollectionObject) => {
-      if (!window.confirm(`Remove "${object.name || "this item"}" from the collection?`)) return;
-      try {
-        const formData = new FormData();
-        formData.append("collection_uuid", collection.uuid);
-        formData.append("object_uuid", object.uuid);
-        await axios.post(urls.removeObject, formData);
-        setObjects(prev => prev.filter(o => o.uuid !== object.uuid));
-        setPaginator(prev => (prev ? { ...prev, count: Math.max(prev.count - 1, 0) } : prev));
-      } catch (err) {
-        console.error("Error removing object:", err);
-      }
+      const formData = new FormData();
+      formData.append("collection_uuid", collection.uuid);
+      formData.append("object_uuid", object.uuid);
+      await axios.post(urls.removeObject, formData);
+      setObjects(prev => prev.filter(o => o.uuid !== object.uuid));
+      setPaginator(prev => (prev ? { ...prev, count: Math.max(prev.count - 1, 0) } : prev));
     },
     [collection.uuid, urls.removeObject]
   );
@@ -422,7 +419,7 @@ export function CurateCollectionPage({
               onReorder={handleReorder}
               onLoadMore={handleLoadMore}
               onThumbClick={handleThumbClick}
-              onRemove={handleRemove}
+              onRemove={setObjectToRemove}
               onTagClick={handleTagClick}
               onFileDrop={handleFileDrop}
               onClearFilter={handleClearFilter}
@@ -447,6 +444,15 @@ export function CurateCollectionPage({
         deleteUrl={urls.deleteCollection}
         collectionName={collection.name}
       />
+
+      {objectToRemove && (
+        <RemoveCollectionObjectModal
+          key={objectToRemove.uuid}
+          object={objectToRemove}
+          onClose={() => setObjectToRemove(null)}
+          onConfirm={handleRemove}
+        />
+      )}
 
       <SlideShowModal
         open={slideshowOpen}
