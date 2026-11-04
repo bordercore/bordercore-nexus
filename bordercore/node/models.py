@@ -233,6 +233,7 @@ class Node(TimeStampedModel):
         """
         self.populate_names()
         self.populate_bookmark_info()
+        self.populate_drill_info()
         return json.dumps(self.layout)
 
     def populate_names(self) -> None:
@@ -275,6 +276,11 @@ class Node(TimeStampedModel):
                         row["name"] = info["name"]
                         if "count" in info:
                             row["count"] = info["count"]
+
+    def populate_drill_info(self) -> None:
+        """Populate current statistics for tag-based drill components."""
+        from node.drills import populate_drill_info
+        populate_drill_info(self)
 
     def populate_bookmark_info(self) -> None:
         """Hydrate bookmark cards in one owner-scoped query, including tombstones."""

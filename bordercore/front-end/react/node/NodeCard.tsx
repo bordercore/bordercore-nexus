@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import type { NodeListItem } from "./types";
 import { ageTone, fmtDate, relDate } from "./nodeListUtils";
 
@@ -30,10 +30,30 @@ interface NodeCardProps {
   detailUrl: string;
 }
 
+function NodeBackground({ images }: { images: string[] }) {
+  const [index, setIndex] = useState(0);
+  if (!images[index]) return null;
+  return (
+    <div className="nl-card-background" aria-hidden="true">
+      <img
+        key={images[index]}
+        src={images[index]}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        onError={() => setIndex(value => value + 1)}
+      />
+    </div>
+  );
+}
+
 export function NodeCard({ node, dense, detailUrl }: NodeCardProps) {
   const tone = ageTone(node.modified);
   const isEmpty = node.collection_count === 0 && node.todo_count === 0;
   const classes = ["nl-card"];
+  const backgrounds = node.background_images || [];
+  if (backgrounds.length) classes.push("has-background");
   if (dense) classes.push("dense");
   if (node.pinned) classes.push("pinned");
   if (isEmpty) classes.push("empty");
@@ -50,6 +70,9 @@ export function NodeCard({ node, dense, detailUrl }: NodeCardProps) {
       style={style}
       href={detailUrl}
     >
+      {backgrounds.length > 0 && (
+        <NodeBackground key={backgrounds.join("|")} images={backgrounds} />
+      )}
       <div className="nl-rail" aria-hidden="true" />
 
       <header className="nl-card-head">

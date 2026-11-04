@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
 import DrillOverviewPage from "./DrillOverviewPage";
 import type { DrillPayload } from "./types";
 
@@ -168,6 +168,35 @@ describe("DrillOverviewPage", () => {
     // Form action points at startStudySession.
     const form = document.querySelector(`form[action="${payload.urls.startStudySession}"]`);
     expect(form).not.toBeNull();
+  });
+
+  it("opens a prefilled tag dialog and waits for an explicit start", async () => {
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
+    await act(async () => {
+      render(<DrillOverviewPage payload={{ ...payload, initialStudyTag: "c & assembly / cpu" }} />);
+    });
+    const dialog = screen.getByRole("dialog", { name: "start study session" });
+    expect(within(dialog).getByRole("radio", { name: /Pick one or more tags/ })).toBeChecked();
+    expect(within(dialog).getByText("c & assembly / cpu")).toBeInTheDocument();
+    const data = new FormData(dialog as HTMLFormElement);
+    expect(data.get("study_method")).toBe("tag");
+    expect(data.get("tags")).toBe("c & assembly / cpu");
+    expect(data.get("filter")).toBe("review");
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "start session" }));
+    expect(submit).toHaveBeenCalledOnce();
+    submit.mockRestore();
+  });
+
+  it("can cancel the prefilled dialog without starting a session", async () => {
+    const submit = vi.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
+    await act(async () => {
+      render(<DrillOverviewPage payload={{ ...payload, initialStudyTag: "6502 opcodes" }} />);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(submit).not.toHaveBeenCalled();
+    submit.mockRestore();
   });
 
   describe("keyboard shortcuts", () => {

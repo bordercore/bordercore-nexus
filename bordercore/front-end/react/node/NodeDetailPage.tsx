@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPlus,
   faBookmark,
+  faBrain,
   faPencilAlt,
   faImage,
   faQuoteRight,
@@ -52,6 +53,8 @@ import NodeCollectionModal, { CollectionSettings } from "./NodeCollectionModal";
 import NodeNote from "./NodeNote";
 import NodeNoteModal from "./NodeNoteModal";
 import NodeTodoList, { NodeTodoListHandle } from "./NodeTodoList";
+import NodeDrill from "./NodeDrill";
+import NodeDrillModal from "./NodeDrillModal";
 import NodeBookmark from "./NodeBookmark";
 import NodeBookmarkModal from "./NodeBookmarkModal";
 import NodeImage from "./NodeImage";
@@ -62,6 +65,7 @@ import NodeNode from "./NodeNode";
 import NodeNodeModal from "./NodeNodeModal";
 import EditNodeModal from "./EditNodeModal";
 import type {
+  DrillLayoutItem,
   BookmarkLayoutItem,
   Layout,
   LayoutItem,
@@ -106,6 +110,9 @@ interface NodeDetailUrls {
   createTodo: string;
   editTodoTemplate: string;
   tagSearch: string;
+  saveDrill: string;
+  searchDrillTags: string;
+  drillInfo: string;
   saveBookmark: string;
   searchBookmarks: string;
   refreshBookmark: string;
@@ -219,6 +226,11 @@ export default function NodeDetailPage({
     return pointerCollisions.length > 0 ? pointerCollisions : rectIntersection(args);
   }, []);
 
+  const [drillModal, setDrillModal] = useState<{ open: boolean; item: DrillLayoutItem | null }>({
+    open: false,
+    item: null,
+  });
+
   const [bookmarkModal, setBookmarkModal] = useState<{
     open: boolean;
     item: BookmarkLayoutItem | null;
@@ -291,6 +303,7 @@ export default function NodeDetailPage({
       notes: flat.filter(i => i.type === "note").length,
       todos: flat.filter(i => i.type === "todo").length,
       quotes: flat.filter(i => i.type === "quote").length,
+      drills: flat.filter(i => i.type === "drill").length,
       bookmarks: flat.filter(i => i.type === "bookmark").length,
       nodes: flat.filter(i => i.type === "node").length,
     };
@@ -715,6 +728,19 @@ export default function NodeDetailPage({
         );
       }
 
+      case "drill":
+        return (
+          <NodeDrill
+            key={key}
+            item={item}
+            nodeUuid={nodeUuid}
+            infoUrl={urls.drillInfo}
+            removeUrl={urls.removeComponent}
+            onEdit={() => setDrillModal({ open: true, item })}
+            onLayout={handleEditLayout}
+          />
+        );
+
       case "bookmark":
         return (
           <NodeBookmark
@@ -809,6 +835,16 @@ export default function NodeDetailPage({
     hint: string;
     onClick: () => void;
   }> = [
+    {
+      key: "drill",
+      icon: faBrain,
+      label: "Drill",
+      hint: "study cards and progress for a tag",
+      onClick: () => {
+        setShowAddMenu(false);
+        setDrillModal({ open: true, item: null });
+      },
+    },
     {
       key: "bookmark",
       icon: faBookmark,
@@ -998,6 +1034,11 @@ export default function NodeDetailPage({
             <span className="nd-chip">
               <FontAwesomeIcon icon={faSquareCheck} /> {stats.todos} todo lists
             </span>
+            {stats.drills > 0 && (
+              <span className="nd-chip">
+                <FontAwesomeIcon icon={faBrain} /> {stats.drills} drills
+              </span>
+            )}
             {stats.bookmarks > 0 && (
               <span className="nd-chip">
                 <FontAwesomeIcon icon={faBookmark} /> {stats.bookmarks} bookmarks
@@ -1060,6 +1101,18 @@ export default function NodeDetailPage({
         </DndContext>
 
         {/* Modals */}
+        <NodeDrillModal
+          open={drillModal.open}
+          item={drillModal.item}
+          nodeUuid={nodeUuid}
+          saveUrl={urls.saveDrill}
+          searchUrl={`${urls.searchDrillTags}?query=`}
+          onClose={() => setDrillModal({ open: false, item: null })}
+          onSaved={nextLayout => {
+            handleEditLayout(nextLayout);
+            flash("Drill saved");
+          }}
+        />
         <NodeBookmarkModal
           open={bookmarkModal.open}
           item={bookmarkModal.item}

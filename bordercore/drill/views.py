@@ -162,8 +162,16 @@ class DrillListView(LoginRequiredMixin, ListView):
             }
 
         page_title = "Drill"
+        # A node card can open the existing study dialog with an owned tag.
+        # This only supplies form defaults; starting a session remains explicit.
+        requested_tag = self.request.GET.get("study_tag")
+        initial_study_tag = (
+            Tag.objects.filter(user=user, name=requested_tag).values_list("name", flat=True).first()
+            if requested_tag else None
+        )
         payload = {
             "title": page_title,
+            "initialStudyTag": initial_study_tag,
             "urls": {
                 "drillList": reverse("drill:list"),
                 "drillAdd": reverse("drill:add"),

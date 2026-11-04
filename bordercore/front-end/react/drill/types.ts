@@ -92,6 +92,7 @@ export interface RecentResponse {
 
 export interface DrillPayload {
   title: string;
+  initialStudyTag?: string | null;
   urls: DrillUrls;
   session: SessionPayload | null;
   studyScope: StudyScopeItem[];

@@ -7,6 +7,7 @@ export interface NodeListItem {
   collection_count: number;
   todo_count: number;
   pinned?: boolean;
+  background_images?: string[];
 }
 
 export type NodeSort = "modified" | "name" | "coll" | "todos";
@@ -109,6 +110,23 @@ export interface BookmarkLayoutItem {
   } | null;
 }
 
+export interface DrillInfo {
+  name: string;
+  total: number;
+  due: number;
+  retained: number;
+  intervals: number[];
+  study_url: string;
+  study_setup_url: string;
+}
+
+export interface DrillLayoutItem {
+  type: "drill";
+  uuid: string;
+  tag_id: number;
+  drill: DrillInfo | null;
+}
+
 export type LayoutItem =
   | CollectionLayoutItem
   | NoteLayoutItem
@@ -116,7 +134,8 @@ export type LayoutItem =
   | ImageLayoutItem
   | QuoteLayoutItem
   | NodeLayoutItem
-  | BookmarkLayoutItem;
+  | BookmarkLayoutItem
+  | DrillLayoutItem;
 
 // Layout is array of 3 columns, each containing array of items
 export type Layout = [LayoutItem[], LayoutItem[], LayoutItem[]];

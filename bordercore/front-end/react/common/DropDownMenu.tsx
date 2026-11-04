@@ -23,6 +23,7 @@ interface Link {
 }
 
 interface DropDownMenuProps {
+  triggerLabel?: string;
   links?: Link[];
   direction?: string;
   showTarget?: boolean;
@@ -38,6 +39,7 @@ export interface DropDownMenuHandle {
 
 export const DropDownMenu = forwardRef<DropDownMenuHandle, DropDownMenuProps>(function DropDownMenu(
   {
+    triggerLabel,
     links = [],
     direction = "dropend",
     showTarget = true,
@@ -78,7 +80,10 @@ export const DropDownMenu = forwardRef<DropDownMenuHandle, DropDownMenuProps>(fu
   };
 
   const trigger = (
-    <div className={`dropdown-trigger ${showTarget ? "dropdownmenu" : ""}`}>
+    <div
+      className={`dropdown-trigger ${showTarget ? "dropdownmenu" : ""}`}
+      aria-label={triggerLabel}
+    >
       <div className="flex items-center justify-center h-full w-full cursor-pointer">
         {iconSlot || <FontAwesomeIcon icon={faEllipsisV} />}
       </div>

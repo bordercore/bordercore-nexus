@@ -80,6 +80,7 @@ class NodeListView(LoginRequiredMixin, ListView, FormMixin):
                 "collection_count": node.collection_count,
                 "todo_count": node.todo_count,
                 "pinned": node.is_pinned,
+                "background_images": node.background_images,
             }
             for node in context["object_list"]
         ]
@@ -128,6 +129,7 @@ class NodeDetailView(LoginRequiredMixin, UserScopedQuerysetMixin, DetailView):
         self.object.populate_names()
         self.object.populate_image_info()
         self.object.populate_bookmark_info()
+        self.object.populate_drill_info()
 
         # json_script handles JSON encoding, so pass Python objects directly
         context["layout_data"] = self.object.layout

@@ -175,7 +175,9 @@
     }
   }
 
-  input:not([type="checkbox"], [type="radio"]),
+  // React Select owns its inner input; styling it creates a second focus box
+  // inside the shared tag control.
+  input:not([type="checkbox"], [type="radio"], .react-select__input),
   select,
   textarea {
     width: 100%;

@@ -24,8 +24,10 @@ interface Props {
 }
 
 export default function DrillOverviewPage({ payload }: Props) {
-  const [activeScope, setActiveScope] = useState<string>(payload.session?.type ?? "all");
-  const [studyOpen, setStudyOpen] = useState(false);
+  const [activeScope, setActiveScope] = useState<string>(
+    payload.initialStudyTag ? "tag" : (payload.session?.type ?? "all")
+  );
+  const [studyOpen, setStudyOpen] = useState(Boolean(payload.initialStudyTag));
 
   const startStudy = useCallback(() => {
     setStudyOpen(true);
@@ -146,6 +148,7 @@ export default function DrillOverviewPage({ payload }: Props) {
       <StudyModal
         open={studyOpen}
         initialMethod={normalizedScope(activeScope)}
+        initialTags={payload.initialStudyTag ? [payload.initialStudyTag] : undefined}
         startStudySessionUrl={payload.urls.startStudySession}
         tagSearchUrl={payload.urls.tagSearch}
         onClose={() => setStudyOpen(false)}

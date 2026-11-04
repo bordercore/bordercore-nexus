@@ -7,6 +7,7 @@ import TagsInput, { TagsInputHandle } from "../../common/TagsInput";
 interface Props {
   open: boolean;
   initialMethod: string;
+  initialTags?: string[];
   startStudySessionUrl: string;
   tagSearchUrl: string;
   onClose: () => void;
@@ -24,6 +25,7 @@ const METHODS = [
 export default function StudyModal({
   open,
   initialMethod,
+  initialTags,
   startStudySessionUrl,
   tagSearchUrl,
   onClose,
@@ -117,6 +119,7 @@ export default function StudyModal({
               searchUrl={`${tagSearchUrl}?doctype=drill&query=`}
               name="tags"
               id="study-modal-tags"
+              initialTags={initialTags}
               placeholder="Tag name"
             />
           </div>

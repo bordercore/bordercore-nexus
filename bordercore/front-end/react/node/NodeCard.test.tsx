@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 import NodeCard from "./NodeCard";
 import type { NodeListItem } from "./types";
@@ -99,5 +99,63 @@ describe("NodeCard", () => {
     const age = container.querySelector(".nl-age");
     expect(age?.getAttribute("data-tone")).toBe("archive");
     expect(age?.textContent).toContain("archive");
+  });
+  it("renders member images as lazy decorative backgrounds without changing the link", () => {
+    const { container } = render(
+      <NodeCard
+        node={makeNode({ background_images: ["https://example.com/photo.jpg"] })}
+        dense={false}
+        detailUrl={DETAIL_URL}
+      />
+    );
+    const image = container.querySelector(".nl-card-background img");
+    expect(image).toHaveAttribute("src", "https://example.com/photo.jpg");
+    expect(image).toHaveAttribute("alt", "");
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(container.querySelector(".nl-card-background")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByRole("link")).toHaveAttribute("href", DETAIL_URL);
+  });
+
+  it("tries another member image on failure and drops the layer when all fail", () => {
+    const { container } = render(
+      <NodeCard
+        node={makeNode({
+          background_images: ["https://example.com/missing.jpg", "https://example.com/next.jpg"],
+        })}
+        dense
+        detailUrl={DETAIL_URL}
+      />
+    );
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/next.jpg");
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector(".nl-card-background")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "python" })).toBeInTheDocument();
+  });
+
+  it("resets a failed background when the node's member images change", () => {
+    const { container, rerender } = render(
+      <NodeCard
+        node={makeNode({ background_images: ["https://example.com/old.jpg"] })}
+        dense={false}
+        detailUrl={DETAIL_URL}
+      />
+    );
+    fireEvent.error(container.querySelector("img")!);
+    rerender(
+      <NodeCard
+        node={makeNode({ background_images: ["https://example.com/new.jpg"] })}
+        dense={false}
+        detailUrl={DETAIL_URL}
+      />
+    );
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/new.jpg");
+  });
+
+  it("keeps the plain card when no member image is available", () => {
+    const { container } = render(
+      <NodeCard node={makeNode()} dense={false} detailUrl={DETAIL_URL} />
+    );
+    expect(container.querySelector(".nl-card-background")).not.toBeInTheDocument();
   });
 });
