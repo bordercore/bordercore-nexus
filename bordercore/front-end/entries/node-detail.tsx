@@ -46,6 +46,9 @@ if (container) {
     createTodo: container.getAttribute("data-create-todo-url") || "",
     editTodoTemplate: container.getAttribute("data-edit-todo-template") || "",
     tagSearch: container.getAttribute("data-tag-search-url") || "",
+    saveBookmark: container.getAttribute("data-save-bookmark-url") || "",
+    searchBookmarks: container.getAttribute("data-search-bookmarks-url") || "",
+    refreshBookmark: container.getAttribute("data-refresh-bookmark-url") || "",
     // Image URLs
     addImage: container.getAttribute("data-add-image-url") || "",
     // Quote URLs

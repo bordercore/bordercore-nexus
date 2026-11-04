@@ -2,6 +2,7 @@ import React, { useState, useRef, useCallback, useEffect, useLayoutEffect, useMe
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPlus,
+  faBookmark,
   faPencilAlt,
   faImage,
   faQuoteRight,
@@ -51,6 +52,8 @@ import NodeCollectionModal, { CollectionSettings } from "./NodeCollectionModal";
 import NodeNote from "./NodeNote";
 import NodeNoteModal from "./NodeNoteModal";
 import NodeTodoList, { NodeTodoListHandle } from "./NodeTodoList";
+import NodeBookmark from "./NodeBookmark";
+import NodeBookmarkModal from "./NodeBookmarkModal";
 import NodeImage from "./NodeImage";
 import NodeImageModal from "./NodeImageModal";
 import NodeQuote from "./NodeQuote";
@@ -59,6 +62,7 @@ import NodeNode from "./NodeNode";
 import NodeNodeModal from "./NodeNodeModal";
 import EditNodeModal from "./EditNodeModal";
 import type {
+  BookmarkLayoutItem,
   Layout,
   LayoutItem,
   CollectionLayoutItem,
@@ -102,6 +106,9 @@ interface NodeDetailUrls {
   createTodo: string;
   editTodoTemplate: string;
   tagSearch: string;
+  saveBookmark: string;
+  searchBookmarks: string;
+  refreshBookmark: string;
   addImage: string;
   addQuote: string;
   updateQuote: string;
@@ -212,6 +219,11 @@ export default function NodeDetailPage({
     return pointerCollisions.length > 0 ? pointerCollisions : rectIntersection(args);
   }, []);
 
+  const [bookmarkModal, setBookmarkModal] = useState<{
+    open: boolean;
+    item: BookmarkLayoutItem | null;
+  }>({ open: false, item: null });
+
   // Modal states
   const [imageModalState, setImageModalState] = useState({ isOpen: false, imageUrl: "" });
   const [noteModalState, setNoteModalState] = useState<{
@@ -279,6 +291,7 @@ export default function NodeDetailPage({
       notes: flat.filter(i => i.type === "note").length,
       todos: flat.filter(i => i.type === "todo").length,
       quotes: flat.filter(i => i.type === "quote").length,
+      bookmarks: flat.filter(i => i.type === "bookmark").length,
       nodes: flat.filter(i => i.type === "node").length,
     };
   }, [layout]);
@@ -702,6 +715,21 @@ export default function NodeDetailPage({
         );
       }
 
+      case "bookmark":
+        return (
+          <NodeBookmark
+            key={key}
+            item={item}
+            nodeUuid={nodeUuid}
+            saveUrl={urls.saveBookmark}
+            refreshUrl={urls.refreshBookmark}
+            removeUrl={urls.removeComponent}
+            onEdit={() => setBookmarkModal({ open: true, item })}
+            onLayout={handleEditLayout}
+            onExpand={imageUrl => setImageModalState({ isOpen: true, imageUrl })}
+          />
+        );
+
       case "image": {
         const img = item as ImageLayoutItem;
         return (
@@ -781,6 +809,16 @@ export default function NodeDetailPage({
     hint: string;
     onClick: () => void;
   }> = [
+    {
+      key: "bookmark",
+      icon: faBookmark,
+      label: "Bookmark",
+      hint: "a link with a rich page preview",
+      onClick: () => {
+        setShowAddMenu(false);
+        setBookmarkModal({ open: true, item: null });
+      },
+    },
     {
       key: "collection",
       icon: faLayerGroup,
@@ -960,6 +998,11 @@ export default function NodeDetailPage({
             <span className="nd-chip">
               <FontAwesomeIcon icon={faSquareCheck} /> {stats.todos} todo lists
             </span>
+            {stats.bookmarks > 0 && (
+              <span className="nd-chip">
+                <FontAwesomeIcon icon={faBookmark} /> {stats.bookmarks} bookmarks
+              </span>
+            )}
             {stats.quotes > 0 && (
               <span className="nd-chip">
                 <FontAwesomeIcon icon={faQuoteRight} /> {stats.quotes} quotes
@@ -1017,6 +1060,18 @@ export default function NodeDetailPage({
         </DndContext>
 
         {/* Modals */}
+        <NodeBookmarkModal
+          open={bookmarkModal.open}
+          item={bookmarkModal.item}
+          nodeUuid={nodeUuid}
+          saveUrl={urls.saveBookmark}
+          searchUrl={`${urls.searchBookmarks}?query=`}
+          onClose={() => setBookmarkModal({ open: false, item: null })}
+          onSaved={(nextLayout, warning) => {
+            handleEditLayout(nextLayout);
+            flash(warning || "Bookmark saved");
+          }}
+        />
         <NodeImageModal
           isOpen={imageModalState.isOpen}
           imageUrl={imageModalState.imageUrl}

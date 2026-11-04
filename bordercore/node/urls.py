@@ -4,11 +4,14 @@ URL configuration for the Node app.
 
 from django.urls import path
 
-from . import views
+from . import bookmarks, views
 
 app_name = "node"
 
 urlpatterns = [
+    path("bookmark/save/", bookmarks.save_bookmark, name="save_bookmark"),
+    path("bookmark/search/", bookmarks.search_bookmarks, name="search_bookmarks"),
+    path("bookmark/refresh/", bookmarks.refresh_bookmark, name="refresh_bookmark"),
     path(
         route="",
         view=views.NodeListView.as_view(),

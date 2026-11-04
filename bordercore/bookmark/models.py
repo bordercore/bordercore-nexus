@@ -407,10 +407,10 @@ class Bookmark(ElasticsearchMixin, TimeStampedModel):
         return ""
 
     def related_nodes(self) -> list[dict[str, str]]:
-        """Return a list of nodes that contain collections with this bookmark.
+        """Return nodes containing this bookmark directly or through a collection.
 
-        This searches through all nodes owned by the bookmark's user and finds
-        any nodes whose layout includes collections that contain this bookmark.
+        Search the bookmark owner's node layouts for bookmark cards and
+        collections containing this bookmark.
 
         Returns:
             A list of dictionaries, each containing:
@@ -427,9 +427,6 @@ class Bookmark(ElasticsearchMixin, TimeStampedModel):
             if co.collection is not None
         }
 
-        if not collection_uuids:
-            return []
-
         # Fetch all nodes once
         nodes = Node.objects.filter(user=self.user).only("id", "name", "uuid", "layout")
         found_nodes = set()
@@ -440,7 +437,8 @@ class Bookmark(ElasticsearchMixin, TimeStampedModel):
                 continue
             # Check if any collection UUID appears in any column/item
             if any(
-                str(item.get("uuid")) in collection_uuids
+                (item.get("type") == "collection" and str(item.get("uuid")) in collection_uuids)
+                or (item.get("type") == "bookmark" and item.get("bookmark_uuid") == str(self.uuid))
                 for col in node.layout
                 for item in col
                 if isinstance(item, dict) and "uuid" in item

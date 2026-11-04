@@ -83,13 +83,40 @@ export interface NodeLayoutItem {
   options: NodeOptions;
 }
 
+export interface BookmarkOptions {
+  display: "cover" | "snapshot";
+  title: string;
+  description: string;
+  image_url: string;
+  note: string;
+}
+
+export interface BookmarkLayoutItem {
+  type: "bookmark";
+  uuid: string;
+  bookmark_uuid: string;
+  options: BookmarkOptions;
+  bookmark: {
+    name: string;
+    url: string;
+    description: string;
+    image_url: string;
+    snapshot_url: string;
+    thumbnail_url: string;
+    favicon_url: string | null;
+    fetched_at: string;
+    snapshot_requested_at: string;
+  } | null;
+}
+
 export type LayoutItem =
   | CollectionLayoutItem
   | NoteLayoutItem
   | TodoLayoutItem
   | ImageLayoutItem
   | QuoteLayoutItem
-  | NodeLayoutItem;
+  | NodeLayoutItem
+  | BookmarkLayoutItem;
 
 // Layout is array of 3 columns, each containing array of items
 export type Layout = [LayoutItem[], LayoutItem[], LayoutItem[]];

@@ -232,6 +232,7 @@ class Node(TimeStampedModel):
             JSON string representation of the layout with names populated.
         """
         self.populate_names()
+        self.populate_bookmark_info()
         return json.dumps(self.layout)
 
     def populate_names(self) -> None:
@@ -274,6 +275,39 @@ class Node(TimeStampedModel):
                         row["name"] = info["name"]
                         if "count" in info:
                             row["count"] = info["count"]
+
+    def populate_bookmark_info(self) -> None:
+        """Hydrate bookmark cards in one owner-scoped query, including tombstones."""
+        from bookmark.models import Bookmark
+        from bookmark.preview import display_url
+
+        cards = [row for col in self.layout or [] for row in col if row.get("type") == "bookmark"]
+        ids = set()
+        for card in cards:
+            try:
+                ids.add(UUID(str(card.get("bookmark_uuid", ""))))
+            except ValueError:
+                pass
+        bookmarks = {str(b.uuid): b for b in Bookmark.objects.filter(user=self.user, uuid__in=ids)}
+        for card in cards:
+            bookmark = bookmarks.get(card.get("bookmark_uuid"))
+            # Replace derived data so a deleted/foreign bookmark cannot retain a stale preview.
+            card["bookmark"] = None
+            if bookmark is None:
+                continue
+            data = bookmark.data or {}
+            preview = data.get("link_preview") or {}
+            card["bookmark"] = {
+                "name": bookmark.name,
+                "url": display_url(bookmark.url),
+                "description": preview.get("description", ""),
+                "image_url": display_url(preview.get("image_url", "")),
+                "snapshot_url": bookmark.cover_url,
+                "thumbnail_url": bookmark.thumbnail_url,
+                "favicon_url": Bookmark.get_favicon_url_static(bookmark.url),
+                "fetched_at": preview.get("fetched_at", ""),
+                "snapshot_requested_at": data.get("snapshot_requested_at", ""),
+            }
 
     def populate_image_info(self) -> None:
         """Populate image information for image components in the layout."""

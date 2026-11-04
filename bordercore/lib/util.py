@@ -60,8 +60,11 @@ def fetch_url_safely(
     headers: dict[str, str] | None = None,
     timeout: int = 10,
     max_redirects: int = 5,
+    max_bytes: int | None = None,
 ) -> requests.Response:
     """GET a URL while guarding against SSRF.
+
+    If max_bytes is supplied, stream and reject responses exceeding that size.
 
     Validates the resolved IP of every hop (the initial request and each
     redirect target) against private/internal ranges before connecting, and
@@ -83,15 +86,27 @@ def fetch_url_safely(
         if parsed.scheme not in ("http", "https"):
             raise UnsafeURLError("Only http and https URLs are allowed")
         _assert_public_host(parsed.hostname)
+        kwargs: dict[str, Any] = {"stream": True} if max_bytes is not None else {}
         response = session.get(
-            current, headers=headers, timeout=timeout, allow_redirects=False
+            current, headers=headers, timeout=timeout, allow_redirects=False, **kwargs
         )
         if response.is_redirect or response.is_permanent_redirect:
             location = response.headers.get("Location")
             if not location:
                 return response
             current = urljoin(current, location)
+            response.close()
             continue
+        if max_bytes is not None:
+            try:
+                content = bytearray()
+                for chunk in response.iter_content(chunk_size=65536):
+                    content.extend(chunk)
+                    if len(content) > max_bytes:
+                        raise requests.RequestException("Page is too large to preview")
+                response._content = bytes(content)
+            finally:
+                response.close()
         return response
     raise UnsafeURLError("Too many redirects")
 

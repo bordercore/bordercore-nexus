@@ -545,3 +545,162 @@
     transform: translate(-50%, 0);
   }
 }
+
+// Rich bookmark cards share the node theme and remain readable at column width.
+.node-detail-app .node-bookmark {
+  .node-bookmark-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: var(--fg-2);
+    font-size: 12px;
+
+    svg { margin-right: 6px; }
+  }
+
+  .node-bookmark-preview {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    aspect-ratio: 16 / 10;
+    background: var(--bg-2);
+    cursor: zoom-in;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &.snapshot img { object-position: top; }
+  }
+
+  .node-bookmark-preview-label {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 72%);
+    color: white;
+    font-size: 10px;
+  }
+
+  .node-bookmark-loading {
+    position: absolute;
+    top: 40%;
+    left: 0;
+    width: 100%;
+    color: var(--fg-2);
+    font-size: 12px;
+  }
+
+  .node-bookmark-placeholder {
+    display: flex;
+    min-height: 160px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-soft), var(--bg-2));
+    color: var(--fg-2);
+    gap: 8px;
+    text-align: center;
+
+    > svg { font-size: 24px; }
+    small { font-size: 11px; }
+  }
+
+  .node-bookmark-title {
+    margin: 14px 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+
+    a { color: var(--fg-0); }
+
+    svg {
+      color: var(--fg-3);
+      font-size: 11px;
+    }
+  }
+
+  .node-bookmark-description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-bottom: 12px;
+    -webkit-box-orient: vertical;
+    color: var(--fg-2);
+    font-size: 13px;
+    -webkit-line-clamp: 3;
+  }
+
+  .node-bookmark-source {
+    display: flex;
+    align-items: center;
+    color: var(--fg-3);
+    font-size: 11px;
+    gap: 7px;
+  }
+
+  .node-bookmark-modes {
+    display: flex;
+    margin-top: 14px;
+    gap: 4px;
+
+    button {
+      padding: 4px 8px;
+      border: 1px solid var(--line-soft);
+      border-radius: 5px;
+      background: transparent;
+      color: var(--fg-2);
+      font-size: 11px;
+
+      &[aria-pressed="true"] {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+    }
+  }
+
+  .node-bookmark-note {
+    padding-top: 12px;
+    border-top: 1px solid var(--line-soft);
+    margin: 14px 0 0;
+    color: var(--fg-1);
+    font-size: 13px;
+    white-space: pre-wrap;
+
+    span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--fg-3);
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+  }
+
+  .node-bookmark-status {
+    color: var(--fg-2);
+    font-size: 12px;
+  }
+  [role="alert"] { color: var(--danger); }
+}
+
+.refined-modal .node-bookmark-fields {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  margin: 0;
+
+  details { margin-bottom: 18px; }
+}

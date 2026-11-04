@@ -127,6 +127,7 @@ class NodeDetailView(LoginRequiredMixin, UserScopedQuerysetMixin, DetailView):
 
         self.object.populate_names()
         self.object.populate_image_info()
+        self.object.populate_bookmark_info()
 
         # json_script handles JSON encoding, so pass Python objects directly
         context["layout_data"] = self.object.layout
