@@ -9,8 +9,6 @@ import type { NodeFilter, NodeListItem, NodeSort } from "./types";
 import { matchesFilter, yearOf } from "./nodeListUtils";
 import VisualizerSlot from "../visualizers/VisualizerSlot";
 
-const DENSITY_STORAGE_KEY = "bc:nodes:density";
-
 interface NodeListPageProps {
   nodes: NodeListItem[];
   createUrl: string;
@@ -31,16 +29,7 @@ export default function NodeListPage({
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<NodeSort>("modified");
   const [filter, setFilter] = useState<NodeFilter>({ type: "all" });
-  const [dense, setDense] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(DENSITY_STORAGE_KEY) === "compact";
-  });
   const [newOpen, setNewOpen] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(DENSITY_STORAGE_KEY, dense ? "compact" : "grid");
-  }, [dense]);
 
   // "/" focuses search, "N" opens the new-node modal. Ignored while typing.
   useEffect(() => {
@@ -154,8 +143,6 @@ export default function NodeListPage({
             setQ={setQ}
             sort={sort}
             setSort={setSort}
-            dense={dense}
-            setDense={setDense}
             total={nodes.length}
             showing={filtered.length}
           />
@@ -188,7 +175,7 @@ export default function NodeListPage({
               )}
             </div>
           ) : (
-            <div className={`nl-groups${dense ? " dense" : ""}`}>
+            <div className="nl-groups">
               {grouped.map((g, gi) => (
                 <section key={gi} className="nl-group">
                   {g.year !== null && (
@@ -203,14 +190,9 @@ export default function NodeListPage({
                       <div className="nl-year-line" />
                     </div>
                   )}
-                  <div className={`nl-grid${dense ? " dense" : ""}`}>
+                  <div className="nl-grid">
                     {g.items.map(n => (
-                      <NodeCard
-                        key={n.uuid}
-                        node={n}
-                        dense={dense}
-                        detailUrl={detailUrlFor(n.uuid)}
-                      />
+                      <NodeCard key={n.uuid} node={n} detailUrl={detailUrlFor(n.uuid)} />
                     ))}
                   </div>
                 </section>

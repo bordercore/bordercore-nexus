@@ -8,31 +8,26 @@ import type { NodeSort } from "./types";
 interface Overrides {
   q?: string;
   sort?: NodeSort;
-  dense?: boolean;
   total?: number;
   showing?: number;
   setQ?: (q: string) => void;
   setSort?: (s: NodeSort) => void;
-  setDense?: (d: boolean) => void;
 }
 
 function renderToolbar(overrides: Overrides = {}) {
   const setQ = overrides.setQ ?? vi.fn();
   const setSort = overrides.setSort ?? vi.fn();
-  const setDense = overrides.setDense ?? vi.fn();
   const utils = render(
     <NodeToolbar
       q={overrides.q ?? ""}
       setQ={setQ}
       sort={overrides.sort ?? "modified"}
       setSort={setSort}
-      dense={overrides.dense ?? false}
-      setDense={setDense}
       total={overrides.total ?? 10}
       showing={overrides.showing ?? 10}
     />
   );
-  return { ...utils, setQ, setSort, setDense };
+  return { ...utils, setQ, setSort };
 }
 
 describe("NodeToolbar", () => {
@@ -57,8 +52,6 @@ describe("NodeToolbar", () => {
         setQ={setQ}
         sort="modified"
         setSort={() => {}}
-        dense={false}
-        setDense={() => {}}
         total={10}
         showing={5}
       />
@@ -85,22 +78,9 @@ describe("NodeToolbar", () => {
     expect(setSort).toHaveBeenNthCalledWith(2, "todos");
   });
 
-  it("toggles density via the grid/compact buttons", async () => {
-    const user = userEvent.setup();
-    const { setDense } = renderToolbar({ dense: false });
-    await user.click(screen.getByRole("button", { name: /compact/i }));
-    expect(setDense).toHaveBeenCalledWith(true);
-    await user.click(screen.getByRole("button", { name: /grid/i }));
-    expect(setDense).toHaveBeenCalledWith(false);
-  });
-
-  it("marks the active view button with aria-pressed", () => {
-    renderToolbar({ dense: true });
-    expect(screen.getByRole("button", { name: /compact/i })).toHaveAttribute(
-      "aria-pressed",
-      "true"
-    );
-    expect(screen.getByRole("button", { name: /grid/i })).toHaveAttribute("aria-pressed", "false");
+  it("has no view-density toggle", () => {
+    renderToolbar();
+    expect(screen.queryByRole("group", { name: /view density/i })).not.toBeInTheDocument();
   });
 
   it("shows 'showing / total' counts", () => {

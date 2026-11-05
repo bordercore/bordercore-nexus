@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import NodeCard from "./NodeCard";
 import type { NodeListItem } from "./types";
@@ -12,6 +13,7 @@ function makeNode(overrides: Partial<NodeListItem> = {}): NodeListItem {
     collection_count: 2,
     todo_count: 1,
     pinned: false,
+    content_counts: { images: 3, bookmarks: 0, notes: 2, drills: 0, todos: 1 },
     ...overrides,
   };
 }
@@ -20,14 +22,12 @@ const DETAIL_URL = "/node/uuid-1/";
 
 describe("NodeCard", () => {
   it("renders the node name inside the card heading", () => {
-    render(<NodeCard node={makeNode()} dense={false} detailUrl={DETAIL_URL} />);
+    render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
     expect(screen.getByRole("heading", { name: "python" })).toBeInTheDocument();
   });
 
   it("links to the provided detail URL", () => {
-    const { container } = render(
-      <NodeCard node={makeNode()} dense={false} detailUrl={DETAIL_URL} />
-    );
+    const { container } = render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
     const link = container.querySelector<HTMLAnchorElement>("a.nl-card");
     expect(link).not.toBeNull();
     expect(link?.getAttribute("href")).toBe(DETAIL_URL);
@@ -35,76 +35,95 @@ describe("NodeCard", () => {
 
   it("shows the pinned indicator only when the node is pinned", () => {
     const { rerender } = render(
-      <NodeCard node={makeNode({ pinned: false })} dense={false} detailUrl={DETAIL_URL} />
+      <NodeCard node={makeNode({ pinned: false })} detailUrl={DETAIL_URL} />
     );
     expect(screen.queryByTitle("pinned")).not.toBeInTheDocument();
 
-    rerender(<NodeCard node={makeNode({ pinned: true })} dense={false} detailUrl={DETAIL_URL} />);
+    rerender(<NodeCard node={makeNode({ pinned: true })} detailUrl={DETAIL_URL} />);
     expect(screen.getByTitle("pinned")).toBeInTheDocument();
   });
 
-  it("adds the 'empty' class when the node has no collections and no todos", () => {
+  it("draws one value ring per non-zero type, outermost first", () => {
+    const { container } = render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
+    const values = [...container.querySelectorAll("circle.nl-ring-value")];
+    expect(values.map(c => [c.getAttribute("data-type"), c.getAttribute("r")])).toEqual([
+      ["images", "44"],
+      ["notes", "36"],
+      ["todos", "28"],
+    ]);
+    expect(container.querySelectorAll("circle.nl-ring-track")).toHaveLength(3);
+    expect(container.querySelector(".nl-rings-total")?.textContent).toBe("6");
+  });
+
+  it("shows a legend entry with the count for each non-zero type", () => {
+    const { container } = render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
+    const items = [...container.querySelectorAll(".nl-legend-item")];
+    expect(items.map(li => li.getAttribute("title"))).toEqual(["images", "notes", "todos"]);
+    expect(items.map(li => li.textContent)).toEqual(["3 images", "2 notes", "1 todos"]);
+  });
+
+  it("renders an empty node as a dashed ring with a zero total and no legend", () => {
     const { container } = render(
-      <NodeCard
-        node={makeNode({ collection_count: 0, todo_count: 0 })}
-        dense={false}
-        detailUrl={DETAIL_URL}
-      />
+      <NodeCard node={makeNode({ content_counts: undefined })} detailUrl={DETAIL_URL} />
     );
     expect(container.querySelector("a.nl-card")?.className).toMatch(/\bempty\b/);
+    expect(container.querySelector("circle.nl-ring-empty")).toBeInTheDocument();
+    expect(container.querySelector("circle.nl-ring-value")).not.toBeInTheDocument();
+    expect(container.querySelector(".nl-rings-total")?.textContent).toBe("0");
+    expect(container.querySelector(".nl-legend")).not.toBeInTheDocument();
+    expect(container.querySelector("a.nl-card")).not.toHaveAttribute("data-dominant");
   });
 
-  it("adds the 'dense' class when dense prop is true", () => {
-    const { container } = render(<NodeCard node={makeNode()} dense detailUrl={DETAIL_URL} />);
-    expect(container.querySelector("a.nl-card")?.className).toMatch(/\bdense\b/);
-  });
-
-  it("hides the sparkline in dense mode and shows it in grid mode", () => {
-    const grid = render(<NodeCard node={makeNode()} dense={false} detailUrl={DETAIL_URL} />);
-    expect(grid.container.querySelector("svg.nl-spark")).toBeInTheDocument();
-    grid.unmount();
-
-    const dense = render(<NodeCard node={makeNode()} dense detailUrl={DETAIL_URL} />);
-    expect(dense.container.querySelector("svg.nl-spark")).not.toBeInTheDocument();
-  });
-
-  it("marks the collection count as 'zero' when there are none", () => {
+  it("tags the card with its dominant content type and shows the relative time", () => {
     const { container } = render(
-      <NodeCard
-        node={makeNode({ collection_count: 0, todo_count: 1 })}
-        dense={false}
-        detailUrl={DETAIL_URL}
-      />
+      <NodeCard node={makeNode({ modified: "2022-04-15T12:00:00Z" })} detailUrl={DETAIL_URL} />
     );
-    const collDd = container.querySelector(".nl-stat:nth-of-type(1) .nl-num");
-    expect(collDd?.className).toMatch(/\bzero\b/);
+    expect(container.querySelector("a.nl-card")).toHaveAttribute("data-dominant", "images");
+    expect(container.querySelector(".nl-rel")?.textContent).toMatch(/^\d+y ago$/);
   });
 
-  it("marks the todo count as 'hot' when greater than 2", () => {
-    const { container } = render(
-      <NodeCard node={makeNode({ todo_count: 5 })} dense={false} detailUrl={DETAIL_URL} />
-    );
-    const todoDd = container.querySelector(".nl-stat:nth-of-type(2) .nl-num");
-    expect(todoDd?.className).toMatch(/\bhot\b/);
+  it("explains every content type, the total and the date in a hover tooltip", async () => {
+    const user = userEvent.setup();
+    render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+
+    await user.hover(screen.getByRole("link"));
+    // The hover open delay is 1000ms, which equals findBy's default timeout.
+    const tip = await screen.findByRole("tooltip", {}, { timeout: 2000 });
+    const rows = [...tip.querySelectorAll(".nct-rows .nct-row")].map(r => [
+      r.querySelector(".nct-label")?.textContent,
+      r.querySelector(".nct-count")?.textContent,
+      r.classList.contains("zero"),
+    ]);
+    expect(rows).toEqual([
+      ["images", "3", false],
+      ["bookmarks", "0", true],
+      ["notes", "2", false],
+      ["drills", "0", true],
+      ["todos", "1", false],
+    ]);
+    expect(tip.querySelector(".nct-total .nct-count")?.textContent).toBe("6");
+    expect(tip.querySelector(".nct-row.dominant .nct-label")?.textContent).toBe("images");
+    expect(tip.querySelector(".nct-modified")?.textContent).toMatch(/· fresh$/);
+    expect(screen.getByRole("link")).toHaveAttribute("aria-describedby", tip.id);
+
+    await user.unhover(screen.getByRole("link"));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
 
-  it("annotates the age label with the data-tone attribute", () => {
-    const { container } = render(
-      <NodeCard
-        node={makeNode({ modified: "2022-04-15T12:00:00Z" })}
-        dense={false}
-        detailUrl={DETAIL_URL}
-      />
-    );
-    const age = container.querySelector(".nl-age");
-    expect(age?.getAttribute("data-tone")).toBe("archive");
-    expect(age?.textContent).toContain("archive");
+  it("opens the tooltip on keyboard focus and closes it on Escape", async () => {
+    const user = userEvent.setup();
+    render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
+    await user.tab();
+    expect(await screen.findByRole("tooltip")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
   });
+
   it("renders member images as lazy decorative backgrounds without changing the link", () => {
     const { container } = render(
       <NodeCard
         node={makeNode({ background_images: ["https://example.com/photo.jpg"] })}
-        dense={false}
         detailUrl={DETAIL_URL}
       />
     );
@@ -122,7 +141,6 @@ describe("NodeCard", () => {
         node={makeNode({
           background_images: ["https://example.com/missing.jpg", "https://example.com/next.jpg"],
         })}
-        dense
         detailUrl={DETAIL_URL}
       />
     );
@@ -137,7 +155,6 @@ describe("NodeCard", () => {
     const { container, rerender } = render(
       <NodeCard
         node={makeNode({ background_images: ["https://example.com/old.jpg"] })}
-        dense={false}
         detailUrl={DETAIL_URL}
       />
     );
@@ -145,7 +162,6 @@ describe("NodeCard", () => {
     rerender(
       <NodeCard
         node={makeNode({ background_images: ["https://example.com/new.jpg"] })}
-        dense={false}
         detailUrl={DETAIL_URL}
       />
     );
@@ -153,9 +169,7 @@ describe("NodeCard", () => {
   });
 
   it("keeps the plain card when no member image is available", () => {
-    const { container } = render(
-      <NodeCard node={makeNode()} dense={false} detailUrl={DETAIL_URL} />
-    );
+    const { container } = render(<NodeCard node={makeNode()} detailUrl={DETAIL_URL} />);
     expect(container.querySelector(".nl-card-background")).not.toBeInTheDocument();
   });
 });

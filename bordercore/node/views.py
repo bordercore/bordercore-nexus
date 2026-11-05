@@ -81,6 +81,7 @@ class NodeListView(LoginRequiredMixin, ListView, FormMixin):
                 "todo_count": node.todo_count,
                 "pinned": node.is_pinned,
                 "background_images": node.background_images,
+                "content_counts": node.content_counts,
             }
             for node in context["object_list"]
         ]

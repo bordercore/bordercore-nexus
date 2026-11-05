@@ -1,32 +1,29 @@
-import React, { useState } from "react";
-import type { NodeListItem } from "./types";
-import { ageTone, fmtDate, relDate } from "./nodeListUtils";
-
-interface SparklineProps {
-  collections: number;
-  todos: number;
-}
-
-function Sparkline({ collections, todos }: SparklineProps) {
-  // Deterministic activity bars derived from the counts — purely decorative.
-  const bars: number[] = [];
-  const seed = collections * 13 + todos * 7 || 3;
-  for (let i = 0; i < 12; i++) {
-    const v = ((seed * (i + 3)) % 11) / 11;
-    bars.push(0.2 + v * 0.8);
-  }
-  return (
-    <svg className="nl-spark" viewBox="0 0 48 16" preserveAspectRatio="none" aria-hidden="true">
-      {bars.map((h, i) => (
-        <rect key={i} x={i * 4} y={16 - h * 14} width={2.4} height={h * 14} rx={0.6} />
-      ))}
-    </svg>
-  );
-}
+import React, { useMemo, useState } from "react";
+import {
+  FloatingPortal,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useDismiss,
+  useFloating,
+  useFocus,
+  useHover,
+  useInteractions,
+  useRole,
+} from "@floating-ui/react";
+import type { AgeTone, NodeListItem, NodeRingModel } from "./types";
+import {
+  CONTENT_TYPES,
+  RING_FULL_COUNT,
+  ageTone,
+  fmtDate,
+  ringModel,
+  relDate,
+} from "./nodeListUtils";
 
 interface NodeCardProps {
   node: NodeListItem;
-  dense: boolean;
   detailUrl: string;
 }
 
@@ -48,82 +45,142 @@ function NodeBackground({ images }: { images: string[] }) {
   );
 }
 
-export function NodeCard({ node, dense, detailUrl }: NodeCardProps) {
-  const tone = ageTone(node.modified);
-  const isEmpty = node.collection_count === 0 && node.todo_count === 0;
-  const classes = ["nl-card"];
-  const backgrounds = node.background_images || [];
-  if (backgrounds.length) classes.push("has-background");
-  if (dense) classes.push("dense");
-  if (node.pinned) classes.push("pinned");
-  if (isEmpty) classes.push("empty");
+interface ContentsTooltipProps {
+  node: NodeListItem;
+  model: NodeRingModel;
+  tone: AgeTone;
+}
 
-  const style = {
-    "--rail": tone.rail,
-    "--rail-glow": tone.glow,
-  } as React.CSSProperties;
+// Explains the card's encodings: what each ring/legend number counts, what
+// the center number is, and what the colored relative time means.
+function ContentsTooltip({ node, model, tone }: ContentsTooltipProps) {
+  const counts = new Map(model.mix.map(m => [m.type, m.count]));
+  return (
+    <>
+      <div className="nct-head">contents</div>
+      <ul className="nct-rows">
+        {CONTENT_TYPES.map(type => {
+          const count = counts.get(type) ?? 0;
+          return (
+            <li
+              key={type}
+              className={`nct-row${count === 0 ? " zero" : ""}${
+                type === model.dominant ? " dominant" : ""
+              }`}
+            >
+              <span className="nct-dot" data-type={type} aria-hidden="true" />
+              <span className="nct-label">{type}</span>
+              <span className="nct-count">{count}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="nct-row nct-total">
+        <span className="nct-label">total items</span>
+        <span className="nct-count">{model.total}</span>
+      </div>
+      <p className="nct-note">
+        Center number is the total. Card color is the most common type. A ring is full at{" "}
+        {RING_FULL_COUNT}+ items. Collection contents count by kind.
+      </p>
+      <div className="nct-modified">
+        modified {fmtDate(node.modified)} · {tone.label}
+      </div>
+    </>
+  );
+}
+
+export function NodeCard({ node, detailUrl }: NodeCardProps) {
+  const tone = ageTone(node.modified);
+  const model = useMemo(() => ringModel(node.content_counts), [node.content_counts]);
+  const [tipOpen, setTipOpen] = useState(false);
+  const { refs, floatingStyles, context } = useFloating({
+    open: tipOpen,
+    onOpenChange: setTipOpen,
+    placement: "right-start",
+    middleware: [offset(10), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    useHover(context, { delay: { open: 1000, close: 0 }, move: false }),
+    useFocus(context),
+    useDismiss(context),
+    useRole(context, { role: "tooltip" }),
+  ]);
+  const backgrounds = node.background_images || [];
+  const classes = ["nl-card"];
+  if (backgrounds.length) classes.push("has-background");
+  if (node.pinned) classes.push("pinned");
+  if (model.empty) classes.push("empty");
 
   return (
     <a
+      ref={refs.setReference}
       className={classes.join(" ")}
-      // must remain inline (per-card --rail / --rail-glow age-tone variables)
-      style={style}
+      data-dominant={model.dominant ?? undefined}
       href={detailUrl}
+      {...getReferenceProps()}
     >
       {backgrounds.length > 0 && (
         <NodeBackground key={backgrounds.join("|")} images={backgrounds} />
       )}
-      <div className="nl-rail" aria-hidden="true" />
-
-      <header className="nl-card-head">
-        <h3 className="nl-card-title">{node.name}</h3>
-        {node.pinned && (
-          <span className="nl-pin" title="pinned">
-            ◆
-          </span>
-        )}
-      </header>
-
-      {!dense && <Sparkline collections={node.collection_count} todos={node.todo_count} />}
-
-      <dl className="nl-stats">
-        <div className="nl-stat">
-          <dt>collections</dt>
-          <dd>
-            <span className={`nl-num${node.collection_count === 0 ? " zero" : ""}`}>
-              {node.collection_count}
-            </span>
-          </dd>
-        </div>
-        <div className="nl-stat">
-          <dt>todos</dt>
-          <dd>
-            <span
-              className={`nl-num${
-                node.todo_count === 0 ? " zero" : node.todo_count > 2 ? " hot" : ""
-              }`}
-            >
-              {node.todo_count}
-            </span>
-          </dd>
-        </div>
-        <div className="nl-stat nl-stat-date">
-          <dt>modified</dt>
-          <dd>
-            <span className="nl-date">{fmtDate(node.modified)}</span>
-            <span className="nl-rel">{relDate(node.modified)}</span>
-          </dd>
-        </div>
-      </dl>
-
-      <footer className="nl-card-foot">
-        <span className="nl-age" data-tone={tone.label}>
-          ● {tone.label}
+      {node.pinned && (
+        <span className="nl-pin" title="pinned">
+          ◆
         </span>
-        <span className="nl-open">
-          open <span className="arrow">→</span>
-        </span>
-      </footer>
+      )}
+
+      <div className="nl-rings">
+        <svg viewBox="0 0 110 110" aria-hidden="true">
+          {model.rings.map(r => (
+            <g key={r.type}>
+              <circle className="nl-ring-track" cx={55} cy={55} r={r.radius} />
+              <circle
+                className="nl-ring-value"
+                data-type={r.type}
+                cx={55}
+                cy={55}
+                r={r.radius}
+                strokeDasharray={r.dasharray}
+              />
+            </g>
+          ))}
+          {model.empty && <circle className="nl-ring-empty" cx={55} cy={55} r={44} />}
+        </svg>
+        <div className="nl-rings-total" aria-label={`${model.total} items`}>
+          {model.total}
+        </div>
+      </div>
+
+      <h3 className="nl-card-title">{node.name}</h3>
+
+      {!model.empty && (
+        <ul className="nl-legend" aria-label="contents">
+          {model.mix.map(m => (
+            <li key={m.type} className="nl-legend-item" title={m.type}>
+              <span className="nl-legend-dot" data-type={m.type} aria-hidden="true" />
+              {m.count}
+              <span className="nl-legend-label"> {m.type}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <span className="nl-rel">{relDate(node.modified)}</span>
+
+      {tipOpen && (
+        <FloatingPortal>
+          <div
+            ref={refs.setFloating}
+            className="node-contents-tip"
+            // Dynamic position from floating-ui - must remain inline
+            style={floatingStyles}
+            {...getFloatingProps()}
+          >
+            <ContentsTooltip node={node} model={model} tone={tone} />
+          </div>
+        </FloatingPortal>
+      )}
     </a>
   );
 }

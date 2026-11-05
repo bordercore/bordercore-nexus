@@ -169,6 +169,7 @@ export default function NodeDrill({ item, nodeUuid, infoUrl, removeUrl, onEdit, 
             aria-valuemax={100}
             aria-valuenow={progress}
           >
+            {/* must remain inline (dynamic progress width) */}
             <span style={{ width: `${progress}%` }} />
           </div>
           <div className="node-drill-stats">

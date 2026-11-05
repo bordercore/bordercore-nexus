@@ -415,8 +415,7 @@
     }
   }
 
-  .nl-sort,
-  .nl-view {
+  .nl-sort {
     display: flex;
     align-items: center;
     padding: 3px;
@@ -434,8 +433,7 @@
     text-transform: lowercase;
   }
 
-  .nl-sort-btn,
-  .nl-view-btn {
+  .nl-sort-btn {
     display: inline-flex;
     align-items: center;
     padding: 6px 10px;
@@ -460,15 +458,6 @@
         0 0 10px -3px color-mix(in oklch, var(--accent) 45%, transparent);
       color: var(--fg-1);
     }
-  }
-
-  .nl-view-btn {
-    svg {
-      color: var(--fg-4);
-      font-size: 10px;
-    }
-
-    &.active svg { color: var(--accent); }
   }
 
   .nl-count {
@@ -532,70 +521,60 @@
     }
   }
 
-  // ==== Grid + cards ====
+  // ==== Grid + rings cards ====
+  // Each card's centerpiece is one concentric ring per content type
+  // (images -> bookmarks -> notes -> drills -> todos, outermost first). Arc
+  // length encodes volume; --card-accent (the node's dominant content type)
+  // colors the total, the relative time and the hover glow.
   .nl-grid {
     display: grid;
     gap: 14px;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-
-    &.dense {
-      gap: 8px;
-      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    }
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   }
 
   .nl-card {
+    --card-accent: var(--fg-4);
+
     position: relative;
     display: flex;
     overflow: hidden;
+    min-height: 0; // override the notes-landing global .nl-card
     flex-direction: column;
-    padding: 18px 18px 14px 22px;
-    border: 1px solid var(--line-soft);
+    align-items: center;
+    padding: 20px 14px 16px;
+    border: none;
     border-radius: var(--radius-lg);
     background: var(--bg-2);
-    box-shadow: var(--nl-elev-1);
-    cursor: pointer;
+    box-shadow: 0 0 0 1px var(--line-soft);
+    color: var(--fg-1);
     gap: 12px;
     outline: none;
-    transition:
-      transform 140ms var(--nl-ease-out),
-      border-color 140ms var(--nl-ease-out),
-      box-shadow var(--nl-t-base) var(--nl-ease-out),
-      background 140ms var(--nl-ease-out);
+    text-align: center;
+    text-decoration: none;
+    transition: box-shadow var(--nl-t-base) var(--nl-ease-out);
 
-    &::before {
-      position: absolute;
-      background: radial-gradient(circle at 100% 0%, var(--rail-glow), transparent 55%);
-      content: "";
-      inset: 0;
-      opacity: 0.25;
-      pointer-events: none;
-      transition: opacity var(--nl-t-base);
-    }
+    &::before { content: none; } // drop the notes-landing global top rail
+
+    &[data-dominant] { --card-accent: var(--ring); }
 
     &:hover {
-      border-color: var(--line);
-      background: var(--bg-3);
-      box-shadow: var(--nl-elev-2), 0 0 0 1px color-mix(in oklch, var(--accent) 12%, transparent);
-      transform: translateY(-1px);
-
-      &::before { opacity: 0.55; }
+      box-shadow: 0 0 0 1px var(--card-accent), 0 0 24px -6px var(--card-accent);
     }
 
     &:focus-visible {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 35%, transparent), var(--nl-elev-2);
+      box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 35%, transparent);
     }
 
-    &:active { transform: translateY(0); }
+    &:active { transform: scale(0.985); }
 
-    &.empty {
-      .nl-rail { opacity: 0.4; }
-      .nl-card-title { color: var(--fg-2); }
+    > :not(.nl-card-background, .nl-pin) {
+      position: relative;
+      z-index: 1;
     }
   }
 
-  // Fade only the image layer; text and card controls remain fully opaque.
+  // Fade only the image layer; the rings and text stay fully opaque. The
+  // scrim is densest behind the ring and name so both stay legible.
   .nl-card-background {
     position: absolute;
     z-index: 0;
@@ -609,246 +588,129 @@
       height: 100%;
       filter: saturate(0.7);
       object-fit: cover;
-      opacity: 0.38;
+      opacity: 0.32;
     }
 
     &::after {
       position: absolute;
       background:
-        linear-gradient(90deg, color-mix(in oklab, var(--bg-2) 65%, transparent), transparent 80%),
-        linear-gradient(180deg, transparent 15%, color-mix(in oklab, var(--bg-2) 80%, transparent));
+        radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--bg-2) 75%, transparent) 0 30%, transparent 70%),
+        linear-gradient(180deg, color-mix(in oklab, var(--bg-2) 30%, transparent), color-mix(in oklab, var(--bg-2) 85%, transparent));
       content: "";
       inset: 0;
     }
   }
 
-  .nl-card.has-background {
-    .nl-card-head,
-    .nl-spark,
-    .nl-stats,
-    .nl-card-foot {
-      position: relative;
-      z-index: 1;
-    }
-
-    .nl-card-title { color: var(--fg-0); }
-
-    .nl-stat dt,
-    .nl-num.zero,
-    .nl-rel { color: var(--fg-2); }
-  }
-
-  .nl-rail {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 3px;
-    background: var(--rail);
-    box-shadow: 0 0 8px var(--rail-glow);
-  }
-
-  .nl-card-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .nl-card-title {
-    display: -webkit-box;
-    overflow: hidden;
-    min-width: 0;
-    flex: 1;
-    margin: 0;
-    -webkit-box-orient: vertical;
-    color: var(--fg-1);
-    font: 600 16px/1.25 var(--font-ui);
-    letter-spacing: -0.005em;
-    -webkit-line-clamp: 2;
-    overflow-wrap: anywhere;
-    text-overflow: ellipsis;
-    text-transform: none; // override h3 uppercase
-  }
+  .nl-card.has-background .nl-legend { color: var(--fg-2); }
 
   .nl-pin {
-    flex-shrink: 0;
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 12px;
     color: var(--accent);
     font-size: 11px;
     text-shadow: 0 0 8px var(--accent-soft);
   }
 
-  .nl-spark {
-    width: 100%;
-    height: 14px;
-    opacity: 0.55;
+  .nl-rings {
+    position: relative;
+    width: 110px;
+    height: 110px;
 
-    rect { fill: var(--rail); }
+    svg {
+      width: 110px;
+      height: 110px;
+      transform: rotate(-90deg); // arcs start at 12 o'clock
+    }
+
+    circle {
+      fill: none;
+      stroke-width: 5;
+    }
   }
 
-  .nl-stats {
-    display: grid;
-    align-items: end;
-    padding-top: 10px;
-    border-top: 1px dashed var(--hairline);
-    margin: 0;
-    gap: 16px;
-    grid-template-columns: auto auto 1fr;
+  .nl-ring-track { stroke: var(--hairline); }
+
+  .nl-ring-value {
+    --ring: var(--fg-3);
+
+    filter: drop-shadow(0 0 4px var(--ring));
+    stroke: var(--ring);
+    stroke-linecap: round;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: nl-ring-in 280ms ease-out both;
+    }
   }
 
-  .nl-stat {
+  .nl-rings .nl-ring-empty {
+    stroke: var(--hairline);
+    stroke-dasharray: 3 5;
+    stroke-width: 1;
+  }
+
+  .nl-rings-total {
+    position: absolute;
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-
-    dt {
-      margin: 0;
-      color: var(--fg-4);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.04em;
-      text-transform: lowercase;
-    }
-
-    dd {
-      margin: 0;
-      line-height: 1;
-    }
+    align-items: center;
+    justify-content: center;
+    color: var(--card-accent);
+    font: 600 16px/1 "Space Grotesk", var(--font-ui);
+    inset: 0;
   }
 
-  .nl-num {
+  .nl-card-title {
+    display: block;
+    overflow: visible;
+    margin: 0;
     color: var(--fg-1);
-    font: 600 20px var(--font-ui);
+    font: 600 14px/1.25 "Space Grotesk", var(--font-ui);
     letter-spacing: -0.01em;
-
-    &.zero {
-      color: var(--fg-4);
-      font-weight: 400;
-    }
-
-    &.hot {
-      color: var(--warn);
-      text-shadow: 0 0 10px color-mix(in oklch, var(--warn) 30%, transparent);
-    }
+    -webkit-line-clamp: unset;
+    overflow-wrap: anywhere;
+    text-transform: none; // override h3 uppercase
+    text-wrap: pretty;
   }
 
-  .nl-stat-date {
-    text-align: right;
-
-    dd {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
-    }
+  .nl-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    color: var(--fg-3);
+    font: 10px/1 var(--font-mono);
+    gap: 4px 8px;
+    list-style: none;
   }
 
-  .nl-date {
-    color: var(--fg-2);
-    font-family: var(--font-mono);
-    font-size: 11px;
+  .nl-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nl-legend-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--ring);
+  }
+
+  .nl-legend-label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .nl-rel {
-    color: var(--fg-4);
-    font-family: var(--font-mono);
-    font-size: 10px;
-  }
-
-  .nl-card-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-top: 4px;
-    margin-top: -2px;
-  }
-
-  .nl-age {
-    color: var(--fg-4);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    letter-spacing: 0.02em;
-
-    &[data-tone="fresh"] { color: var(--accent); }
-    &[data-tone="recent"] { color: var(--accent-2); }
-    &[data-tone="current"] { color: var(--accent-4); }
-    &[data-tone="older"] { color: var(--fg-3); }
-    &[data-tone="archive"] { color: var(--fg-4); }
-  }
-
-  .nl-open {
-    color: var(--fg-3);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    opacity: 0;
-    transition: opacity 140ms;
-
-    .arrow {
-      display: inline-block;
-      margin-left: 2px;
-      transition: transform 140ms var(--nl-ease-out);
-    }
-  }
-
-  .nl-card:hover .nl-open {
-    color: var(--accent);
-    opacity: 1;
-
-    .arrow { transform: translateX(3px); }
-  }
-
-  // ==== Dense / compact variant ====
-  // Two rows: row 1 is the title (plus pin, if any); row 2 is the metadata
-  // strip (collections · todos · date, pushed to the right).
-  .nl-card.dense {
-    padding: 10px 14px 10px 18px;
-    border-radius: var(--radius);
-    gap: 4px;
-
-    .nl-card-head { align-items: center; }
-
-    .nl-card-title {
-      font-size: 14px;
-      -webkit-line-clamp: 1;
-    }
-
-    .nl-stats {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      padding-top: 0;
-      border-top: none;
-      gap: 16px;
-    }
-
-    .nl-stat {
-      flex-direction: row;
-      align-items: baseline;
-      padding-top: 0;
-      border: none;
-      gap: 6px;
-
-      dt { font-size: 10px; }
-    }
-
-    .nl-num { font-size: 14px; }
-
-    .nl-stat-date {
-      margin-left: auto;
-      text-align: right;
-    }
-
-    .nl-stat-date dd {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 8px;
-    }
-
-    .nl-date { font-size: 11px; }
-    .nl-rel { font-size: 10px; }
-
-    .nl-card-foot,
-    .nl-spark { display: none; }
+    color: var(--card-accent);
+    font: 10px/1 var(--font-mono);
+    text-transform: lowercase;
   }
 
   // ==== Empty state ====
@@ -941,4 +803,114 @@
       grid-row: 2;
     }
   }
+}
+
+// ==== Content-type colors ====
+// Shared by ring arcs, legend dots, the card accent (data-dominant) and the
+// hover tooltip (which is portaled
+// to <body>, outside .node-app). Content type is a categorical encoding, so
+// these stay fixed rather than following the theme accents (several themes
+// collapse --accent/-2/-3 to one hue, which would make the rings
+// indistinguishable). Values are the Nebula palette.
+.node-app,
+.node-contents-tip {
+  [data-type="images"], [data-dominant="images"] { --ring: oklch(77.3% 0.136 235.1deg); }       // #4cc2ff
+  [data-type="bookmarks"], [data-dominant="bookmarks"] { --ring: oklch(65.7% 0.186 279.0deg); } // #7c7fff
+  [data-type="notes"], [data-dominant="notes"] { --ring: oklch(67.3% 0.214 303.6deg); }         // #b36bff
+  [data-type="drills"], [data-dominant="drills"] { --ring: oklch(69.0% 0.254 345.5deg); }       // #ff3dbd
+  [data-type="todos"], [data-dominant="todos"] { --ring: oklch(81.4% 0.146 82.6deg); }          // #f0b840
+}
+
+// ==== Card hover tooltip ====
+// Explains what the card's numbers and colors mean. Portaled to <body>, so
+// it is styled outside the .node-app scope.
+.node-contents-tip {
+  @extend %refined-popover-chrome;
+
+  z-index: 10000;
+  width: 220px;
+  padding: 12px 14px;
+  color: var(--fg-2);
+  font: 11px/1.4 var(--font-mono);
+  pointer-events: none;
+
+  .nct-head {
+    margin-bottom: 8px;
+    color: var(--fg-4);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .nct-rows {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    margin: 0;
+    gap: 5px;
+    list-style: none;
+  }
+
+  .nct-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &.zero { color: var(--fg-4); }
+  }
+
+  .nct-dot {
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--ring);
+    box-shadow: 0 0 6px var(--ring);
+  }
+
+  .nct-row.zero .nct-dot {
+    box-shadow: none;
+    opacity: 0.35;
+  }
+
+  .nct-label { flex: 1; }
+
+  .nct-count {
+    color: var(--fg-1);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nct-row.zero .nct-count { color: var(--fg-4); }
+
+  .nct-row.dominant {
+    color: var(--fg-1);
+
+    .nct-count { font-weight: 600; }
+  }
+
+  .nct-total {
+    padding-top: 8px;
+    border-top: 1px dashed var(--hairline);
+    margin-top: 8px;
+    color: var(--fg-1);
+
+    .nct-count { font-weight: 600; }
+  }
+
+  .nct-note {
+    margin: 8px 0 0;
+    color: var(--fg-4);
+    font: 11px/1.4 var(--font-ui);
+  }
+
+  .nct-modified {
+    margin-top: 8px;
+    color: var(--fg-4);
+    font-size: 10px;
+
+  }
+}
+
+@keyframes nl-ring-in {
+  from { stroke-dasharray: 0 400; }
 }

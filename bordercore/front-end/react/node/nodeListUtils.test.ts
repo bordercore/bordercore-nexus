@@ -7,6 +7,7 @@ import {
   fmtDate,
   matchesFilter,
   relDate,
+  ringModel,
   yearOf,
   yearSwatch,
 } from "./nodeListUtils";
@@ -149,5 +150,51 @@ describe("filtersEqual", () => {
   it("compares the year for 'year' filters", () => {
     expect(filtersEqual({ type: "year", year: 2024 }, { type: "year", year: 2024 })).toBe(true);
     expect(filtersEqual({ type: "year", year: 2024 }, { type: "year", year: 2025 })).toBe(false);
+  });
+});
+
+describe("ringModel", () => {
+  it("picks the type with the most items as dominant", () => {
+    expect(ringModel({ images: 2, bookmarks: 0, notes: 7, drills: 1, todos: 3 }).dominant).toBe(
+      "notes"
+    );
+  });
+
+  it("breaks dominant-type ties in ring order", () => {
+    expect(ringModel({ images: 0, bookmarks: 4, notes: 4, drills: 4, todos: 0 }).dominant).toBe(
+      "bookmarks"
+    );
+  });
+
+  it("assigns radii outermost-first to non-zero types in fixed order", () => {
+    const model = ringModel({ images: 0, bookmarks: 3, notes: 0, drills: 2, todos: 1 });
+    expect(model.rings.map(r => [r.type, r.radius])).toEqual([
+      ["bookmarks", 44],
+      ["drills", 36],
+      ["todos", 28],
+    ]);
+    expect(model.mix).toEqual([
+      { type: "bookmarks", count: 3 },
+      { type: "drills", count: 2 },
+      { type: "todos", count: 1 },
+    ]);
+    expect(model.total).toBe(6);
+    expect(model.empty).toBe(false);
+  });
+
+  it("scales arc length by count and caps it at a full circle", () => {
+    const model = ringModel({ images: 5, bookmarks: 40, notes: 0, drills: 0, todos: 0 });
+    const circ44 = 2 * Math.PI * 44;
+    const circ36 = 2 * Math.PI * 36;
+    expect(model.rings[0].dasharray).toBe(`${(circ44 / 2).toFixed(1)} ${circ44.toFixed(1)}`);
+    expect(model.rings[1].dasharray).toBe(`${circ36.toFixed(1)} ${circ36.toFixed(1)}`);
+    expect(model.total).toBe(45);
+  });
+
+  it("treats all-zero and missing counts as empty", () => {
+    for (const counts of [undefined, { images: 0, bookmarks: 0, notes: 0, drills: 0, todos: 0 }]) {
+      const model = ringModel(counts);
+      expect(model).toEqual({ total: 0, mix: [], rings: [], empty: true, dominant: null });
+    }
   });
 });

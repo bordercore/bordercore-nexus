@@ -1,5 +1,9 @@
 // Node List Types
 
+export type NodeContentType = "images" | "bookmarks" | "notes" | "drills" | "todos";
+
+export type NodeContentCounts = Record<NodeContentType, number>;
+
 export interface NodeListItem {
   uuid: string;
   name: string;
@@ -8,6 +12,7 @@ export interface NodeListItem {
   todo_count: number;
   pinned?: boolean;
   background_images?: string[];
+  content_counts?: NodeContentCounts;
 }
 
 export type NodeSort = "modified" | "name" | "coll" | "todos";
@@ -19,6 +24,22 @@ export type NodeFilter =
   | { type: "empty" }
   | { type: "archive" }
   | { type: "year"; year: number };
+
+export interface NodeRing {
+  type: NodeContentType;
+  count: number;
+  radius: number;
+  dasharray: string;
+}
+
+export interface NodeRingModel {
+  total: number;
+  mix: { type: NodeContentType; count: number }[];
+  rings: NodeRing[];
+  empty: boolean;
+  // Type with the most items (ties go to the earlier type); null when empty.
+  dominant: NodeContentType | null;
+}
 
 export interface AgeTone {
   rail: string;

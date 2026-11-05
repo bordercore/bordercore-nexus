@@ -11,6 +11,7 @@ import ipaddress
 import os
 import socket
 import string
+from collections.abc import Set as AbstractSet
 from pathlib import PurePath
 from typing import Any
 from urllib.parse import urljoin, urlparse
@@ -266,7 +267,7 @@ def remove_non_ascii_characters(input_string: str, default: str = "") -> str:
 # Putting these functions here rather than in blob/models.py so
 #  that AWS lambdas can easily re-use them
 
-def _has_extension(file_path_or_obj: str | Any, extensions: set[str]) -> bool:
+def _has_extension(file_path_or_obj: str | Any, extensions: AbstractSet[str]) -> bool:
     """Check if a file has one of the specified extensions.
 
     Helper function to check if a file's extension matches any of the provided
@@ -289,6 +290,9 @@ def _has_extension(file_path_or_obj: str | Any, extensions: set[str]) -> bool:
     return file_extension[1:].lower() in extensions
 
 
+IMAGE_EXTENSIONS = frozenset({"bmp", "gif", "jpg", "jpeg", "png", "tiff", "webp"})
+
+
 def is_image(file_path_or_obj: str | Any) -> bool:
     """Check if a file is an image based on its extension.
 
@@ -301,7 +305,7 @@ def is_image(file_path_or_obj: str | Any) -> bool:
     Returns:
         True if the file extension indicates an image format, False otherwise.
     """
-    return _has_extension(file_path_or_obj, {"bmp", "gif", "jpg", "jpeg", "png", "tiff", "webp"})
+    return _has_extension(file_path_or_obj, IMAGE_EXTENSIONS)
 
 
 def is_pdf(file_path_or_obj: str | Any) -> bool:

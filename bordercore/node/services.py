@@ -14,6 +14,65 @@ from django.db.models.functions import RowNumber
 from django.db.models.query import QuerySet
 
 
+def _layout_uuid(item: dict[str, Any], key: str) -> str:
+    """Return the normalized UUID stored under ``key``, or "" if it is invalid."""
+    try:
+        return str(UUID(str(item.get(key, ""))))
+    except ValueError:
+        return ""
+
+
+# Layout component type -> content-count bucket for items placed directly on a node.
+DIRECT_CONTENT_TYPES = {"image": "images", "bookmark": "bookmarks", "note": "notes", "drill": "drills"}
+
+
+def populate_node_content_counts(nodes: QuerySet, user: Any) -> None:
+    """Attach per-type ``content_counts`` to each node for the list page rings.
+
+    Direct image, bookmark, note and drill components count once each.
+    Collection members count by kind: image files as images, bookmarks as
+    bookmarks and note blobs as notes; other files have no bucket. Todos come
+    from the ``todo_count`` annotation. One aggregate query covers every
+    referenced collection, and only the owner's objects are counted.
+    """
+    from collection.models import CollectionObject
+    from lib.util import IMAGE_EXTENSIONS
+
+    node_collections = {
+        node.pk: {
+            uuid for col in node.layout or [] for item in col
+            if item.get("type") == "collection" and (uuid := _layout_uuid(item, "uuid"))
+        }
+        for node in nodes
+    }
+    collection_ids = set().union(*node_collections.values()) if node_collections else set()
+
+    member_counts: dict[str, dict[str, int]] = {}
+    if collection_ids:
+        image_regex = r"\.(" + "|".join(sorted(IMAGE_EXTENSIONS)) + r")$"
+        rows = CollectionObject.objects.filter(
+            collection__user=user, collection__uuid__in=collection_ids,
+        ).order_by().values("collection__uuid").annotate(
+            images=Count("pk", filter=Q(blob__user=user, blob__is_note=False, blob__file__iregex=image_regex)),
+            bookmarks=Count("pk", filter=Q(bookmark__user=user)),
+            notes=Count("pk", filter=Q(blob__user=user, blob__is_note=True)),
+        )
+        for row in rows:
+            member_counts[str(row["collection__uuid"])] = row
+
+    for node in nodes:
+        counts = {"images": 0, "bookmarks": 0, "notes": 0, "drills": 0, "todos": node.todo_count}
+        for col in node.layout or []:
+            for item in col:
+                if bucket := DIRECT_CONTENT_TYPES.get(item.get("type", "")):
+                    counts[bucket] += 1
+        for collection_uuid in node_collections[node.pk]:
+            if members := member_counts.get(collection_uuid):
+                for bucket in ("images", "bookmarks", "notes"):
+                    counts[bucket] += members[bucket]
+        node.content_counts = counts
+
+
 def populate_node_backgrounds(nodes: QuerySet, user: Any) -> None:
     """Choose stable member previews in bulk without fetching any remote pages.
 
@@ -26,11 +85,7 @@ def populate_node_backgrounds(nodes: QuerySet, user: Any) -> None:
     from bookmark.preview import display_url
     from collection.models import CollectionObject
 
-    def reference(item: dict[str, Any], key: str) -> str:
-        try:
-            return str(UUID(str(item.get(key, ""))))
-        except ValueError:
-            return ""
+    reference = _layout_uuid
 
     items = [item for node in nodes for col in node.layout or [] for item in col]
     image_ids = {reference(item, "image_uuid") for item in items if item.get("type") == "image"} - {""}
@@ -100,8 +155,9 @@ def get_node_list(user: Any) -> QuerySet:
         user: Authenticated user instance used to filter nodes.
 
     Returns:
-        An evaluated queryset of nodes annotated with ``todo_count``
-        and ``collection_count``, ordered by most recently modified.
+        An evaluated queryset of nodes annotated with ``todo_count``,
+        ``collection_count``, ``background_images`` and ``content_counts``,
+        ordered by most recently modified.
     """
 
     Node = apps.get_model("node", "Node")
@@ -125,6 +181,7 @@ def get_node_list(user: Any) -> QuerySet:
         ])
 
     populate_node_backgrounds(nodes, user)
+    populate_node_content_counts(nodes, user)
     return nodes
 
 

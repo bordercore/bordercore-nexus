@@ -36,8 +36,9 @@ def item(kind, member, **kwargs):
 def test_direct_media_precedes_bookmark_and_collection(members, django_assert_num_queries):
     user, image, bookmark, collection = members
     node = NodeFactory(user=user, layout=[[item("bookmark", bookmark)], [item("image", image)], [item("collection", collection)]])
-    # Node query + media + bookmarks + bounded collection members, no per-node queries.
-    with django_assert_num_queries(4):
+    # Node query + media + bookmarks + bounded collection members + member
+    # content counts, no per-node queries.
+    with django_assert_num_queries(5):
         listed = list(get_node_list(user))
     result = next(n for n in listed if n.pk == node.pk)
     assert result.background_images[0] == image.get_cover_url(size="small")
@@ -77,7 +78,7 @@ def test_queries_do_not_grow_with_node_or_collection_size(members, django_assert
     CollectionObject.objects.bulk_create([CollectionObject(collection=collection, blob=b, sort_order=i + 2) for i, b in enumerate(extra)])
     for _ in range(6):
         NodeFactory(user=user, layout=[[item("image", image), item("bookmark", bookmark), item("collection", collection)], [], []])
-    with django_assert_num_queries(4):
+    with django_assert_num_queries(5):
         results = list(get_node_list(user))
     assert all(len(n.background_images) <= 5 for n in results)
     assert all(extra[-1].get_cover_url(size="small") not in n.background_images for n in results)

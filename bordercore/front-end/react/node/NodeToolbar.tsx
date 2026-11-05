@@ -1,6 +1,6 @@
 import React from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faSearch, faTimes, faList, faBars } from "@fortawesome/free-solid-svg-icons";
+import { faSearch, faTimes } from "@fortawesome/free-solid-svg-icons";
 import type { NodeSort } from "./types";
 
 const SORT_OPTIONS: { k: NodeSort; l: string }[] = [
@@ -15,22 +15,11 @@ interface NodeToolbarProps {
   setQ: (q: string) => void;
   sort: NodeSort;
   setSort: (s: NodeSort) => void;
-  dense: boolean;
-  setDense: (d: boolean) => void;
   total: number;
   showing: number;
 }
 
-export function NodeToolbar({
-  q,
-  setQ,
-  sort,
-  setSort,
-  dense,
-  setDense,
-  total,
-  showing,
-}: NodeToolbarProps) {
+export function NodeToolbar({ q, setQ, sort, setSort, total, showing }: NodeToolbarProps) {
   return (
     <div className="nl-toolbar">
       <div className="nl-search">
@@ -67,27 +56,6 @@ export function NodeToolbar({
             {opt.l}
           </button>
         ))}
-      </div>
-
-      <div className="nl-view" role="group" aria-label="view density">
-        <button
-          type="button"
-          className={`nl-view-btn${!dense ? " active" : ""}`}
-          onClick={() => setDense(false)}
-          title="grid view"
-          aria-pressed={!dense}
-        >
-          <FontAwesomeIcon icon={faList} /> grid
-        </button>
-        <button
-          type="button"
-          className={`nl-view-btn${dense ? " active" : ""}`}
-          onClick={() => setDense(true)}
-          title="compact view"
-          aria-pressed={dense}
-        >
-          <FontAwesomeIcon icon={faBars} /> compact
-        </button>
       </div>
 
       <div className="nl-count">
