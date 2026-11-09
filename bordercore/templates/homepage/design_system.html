@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load vite_tags %}
+{% block title %}Design system{% endblock %}
+{% block crumb_leaf %}Design system{% endblock %}
+{% block content %}
+{{ design_system_config|json_script:"design-system-config" }}
+<div id="design-system-root" class="grow"></div>
+{% endblock %}
+{% block javascript_bundles %}
+{{ block.super }}
+{% vite_asset "dist/js/design-system" %}
+{% endblock %}

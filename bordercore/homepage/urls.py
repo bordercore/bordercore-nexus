@@ -30,4 +30,9 @@ urlpatterns = [
         view=views.sql,
         name="sql"
     ),
+    path(
+        route="design-system/",
+        view=views.design_system,
+        name="design_system"
+    ),
 ]

@@ -32,6 +32,7 @@ from rest_framework.decorators import api_view
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from accounts.themes import THEMES
 from blob.models import Blob
 from bookmark.models import Bookmark
 from collection.models import Collection
@@ -446,6 +447,34 @@ def sql(request: HttpRequest) -> HttpResponse:
             messages.add_message(request, messages.ERROR, "SQL database not found")
 
     return render(request, "homepage/sql.html", context)
+
+
+@login_required
+def design_system(request: HttpRequest) -> HttpResponse:
+    """Render the design-system reference page.
+
+    Shows every token and canonical component in the active theme. The
+    page's theme switcher is client-side only and never saves a preference.
+
+    Args:
+        request: The incoming HTTP request.
+
+    Returns:
+        Rendered design-system reference page response.
+    """
+    user = cast(User, request.user)
+
+    return render(
+        request,
+        "homepage/design_system.html",
+        {
+            "title": "Design system",
+            "design_system_config": {
+                "themes": [{"id": theme.css_id, "name": theme.display_name} for theme in THEMES.values()],
+                "currentTheme": user.userprofile.theme,
+            },
+        },
+    )
 
 
 def robots_txt(request: HttpRequest) -> HttpResponse:

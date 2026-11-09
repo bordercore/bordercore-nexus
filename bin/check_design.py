@@ -166,6 +166,7 @@ SCAN_SCSS_DIRS = ("pages", "components", "layout")
 EXCEPTIONS_PATH = REPO_ROOT / "design" / "EXCEPTIONS.md"
 BASELINE_PATH = REPO_ROOT / "design" / "violations-baseline.json"
 TOKENS_DOC_PATH = REPO_ROOT / "design" / "TOKENS.md"
+PAGE_TOKENS_PATH = REACT_DIR / "design-system" / "tokens.ts"
 
 # A declaration may end at ";" or at the closing "}" and may span lines.
 _PROP_RE = re.compile(r"(?<![\w$-])(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]*)(?=[;}])")
@@ -381,7 +382,7 @@ def main(argv: list[str]) -> int:
     errors = (
         check_token_completeness(THEMES_DIR)
         + check_series_distinct(THEMES_DIR)
-        + check_docs_integrity(TOKENS_DOC_PATH, THEMES_DIR)
+        + check_docs_integrity(TOKENS_DOC_PATH, THEMES_DIR, page_tokens=PAGE_TOKENS_PATH)
         + compare_to_baseline(counts, baseline)
     )
     for error in errors:

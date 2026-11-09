@@ -1,0 +1,325 @@
+// =============================================================================
+// DESIGN SYSTEM REFERENCE PAGE (/design-system/)
+// =============================================================================
+// Every swatch, scale step and sample resolves its own CSS variable, so the
+// page shows the real values of the active theme. The name lists below mirror
+// front-end/react/design-system/tokens.ts: add a token to both.
+
+$ds-colors: (
+  bg-0, bg-1, bg-2, bg-3, bg-4,
+  fg-0, fg-1, fg-2, fg-3, fg-4,
+  line, line-soft, hairline,
+  accent, accent-soft, accent-glow, accent-fg, accent-2, accent-3, accent-4,
+  accent-bookmark, accent-cyan, rail-head,
+  ok, warn, danger, favorite-color, text-notice,
+  series-1, series-2, series-3, series-4, series-5, series-6,
+  stage-awake, stage-rem, stage-light, stage-deep, stage-asleep, stage-restless, stage-in-bed,
+  muscle-chest, muscle-back, muscle-legs, muscle-arms, muscle-shoulders, muscle-abs, muscle-other,
+  node-color-1, node-color-1-tinted, node-color-2, node-color-2-tinted,
+  node-color-3, node-color-3-tinted, node-color-4, node-color-4-tinted,
+  body-bg, text5, border-color, hr-border-color,
+  drill-progress-circle-full, drill-progress-circle-partial,
+  sidebar-color, sidebar-active-color, sidebar-hover-color,
+  sidebar-gradient-start, sidebar-gradient-end
+);
+$ds-text-sizes: (
+  text-2xs, text-xs, text-sm, text-base, text-md, text-lg, text-xl, text-2xl, text-display-sm, text-display
+);
+$ds-fonts: (font-ui, font-mono, font-display);
+$ds-radii: (radius-2xs, radius-xs, radius-sm, radius-md, radius, radius-lg, radius-xl, radius-pill);
+$ds-shadows: (shadow-sm, shadow-md, shadow-lg);
+$ds-durations: (t-fast, t-base, t-slow);
+
+@each $token in $ds-colors {
+  .ds-swatch--#{$token} {
+    background: var(--#{$token});
+  }
+}
+
+@each $token in $ds-text-sizes {
+  .ds-type--#{$token} {
+    font-size: var(--#{$token});
+  }
+}
+
+@each $token in $ds-fonts {
+  .ds-font--#{$token} {
+    font-family: var(--#{$token});
+  }
+}
+
+@each $token in $ds-radii {
+  .ds-radius--#{$token} {
+    border-radius: var(--#{$token});
+  }
+}
+
+@each $token in $ds-shadows {
+  .ds-shadow--#{$token} {
+    box-shadow: var(--#{$token});
+  }
+}
+
+@each $token in $ds-durations {
+  .ds-motion--#{$token} {
+    transition: width var(--#{$token}) var(--ease-out);
+  }
+}
+
+// Chart sample: column heights come from the position in the series.
+@for $i from 1 through 6 {
+  .ds-chart-col--series-#{$i} {
+    height: 20% + $i * 13%;
+    background: var(--series-#{$i});
+  }
+}
+
+.ds-page {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 64px;
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  gap: 32px;
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  &__title {
+    @extend %bc-page-title;
+
+    margin: 0;
+  }
+
+  &__lead {
+    margin: 8px 0 0;
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  &__theme {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      color: var(--fg-3);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+  }
+
+  &__theme-note {
+    color: var(--fg-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-2xs);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__note {
+    margin: 0;
+    color: var(--fg-3);
+    font-size: var(--text-sm);
+  }
+}
+
+.ds-group {
+  @include refined-card;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__title {
+    margin: 0;
+    color: var(--fg-3);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+}
+
+.ds-token-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.ds-token {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+
+  &__swatch {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xs);
+  }
+
+  &__text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  &__name {
+    color: var(--fg-0);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__use {
+    overflow: hidden;
+    color: var(--fg-3);
+    font-size: var(--text-2xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.ds-row {
+  display: grid;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--hairline);
+  gap: 14px;
+  grid-template-columns: 180px 70px 1fr;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &__name {
+    color: var(--fg-0);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__value {
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__use {
+    color: var(--fg-3);
+    font-size: var(--text-sm);
+  }
+}
+
+.ds-type-sample {
+  overflow: hidden;
+  color: var(--fg-0);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.ds-radius-sample,
+.ds-shadow-sample {
+  display: inline-block;
+  width: 56px;
+  height: 36px;
+  border: 1px solid var(--line);
+  background: var(--bg-3);
+}
+
+.ds-shadow-sample {
+  border-color: var(--line-soft);
+  background: var(--bg-2);
+}
+
+.ds-motion-bar {
+  width: 8%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
+
+.ds-motion-track {
+  overflow: hidden;
+  width: 100%;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-3);
+
+  &:hover .ds-motion-bar {
+    width: 100%;
+  }
+}
+
+.ds-chart {
+  display: flex;
+  height: 120px;
+  align-items: flex-end;
+  gap: 8px;
+
+  &__col {
+    flex: 1;
+    border-radius: var(--radius-2xs) var(--radius-2xs) 0 0;
+  }
+}
+
+.ds-legend {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--fg-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  gap: 14px;
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-pill);
+  }
+}
+
+.ds-components {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+.ds-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &--stack {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  &--side {
+    width: 220px;
+  }
+}
+
+.ds-menu-sample {
+  width: 200px;
+}
