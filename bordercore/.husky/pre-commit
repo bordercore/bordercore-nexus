@@ -36,6 +36,18 @@ ROOT="$(git rev-parse --show-toplevel)"
 # the JS workspace lives in the bordercore/ subdirectory.
 ( cd "$ROOT/bordercore" && npx lint-staged ) || exit 1
 
+# Design-system checks: token completeness, distinct series hues, and the
+# violations baseline (counts may only fall). Runs on every commit.
+if [ -x "$ROOT/.venv/bin/python3" ]; then
+  PYTHON="$ROOT/.venv/bin/python3"
+else
+  PYTHON="python3"
+fi
+( cd "$ROOT" && "$PYTHON" bin/check_design.py ) || {
+  echo "Error: design checks failed"
+  exit 1
+}
+
 # Type-check the Django project with mypy (matches CI) when Python files
 # are staged. Use the venv's mypy directly so it sees installed stubs and
 # to avoid the snap-confined `uv run` failing in non-tty contexts.

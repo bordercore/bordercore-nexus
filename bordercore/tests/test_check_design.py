@@ -71,3 +71,111 @@ def test_real_themes_are_complete():
 
 def test_real_series_are_distinct():
     assert m.check_series_distinct(THEMES_DIR) == []
+
+
+SCALE = m.Scale(font_px={11.0, 12.0, 13.0}, radius={"4px", "8px", "10px"})
+
+
+def _css(text):
+    return [v.rule for v in m.scan_css("a.scss", text, SCALE)]
+
+
+def test_hex_is_color_literal():
+    assert _css("a { color: #ff0000; }") == ["color-literal"]
+
+
+def test_oklch_rgb_hsl_literals():
+    assert _css("a { color: oklch(70% 0.1 20); }") == ["color-literal"]
+    assert _css("a { color: rgb(1, 2, 3); }") == ["color-literal"]
+    assert _css("a { color: hsl(10 20% 30%); }") == ["color-literal"]
+
+
+def test_color_in_var_fallback():
+    assert _css("a { color: var(--x, #fff); }") == ["color-literal"]
+
+
+def test_rgb_of_var_is_not_literal():
+    assert _css("a { color: rgb(var(--x) / 12%); }") == []
+
+
+def test_comments_ignored():
+    assert _css("// #fff\n/* #000\n #111 */ a { color: var(--fg-0); }") == []
+
+
+def test_non_color_hashes_ignored():
+    assert _css("#abc { fill: url(#abc); width: #{$x}; }") == []
+
+
+def test_multiline_font_shorthand():
+    found = m.scan_css("a.scss", "a {\n font:\n 600 12px/1 Georgia,\n serif;\n}", SCALE)
+    assert [v.rule for v in found] == ["font-literal"]
+    assert found[0].line == 2
+
+
+def test_font_var_allowed():
+    assert _css("a { font-family: var(--font-ui); }") == []
+
+
+def test_private_font_alias():
+    assert _css("a { --ex-font-display: var(--font-ui); }") == ["private-alias"]
+
+
+def test_private_ease_alias():
+    assert _css("a { --qs-ease: x; }") == ["private-alias"]
+
+
+def test_page_specific_prop_allowed():
+    assert _css("a { --size: 170px; }") == []
+
+
+def test_off_scale_font_size():
+    assert _css("a { font-size: 11.5px; }") == ["off-scale-font-size"]
+    assert _css("a { font-size: 11px; }") == []
+    assert _css("a { font-size: clamp(1px, 2vw, 3px); }") == []
+
+
+def test_font_shorthand_size_checked():
+    assert _css("a { font: 600 11.5px/1 var(--font-ui); }") == ["off-scale-font-size"]
+
+
+def test_off_scale_radius():
+    assert _css("a { border-radius: 5px; }") == ["off-scale-radius"]
+    assert _css("a { border-radius: 8px; }") == []
+    assert _css("a { border-radius: 50%; }") == []
+    assert _css("a { border-radius: 0; }") == []
+    assert _css("a { border-radius: var(--radius); }") == []
+    assert _css("a { border-radius: 4px 4px 0 0; }") == []
+    assert _css("a { border-radius: 4px 5px 0 0; }") == ["off-scale-radius"]
+
+
+def test_tsx_arbitrary_values():
+    found = m.scan_tsx("a.tsx", 'className="bg-[#fff] text-[13.5px] rounded-[3px]"', SCALE)
+    assert [v.rule for v in found] == ["color-literal", "off-scale-font-size", "off-scale-radius"]
+
+
+def test_excluded_paths_parsed(tmp_path):
+    md = tmp_path / "EXCEPTIONS.md"
+    md.write_text("# X\n\n## Excluded paths\n- `a/b.css`\n\n## Other\n- `c.css`\n")
+    assert m.parse_excluded_paths(md) == ["a/b.css"]
+
+
+def test_baseline_rise_fails():
+    assert len(m.compare_to_baseline({"a": {"r": 3}}, {"a": {"r": 2}})) == 1
+
+
+def test_new_file_with_violation_fails():
+    assert len(m.compare_to_baseline({"new": {"r": 1}}, {})) == 1
+
+
+def test_lowered_count_must_update_baseline():
+    errors = m.compare_to_baseline({"a": {"r": 1}}, {"a": {"r": 2}})
+    assert len(errors) == 1
+    assert "--update-baseline" in errors[0]
+
+
+def test_deleted_file_is_stale():
+    assert len(m.compare_to_baseline({}, {"gone": {"r": 1}})) == 1
+
+
+def test_lowered_baseline_never_raises_or_adds():
+    assert m.lowered_baseline({"a": {"r": 5}, "b": {"r": 1}}, {"a": {"r": 2}}) == {"a": {"r": 2}}
