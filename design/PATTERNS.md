@@ -43,7 +43,7 @@ The base layout gives you the fixed sidebar and the top bar. Your page root does
     h3 {
       margin: 0 0 14px;
       color: var(--fg-3);
-      font: 600 var(--text-xs)/1 var(--font-ui);
+      font: 600 var(--text-xs) / 1 var(--font-ui);
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
