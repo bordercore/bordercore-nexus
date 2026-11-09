@@ -39,7 +39,7 @@
   margin: -1rem -0.75rem 0 0;
   color: var(--fg-1);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.5;
 
   * { box-sizing: border-box; }
@@ -122,11 +122,11 @@
       align-items: center;
       justify-content: center;
       border: 0;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: var(--bg-3);
       color: var(--fg-2);
       cursor: pointer;
-      font-size: 11px;
+      font-size: var(--text-xs);
       line-height: 1;
       text-decoration: none;
 
@@ -165,7 +165,7 @@
     margin: 0 0 18px;
     color: var(--fg-1);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-xl);
     font-weight: 600;
     letter-spacing: -0.005em;
   }
@@ -179,7 +179,7 @@
   .bcc-rail__empty {
     padding: 24px 0;
     color: var(--fg-3);
-    font-size: 13px;
+    font-size: var(--text-base);
     text-align: center;
   }
 
@@ -230,11 +230,11 @@
     justify-content: center;
     padding: 0 5px;
     border: 1px solid color-mix(in oklch, var(--cat-accent), transparent 66%);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: color-mix(in oklch, var(--cat-accent), transparent 92%);
     color: var(--cat-accent);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     letter-spacing: 0.04em;
   }
 
@@ -246,7 +246,7 @@
     // rail section header automatically.
     color: var(--rail-head);
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--text-md);
     font-weight: 600;
   }
 
@@ -273,11 +273,11 @@
     align-items: baseline;
     padding: 4px 9px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--bg-2);
     color: var(--fg-1);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     gap: 6px;
     text-decoration: none;
     transition: background var(--t-base) var(--ease-out),
@@ -346,7 +346,7 @@
     margin: 0;
     color: var(--fg-1);
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--text-xl);
     font-weight: 600;
     letter-spacing: -0.005em;
   }
@@ -358,13 +358,13 @@
   .bcc-selected__subline {
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 
   .bcc-selected__empty {
     padding: 32px 0;
     color: var(--fg-3);
-    font-size: 13px;
+    font-size: var(--text-base);
     text-align: center;
   }
 
@@ -385,7 +385,7 @@
     align-items: center;
     padding: 10px;
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--radius-md);
     background: var(--bg-2);
     color: var(--fg-1);
     gap: 12px;
@@ -421,7 +421,7 @@
     overflow: hidden;
     color: var(--fg-1);
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--text-md);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -430,7 +430,7 @@
   .bcc-card__author {
     overflow: hidden;
     color: var(--fg-3);
-    font-size: 12px;
+    font-size: var(--text-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -447,11 +447,11 @@
   .bcc-tagchip {
     padding: 1px 6px;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     background: var(--bg-3);
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
   }
 
   .bcc-tagchip--active {
@@ -466,7 +466,7 @@
     align-items: flex-end;
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
     gap: 6px;
     text-align: right;
   }
@@ -478,7 +478,7 @@
     overflow: hidden;
     width: 58px;
     height: 80px;
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--bg-3);
 
     img {
@@ -500,7 +500,7 @@
       );
     color: color-mix(in oklch, var(--bg-0), transparent 18%);
     font-family: var(--font-display);
-    font-size: 9px;
+    font-size: var(--text-2xs);
     font-weight: 600;
     line-height: 1.1;
 
@@ -558,14 +558,14 @@
     align-items: center;
     padding: 14px 8px;
     border: 1px solid var(--line);
-    border-radius: 10px 0 0 10px;
+    border-radius: var(--radius) 0 0 var(--radius);
     border-right: none;
     background: var(--bg-2);
     box-shadow: -6px 0 16px -8px rgb(0, 0, 0, 60%);
     color: var(--fg-2);
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     gap: 8px;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -640,7 +640,7 @@
   .bcc-recent__label {
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     letter-spacing: 0.08em;
   }
 
@@ -651,14 +651,14 @@
     color: var(--fg-3);
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: var(--text-md);
     line-height: 1;
     transition: color var(--t-base) var(--ease-out);
 
     &:hover { color: var(--accent); }
 
     &:focus-visible {
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent), transparent 65%);
       outline: none;
     }
@@ -668,7 +668,7 @@
     margin: 6px 0 0;
     color: var(--fg-1);
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--text-xl);
     font-weight: 600;
   }
 
@@ -676,7 +676,7 @@
     margin: 2px 0 0;
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 
   .bcc-recent__cols {
@@ -687,7 +687,7 @@
     margin-top: 18px;
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
     gap: 12px;
     grid-template-columns: 24px 1fr 110px;
     letter-spacing: 0.08em;
@@ -699,7 +699,7 @@
   .bcc-recent__empty {
     padding: 24px 4px;
     color: var(--fg-3);
-    font-size: 12px;
+    font-size: var(--text-sm);
     text-align: center;
   }
 
@@ -737,7 +737,7 @@
   .bcc-recent__idx {
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
   }
 
   .bcc-recent__cell {
@@ -758,7 +758,7 @@
     overflow: hidden;
     color: var(--fg-1);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--text-base);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -768,13 +768,13 @@
     flex: 0 0 auto;
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
   }
 
   .bcc-recent__row-author {
     overflow: hidden;
     color: var(--fg-3);
-    font-size: 12px;
+    font-size: var(--text-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -792,18 +792,18 @@
   .bcc-recent__row-tag {
     padding: 1px 6px;
     border: 1px solid var(--line);
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     background: var(--bg-2);
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
     white-space: nowrap;
   }
 
   .bcc-recent__added {
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     text-align: right;
     white-space: nowrap;
   }

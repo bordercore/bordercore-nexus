@@ -81,18 +81,13 @@
     "off-scale-radius": 1
   },
   "bordercore/static/scss/pages/_bookshelf-card-catalog.scss": {
-    "color-literal": 3,
-    "off-scale-font-size": 3,
-    "off-scale-radius": 2
+    "color-literal": 3
   },
   "bordercore/static/scss/pages/_collection-detail-curate.scss": {
-    "color-literal": 8,
-    "off-scale-font-size": 3,
-    "off-scale-radius": 3
+    "color-literal": 7
   },
   "bordercore/static/scss/pages/_collections.scss": {
-    "color-literal": 22,
-    "off-scale-font-size": 5
+    "color-literal": 22
   },
   "bordercore/static/scss/pages/_drill-detail-refined.scss": {
     "color-literal": 3,

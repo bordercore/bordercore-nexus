@@ -84,7 +84,7 @@ export function CurateHeader({
 
         <button
           type="button"
-          className={shuffled ? "cd-btn ghost icon-only active" : "cd-btn ghost icon-only"}
+          className={shuffled ? "refined-icon-btn active" : "refined-icon-btn"}
           onClick={onShuffle}
           aria-label="Shuffle (preview)"
           aria-pressed={shuffled}
@@ -95,7 +95,7 @@ export function CurateHeader({
 
         <button
           type="button"
-          className="cd-btn ghost icon-only"
+          className="refined-icon-btn"
           onClick={onEdit}
           aria-label="Edit collection"
           title="Edit collection"
@@ -103,7 +103,7 @@ export function CurateHeader({
           <FontAwesomeIcon icon={faPencilAlt} />
         </button>
 
-        <button type="button" className="cd-btn primary" onClick={onAdd} title="Add new blob">
+        <button type="button" className="refined-btn primary" onClick={onAdd} title="Add new blob">
           <FontAwesomeIcon icon={faPlus} />
           <span>add</span>
         </button>
@@ -113,7 +113,7 @@ export function CurateHeader({
           showTarget={false}
           links={moreLinks}
           iconSlot={
-            <span className="cd-btn ghost icon-only" aria-label="More actions">
+            <span className="refined-icon-btn" aria-label="More actions">
               <FontAwesomeIcon icon={faEllipsisH} />
             </span>
           }

@@ -198,7 +198,7 @@ export function CurateGrid({
     return (
       <div className="cd-empty">
         <div>This collection is empty.</div>
-        <button type="button" className="cd-btn primary" onClick={onAdd}>
+        <button type="button" className="refined-btn primary" onClick={onAdd}>
           Add your first object
         </button>
       </div>

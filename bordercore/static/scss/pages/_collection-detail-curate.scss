@@ -36,7 +36,7 @@
   margin: -1rem -0.75rem 0 0;
   color: var(--fg-1);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-md);
   letter-spacing: -0.005em;
   line-height: 1.55;
 
@@ -121,7 +121,7 @@
   .cd-rail-label {
     color: var(--rail-head);
     font-family: var(--font-ui);
-    font-size: 11px;
+    font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -132,11 +132,11 @@
     width: 24px;
     height: 24px;
     border: 1px solid var(--line);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--fg-3);
     cursor: pointer;
-    font-size: 10px;
+    font-size: var(--text-2xs);
     place-items: center;
     transition: all var(--t-fast) var(--ease-out);
 
@@ -151,14 +151,14 @@
     align-items: center;
     padding: 7px 10px;
     border: 1px solid var(--line);
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: var(--bg-1);
     color: var(--fg-3);
     gap: 8px;
 
     i,
     svg {
-      font-size: 11px;
+      font-size: var(--text-xs);
     }
   }
 
@@ -168,7 +168,7 @@
     background: transparent;
     color: var(--fg-1);
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-sm);
     outline: none;
 
     &::placeholder {
@@ -188,12 +188,12 @@
     align-items: center;
     padding: 6px 8px;
     border: 1px solid transparent;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--fg-2);
     cursor: pointer;
     font-family: var(--font-ui);
-    font-size: 12px;
+    font-size: var(--text-sm);
     font-weight: 500;
     gap: 8px;
     line-height: 1.2;
@@ -233,7 +233,7 @@
   .cd-tag-count {
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
   }
 
   // ===========================================================================
@@ -282,7 +282,7 @@
   .cd-desc {
     max-width: 580px;
     color: var(--fg-3);
-    font-size: 13px;
+    font-size: var(--text-base);
     line-height: 1.5;
   }
 
@@ -298,14 +298,14 @@
     align-items: center;
     padding: 6px 12px;
     border: 1px solid var(--line);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--bg-2);
     color: var(--fg-2);
     gap: 8px;
 
     i,
     svg {
-      font-size: 10px;
+      font-size: var(--text-2xs);
       opacity: 0.6;
     }
 
@@ -318,76 +318,7 @@
   .cd-zoom-readout {
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 11px;
-  }
-
-  .cd-btn {
-    display: inline-flex;
-    height: 32px;
-    align-items: center;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    background: var(--bg-3);
-    color: var(--fg-1);
-    cursor: pointer;
-    font-family: var(--font-ui);
-    font-size: 13px;
-    font-weight: 500;
-    gap: 6px;
-    transition: all var(--t-fast) var(--ease-out);
-
-    &:hover {
-      border-color: var(--cd-line-hover);
-      background: color-mix(in oklch, var(--bg-3), var(--fg-2) 8%);
-    }
-
-    i,
-    svg {
-      font-size: 11px;
-    }
-  }
-
-  .cd-btn.ghost {
-    background: transparent;
-
-    &:hover {
-      background: var(--bg-2);
-    }
-  }
-
-  // Mirrors the canonical .refined-btn.primary treatment (gradient fill,
-  // accent ring, outer halo, weight 600) so the curate "add" button reads
-  // the same as the primary action buttons elsewhere on the site (e.g. the
-  // "new" button on /blob/notes/). The cd-btn 32px height is preserved so
-  // it still aligns with the sibling shuffle/edit/more icon-only buttons.
-  .cd-btn.primary {
-    border-color: color-mix(in oklch, var(--accent), black 10%);
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent), white 5%),
-      var(--accent)
-    );
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 20%) inset,
-      0 0 0 1px color-mix(in oklch, var(--accent), transparent 50%),
-      0 8px 20px color-mix(in oklch, var(--accent), transparent 70%);
-    color: var(--accent-fg);
-    font-weight: 600;
-
-    &:hover {
-      background: linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--accent), white 12%),
-        color-mix(in oklch, var(--accent), white 4%)
-      );
-    }
-  }
-
-  .cd-btn.icon-only {
-    width: 32px;
-    justify-content: center;
-    padding: 0;
+    font-size: var(--text-xs);
   }
 
   // ===========================================================================
@@ -411,8 +342,11 @@
     border-radius: var(--radius);
     background: color-mix(in oklch, var(--danger), transparent 90%);
     color: var(--danger);
-    font: 500 13px/1.4 var(--font-ui);
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    font-weight: 500;
     grid-column: 1 / -1;
+    line-height: 1.4;
   }
 
   // ===========================================================================
@@ -469,7 +403,7 @@
     background: transparent;
     color: var(--cd-chrome-fg);
     cursor: grab;
-    font-size: 12px;
+    font-size: var(--text-sm);
 
     &:active {
       color: var(--accent);
@@ -493,11 +427,11 @@
     width: 22px;
     height: 22px;
     border: 1px solid var(--cd-chrome-line);
-    border-radius: 4px;
+    border-radius: var(--radius-xs);
     background: var(--cd-chrome-pill);
     color: var(--cd-chrome-fg-muted);
     cursor: pointer;
-    font-size: 9px;
+    font-size: var(--text-2xs);
     place-items: center;
     text-decoration: none;
     transition: all var(--t-fast) var(--ease-out);
@@ -547,7 +481,7 @@
       ),
       var(--bg-1);
     color: var(--accent-bookmark);
-    font-size: 32px;
+    font-size: var(--text-display-sm);
     place-items: center;
   }
 
@@ -572,7 +506,7 @@
     -webkit-box-orient: vertical;
     color: var(--fg-1);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-base);
     font-weight: 500;
     -webkit-line-clamp: 2;
     line-height: 1.35;
@@ -598,9 +532,9 @@
     width: 18px;
     height: 18px;
     flex-shrink: 0;
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     color: var(--fg-4);
-    font-size: 9px;
+    font-size: var(--text-2xs);
     place-items: center;
   }
 
@@ -612,7 +546,7 @@
     padding-left: 8px;
     border-left: 2px solid color-mix(in oklch, var(--accent), transparent 60%);
     color: var(--fg-3);
-    font-size: 11px;
+    font-size: var(--text-xs);
     font-style: italic;
     line-height: 1.4;
     white-space: pre-wrap;
@@ -631,7 +565,7 @@
     color: var(--fg-3);
     cursor: pointer;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: var(--text-2xs);
     letter-spacing: 0.02em;
     line-height: 1;
 
@@ -654,7 +588,7 @@
     align-items: center;
     padding: 80px 20px;
     color: var(--fg-3);
-    font-size: 14px;
+    font-size: var(--text-md);
     gap: 16px;
     text-align: center;
 
@@ -690,7 +624,7 @@
 
   .cd-skeleton-line {
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     background: var(--bg-3);
 
     &.short {
@@ -712,7 +646,7 @@
   display: inline-flex;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--bg-1);
   gap: 4px;
 
@@ -720,7 +654,7 @@
     flex: 1;
     justify-content: center;
     padding: 6px 14px;
-    font-size: 12px;
+    font-size: var(--text-sm);
   }
 }
 
@@ -738,7 +672,10 @@
 
   .cd-curate-processing-label {
     color: var(--fg-2);
-    font: 500 14px/1.2 var(--font-ui);
+    font-family: var(--font-ui);
+    font-size: var(--text-md);
+    font-weight: 500;
+    line-height: 1.2;
   }
 }
 
