@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Select from "../prefs/components/Select";
+import { typesetMath } from "../chatbot/typesetMath";
 
 interface Lesson {
   id: string;
@@ -54,6 +55,14 @@ interface Props {
   api: string;
   prefsUrl: string;
   storageKey: string;
+}
+
+// Model-written prose that may contain LaTeX. MathJax rewrites the paragraph's
+// DOM, so callers must pass `key={text}` to remount it when the text changes.
+function MathText({ text }: { text: string }) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useEffect(() => typesetMath(ref.current), []);
+  return <p ref={ref}>{text}</p>;
 }
 
 export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
@@ -506,7 +515,10 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                             : "Accuracy is uncertain"}
                       </strong>
                     </p>
-                    <p>{lesson.accuracy.explanation}</p>
+                    <MathText
+                      key={lesson.accuracy.explanation}
+                      text={lesson.accuracy.explanation}
+                    />
                     {lesson.accuracy.status === "issues" && (
                       <>
                         <h4>Corrected question</h4>

@@ -2,6 +2,23 @@
 {% load vite_tags %}
 {% block title %}Lumen · Interactive lessons{% endblock %}
 {% block crumb_leaf %}Lumen{% endblock %}
+{% block extra_head %}
+    <script>
+        // Typesets LaTeX in model-written text outside the lesson iframe. The
+        // config must exist before the async loader replaces window.MathJax.
+        window.MathJax = {
+            tex: {
+                inlineMath: [["\\(", "\\)"]],
+                displayMath: [["\\[", "\\]"], ["$$", "$$"]],
+                processEscapes: true,
+            },
+            startup: { typeset: false },
+        };
+    </script>
+    <script id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+{% endblock %}
 {% block content %}
 {{ lumen_config|json_script:"lumen-config" }}
 <div id="lumen-root" class="grow"></div>

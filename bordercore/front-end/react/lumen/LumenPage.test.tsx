@@ -223,3 +223,22 @@ it("can prepare an accuracy assessment for an older lesson", async () => {
     )
   );
 });
+
+it("typesets LaTeX in the accuracy explanation", async () => {
+  window.history.replaceState(null, "", "/lumen/#lesson-1");
+  const typesetPromise = vi.fn().mockResolvedValue(undefined);
+  (window as unknown as { MathJax?: unknown }).MathJax = { typesetPromise };
+  accuracy = {
+    status: "accurate",
+    explanation: "The arithmetic holds (\\(50/1000=5\\%\\)).",
+    question: null,
+    answer: null,
+  };
+  try {
+    mount();
+    const explanation = await screen.findByText(/The arithmetic holds/);
+    await waitFor(() => expect(typesetPromise).toHaveBeenCalledWith([explanation]));
+  } finally {
+    delete (window as unknown as { MathJax?: unknown }).MathJax;
+  }
+});
