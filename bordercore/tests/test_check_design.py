@@ -215,5 +215,19 @@ def test_docs_flags_token_missing_from_page(tmp_path):
     assert "--fg-0" in errors[0]
 
 
+def test_load_scale_reads_theme_scoped_radius(tmp_path):
+    _write(tmp_path, "_theme-dark.scss", ':root[color-mode="dark"] {\n  --radius: 10px;\n  --radius-lg: 14px;\n}\n')
+    scale = m.load_scale(tmp_path / "_theme-dark.scss")
+    assert "10px" in scale.radius
+    assert "14px" in scale.radius
+
+
+def test_theme_scoped_token_is_not_a_root_fallback(tmp_path):
+    _write(tmp_path, "_theme-a.scss", ':root[color-mode="a"] {\n  --x: 1;\n}\n')
+    _write(tmp_path, "_theme-b.scss", ':root[color-mode="b"] {\n  --y: 1;\n}\n')
+    _write(tmp_path, "_index.scss", ':root[color-mode="a"] {\n  --x: 1;\n}\n')
+    assert any("--x" in e for e in m.check_token_completeness(tmp_path))
+
+
 def test_real_docs_match():
     assert m.check_docs_integrity(REPO_ROOT / "design" / "TOKENS.md", THEMES_DIR) == []

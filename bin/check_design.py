@@ -30,11 +30,12 @@ def _declared_tokens(text: str) -> set[str]:
     return {m.group(1) for m in _DECL_RE.finditer(_strip_comments(text))}
 
 
-def _root_blocks(text: str) -> list[str]:
-    """Return the bodies of bare ``:root { ... }`` blocks (no attribute selector)."""
+def _root_blocks(text: str, include_themed: bool = False) -> list[str]:
+    """Return the bodies of bare ``:root { ... }`` blocks, optionally with ``:root[color-mode=...]``."""
     text = _strip_comments(text)
     bodies = []
-    for match in re.finditer(r":root\s*\{", text):
+    pattern = r":root(?:\[color-mode=[^\]]*\])?\s*\{" if include_themed else r":root\s*\{"
+    for match in re.finditer(pattern, text):
         depth = 1
         i = match.end()
         while i < len(text) and depth:
@@ -139,14 +140,14 @@ class Scale:
 def load_scale(tokens_path: Path) -> Scale:
     """Read the type-size and radius scales from one tokens file."""
     scale = Scale()
-    for body in _root_blocks(tokens_path.read_text()):
+    for body in _root_blocks(tokens_path.read_text(), include_themed=True):
         for name, value in _DECL_RE.findall(body):
             value = value.strip()
             if name.startswith("--text-"):
                 match = re.fullmatch(r"([\d.]+)px", value)
                 if match:
                     scale.font_px.add(float(match.group(1)))
-            elif name.startswith("--radius-") and re.fullmatch(r"[\d.]+px", value):
+            elif (name == "--radius" or name.startswith("--radius-")) and re.fullmatch(r"[\d.]+px", value):
                 scale.radius.add(value)
     return scale
 
