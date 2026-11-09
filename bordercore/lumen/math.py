@@ -16,6 +16,10 @@ def math_assets() -> str:
         'mjx-container[display="true"]{display:block;margin:1em 0;text-align:center;}'
         'mjx-container svg{display:inline-block!important;max-width:none;width:auto!important;height:auto!important;}'
         'mjx-container svg text{fill:currentColor!important;}'
+        # Lessons often style every illustration with a bare `svg` selector,
+        # which would otherwise draw a tight box around each formula.
+        'mjx-container svg{background:none!important;border:0!important;border-radius:0!important;'
+        'padding:0!important;box-shadow:none!important;}'
         '#lumen-review .lumen-source-markdown p{white-space:normal;}'
         '.lumen-source-markdown pre{overflow-x:auto;padding:1em;white-space:pre;}'
         '</style><script id="lumen-mathjax">' + script + '</script>'

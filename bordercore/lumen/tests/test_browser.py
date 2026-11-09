@@ -29,7 +29,7 @@ def test_offline_math_rendering(browser):
     from lumen.themes import themed_html
 
     html = generation.assemble_html(
-        {"html": r'''<!doctype html><html><head><style>svg{width:100%;height:auto}</style></head><body>
+        {"html": r'''<!doctype html><html><head><style>svg{width:100%;height:auto;background:#123;border:1px solid #fff;border-radius:12px;padding:4px}</style></head><body>
         <p id="tex">\(p = \frac{1}{2}\)</p>
         <div id="display">\[x_i^2 + \sqrt{y}\]</div>
         <code id="legacy">(1 − 1/m)^(kn) ≈ e^(−kn/m)</code>
@@ -54,6 +54,11 @@ bits needed m ≈ −n·ln p / (ln 2)²</span>
     assert len(browser.find_elements(By.CSS_SELECTOR, "#lumen-review mjx-container")) == 3
     assert browser.find_element(By.CSS_SELECTOR, ".lumen-source-markdown strong").text == "Question"
     assert len(browser.find_elements(By.CSS_SELECTOR, ".lumen-source-markdown li")) == 2
+    # A lesson's blanket illustration styles must not box in typeset formulas.
+    assert browser.execute_script(
+        "const s = getComputedStyle(document.querySelector('#display mjx-container svg'));"
+        "return [s.backgroundColor, s.borderTopWidth, s.borderTopLeftRadius, s.paddingTop];"
+    ) == ["rgba(0, 0, 0, 0)", "0px", "0px", "0px"]
     assert browser.find_element(By.ID, "program").text == "const x = 2;"
     assert browser.find_element(By.ID, "money").text == "Costs $5 and $10."
     assert not browser.find_elements(By.CSS_SELECTOR, "[data-mjx-error]")
