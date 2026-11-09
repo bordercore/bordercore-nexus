@@ -26,6 +26,8 @@ interface DesignSystemPageProps {
   currentTheme: string;
 }
 
+const INTER_URL = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap";
+
 const seriesTokens = colorGroups.find(group => group.id === "series")?.tokens ?? [];
 
 interface MapRow {
@@ -207,6 +209,16 @@ export function DesignSystemPage({ themes, currentTheme }: DesignSystemPageProps
   useEffect(() => {
     const original = realTheme.current;
     return () => document.documentElement.setAttribute("color-mode", original);
+  }, []);
+
+  // Inter is not loaded site-wide. Load it for the comparison only, and remove it on leaving.
+  useEffect(() => {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = INTER_URL;
+    link.dataset.dsInter = "true";
+    document.head.appendChild(link);
+    return () => link.remove();
   }, []);
 
   return (
@@ -594,8 +606,9 @@ export function DesignSystemPage({ themes, currentTheme }: DesignSystemPageProps
           <h3 className="ds-group__title">Inter against the current system font</h3>
           <p className="ds-page__note">
             The theme files name Inter first in the UI font, but only the login page loads it. Most
-            visitors get the system fallback on the left. This section loads Inter for the
-            comparison only.
+            visitors get the system fallback on the left. This page loads Inter for the comparison
+            only, so the rest of it renders in Inter while you are here. The two columns below use
+            explicit font stacks.
           </p>
           <div className="ds-compare ds-compare--head">
             <span />

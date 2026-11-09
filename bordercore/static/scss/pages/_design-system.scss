@@ -330,11 +330,6 @@ $ds-durations: (t-fast, t-base, t-slow);
 // Candidate primitives, size mappings and an Inter comparison shown beside the
 // live ones. Remove with the section once the decisions are recorded.
 
-// Inter is not loaded site-wide; this import exists only for the comparison.
-// Sass hoists it to the top of the compiled stylesheet.
-// stylelint-disable-next-line no-invalid-position-at-import-rule
-@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap";
-
 .ds-compare {
   display: grid;
   align-items: center;
