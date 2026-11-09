@@ -237,14 +237,14 @@ export function BlobDetailPage({
           )}
 
           {blob.isPdf && urls.pdfViewer && (
-            <a className="bd-iconbtn primary" href={urls.pdfViewer} role="button">
+            <a className="refined-btn primary" href={urls.pdfViewer} role="button">
               View PDF
             </a>
           )}
 
           {elasticsearchInfo?.contentType === "SQLite Database" && urls.sqlPlayground && (
             <a
-              className="bd-iconbtn primary"
+              className="refined-btn primary"
               href={`${urls.sqlPlayground}?sql_db_uuid=${blob.uuid}`}
               target="_blank"
               rel="noopener noreferrer"

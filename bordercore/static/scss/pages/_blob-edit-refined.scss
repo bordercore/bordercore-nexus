@@ -9,17 +9,14 @@
 // structural personality (Space Grotesk display font, accent-glow focus
 // affordances, two-column workspace).
 // A small set of page-local tokens stay scoped here because they are this
-// page's identity (Space Grotesk display, an extra disabled-text level,
-// the accent-hover alias, an extra-large radius, the lighter elev-1
-// shadow variant, the accent-glow shadow utilities, motion timing).
+// page's identity (the accent-hover alias, the lighter elev-1 shadow
+// variant and the accent-glow shadow utilities).
 // =============================================================================
 
 // stylelint-disable no-descending-specificity, color-function-notation, selector-class-pattern, scss/comment-no-empty
 
 .be-page {
   // --- Page-local tokens (genuine page identity, not theme-controlled) -------
-  --be-radius-xs: 4px;
-  --be-radius-sm: 6px;
   --be-accent-hover: color-mix(in oklch, var(--accent), white 12%);
   --be-elev-1:
     0 1px 0 0 rgb(255 255 255 / 3%) inset,
@@ -33,9 +30,6 @@
     0 8px 24px -8px rgb(0 0 0 / 55%),
     0 0 0 1px var(--line-soft);
   --be-glow-accent-sm: 0 0 12px -4px color-mix(in oklch, var(--accent) 50%, transparent);
-  --be-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
-  --be-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --be-t-fast: 120ms;
 
   position: relative;
   min-height: 100vh;
@@ -68,13 +62,13 @@
     width: 28px;
     height: 28px;
     border: 1px solid var(--line-soft);
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--fg-3);
     cursor: pointer;
     place-items: center;
     text-decoration: none;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-header .be-back:hover {
@@ -152,7 +146,7 @@
     font: 500 10px/1 var(--font-ui);
     letter-spacing: 0.04em;
     text-transform: lowercase;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-format-toggle:hover {
@@ -178,66 +172,9 @@
 
   .be-section-title {
     color: var(--fg-1);
-    font-family: var(--be-font-display);
+    font-family: var(--font-display);
     font-size: 16px;
     font-weight: 600;
-  }
-
-  // ---- buttons (shared) ----
-  .be-btn {
-    display: inline-grid;
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--line-soft);
-    border-radius: var(--be-radius-sm);
-    background: transparent;
-    color: var(--fg-2);
-    column-gap: 8px;
-    cursor: pointer;
-    font-family: var(--font-ui);
-    font-size: 13px;
-    grid-auto-flow: column;
-    place-items: center;
-    text-decoration: none;
-    transition: all var(--be-t-fast);
-  }
-
-  .be-btn:hover {
-    border-color: var(--line);
-    background: var(--bg-3);
-    color: var(--fg-1);
-  }
-
-  .be-btn.primary {
-    border-color: color-mix(in oklch, var(--accent) 50%, transparent);
-    background: color-mix(in oklch, var(--accent) 14%, transparent);
-    color: var(--accent);
-  }
-
-  .be-btn.primary:hover {
-    background: color-mix(in oklch, var(--accent) 22%, transparent);
-    box-shadow: var(--be-glow-accent-sm);
-    color: var(--be-accent-hover);
-  }
-
-  .be-btn.danger {
-    color: var(--danger);
-  }
-
-  .be-btn.danger:hover {
-    border-color: color-mix(in oklch, var(--danger) 50%, transparent);
-    background: color-mix(in oklch, var(--danger) 10%, transparent);
-    color: color-mix(in oklch, var(--danger), white 12%);
-  }
-
-  .be-btn.ghost { border-color: transparent; }
-  .be-btn.ghost:hover { border-color: var(--line-soft); }
-
-  // square (icon-only) variant
-  .be-btn.icon {
-    width: 30px;
-    height: 30px;
-    padding: 0;
   }
 
   // ---- preview hero ----
@@ -267,7 +204,7 @@
     padding: 0;
     border: none;
     cursor: zoom-in;
-    transition: filter var(--be-t-fast);
+    transition: filter var(--t-fast);
   }
 
   button.be-preview-media.image:hover:not(:disabled) {
@@ -313,10 +250,10 @@
     background: rgb(0 0 0 / 55%);
     color: var(--accent-fg);
     cursor: pointer;
-    font-size: 22px;
+    font-size: var(--text-xl);
     place-items: center;
     transform: translate(-50%, -50%);
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-preview-media .play-overlay:hover:not(:disabled) {
@@ -472,7 +409,7 @@
     font-family: var(--font-ui);
     font-size: 12px;
     font-weight: 500;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-stepper .extract:hover {
@@ -531,7 +468,7 @@
     font-size: 13px;
     place-items: center;
     text-align: center;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-preview-drop.drag-over {
@@ -550,13 +487,13 @@
     align-items: center;
     padding: 6px 14px;
     border: 1px solid var(--line-soft);
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     margin-top: 10px;
     background: var(--bg-1);
     color: var(--fg-2);
     cursor: pointer;
     font-size: 12px;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-preview-drop label:hover {
@@ -593,7 +530,7 @@
   // fetched, so the drop doesn't just silently do nothing.
   .be-preview-drop-error {
     margin-top: 8px;
-    color: var(--danger, #e5484d);
+    color: var(--danger);
     font-family: var(--font-ui);
     font-size: 12px;
     line-height: 1.35;
@@ -650,7 +587,7 @@
     letter-spacing: 0.06em;
     place-items: center;
     text-transform: uppercase;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-file-strip.drag-over {
@@ -688,7 +625,7 @@
     cursor: pointer;
     font: 500 12px/1 var(--font-ui);
     gap: 6px;
-    transition: all var(--be-t-fast) var(--be-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
   }
 
   .be-flag:hover {
@@ -720,7 +657,7 @@
     align-items: center;
     padding: 7px 10px;
     border: 1px solid transparent;
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--fg-2);
     column-gap: 10px;
@@ -729,7 +666,7 @@
     grid-template-columns: 14px minmax(0, 1fr) auto;
     text-align: left;
     text-decoration: none;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
 
     &:visited { color: var(--fg-2); }
   }
@@ -778,7 +715,7 @@
     border-radius: var(--radius);
     background: var(--bg-2);
     box-shadow: var(--be-elev-2);
-    transition: border-color var(--be-t-fast);
+    transition: border-color var(--t-fast);
   }
 
   .be-namefield:focus-within {
@@ -793,7 +730,10 @@
     border: none;
     background: transparent;
     color: var(--fg-1);
-    font: 500 15px/1.2 var(--font-ui);
+    font-family: var(--font-ui);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    line-height: 1.2;
     outline: none;
   }
 
@@ -813,7 +753,7 @@
     color: var(--fg-1);
     font: 400 14px/1.2 var(--font-ui);
     outline: none;
-    transition: border-color var(--be-t-fast), box-shadow var(--be-t-fast);
+    transition: border-color var(--t-fast), box-shadow var(--t-fast);
 
     &:focus {
       border-color: color-mix(in oklch, var(--accent) 50%, transparent);
@@ -861,12 +801,12 @@
     height: 28px;
     padding: 0;
     border: none;
-    border-radius: var(--be-radius-xs);
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--fg-3);
     cursor: pointer;
     font-size: 12px;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-content-card .markdown-toolbar-item:hover {
@@ -914,7 +854,7 @@
     color: var(--fg-3);
     cursor: pointer;
     font-size: 10px;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-expand-btn:hover {
@@ -1031,7 +971,7 @@
     max-height: 220px;
     padding: 4px;
     border: 1px solid var(--line);
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     margin: 0;
     background: var(--bg-3);
     box-shadow: 0 12px 28px -8px rgb(0 0 0 / 55%);
@@ -1040,7 +980,7 @@
 
     li {
       padding: 6px 10px;
-      border-radius: var(--be-radius-xs);
+      border-radius: var(--radius-xs);
       color: var(--fg-2);
       cursor: pointer;
       font-family: var(--font-mono);
@@ -1070,13 +1010,13 @@
     width: 32px;
     height: 32px;
     border: 1px solid transparent;
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     background: transparent;
     color: var(--fg-4);
     cursor: pointer;
     font-size: 11px;
     place-items: center;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-meta-row .remove:hover {
@@ -1113,7 +1053,7 @@
     cursor: pointer;
     font: 500 12px/1 var(--font-ui);
     gap: 6px;
-    transition: all var(--be-t-fast);
+    transition: all var(--t-fast);
   }
 
   .be-meta-chip:hover {
@@ -1161,7 +1101,7 @@
   .be-banner img {
     width: 40px;
     height: 40px;
-    border-radius: var(--be-radius-sm);
+    border-radius: var(--radius-sm);
     background: var(--bg-3);
     object-fit: cover;
   }
@@ -1217,12 +1157,12 @@
 
   .dq-recent-tag {
     padding: 6px 8px;
-    border-radius: var(--be-radius-xs);
+    border-radius: var(--radius-xs);
     color: var(--fg-2);
     cursor: pointer;
     transition:
-      background var(--be-t-fast),
-      color var(--be-t-fast);
+      background var(--t-fast),
+      color var(--t-fast);
   }
 
   .dq-recent-tag:hover {

@@ -139,25 +139,25 @@ export function Hero({
             </span>
           )}
           {blob.isAudio && blob.fileUrl && (
-            <button type="button" className="bd-iconbtn primary" onClick={handlePlayAudio}>
+            <button type="button" className="refined-btn primary" onClick={handlePlayAudio}>
               <FontAwesomeIcon icon={faPlay} /> play
             </button>
           )}
-          <a className="bd-iconbtn" href={`${urls.create}?linked_blob_uuid=${blob.uuid}`}>
+          <a className="refined-btn" href={`${urls.create}?linked_blob_uuid=${blob.uuid}`}>
             <FontAwesomeIcon icon={faBolt} /> link new
           </a>
-          <button type="button" className="bd-iconbtn ghost" onClick={handleCopyLink}>
+          <button type="button" className="refined-btn ghost" onClick={handleCopyLink}>
             <FontAwesomeIcon icon={faLink} /> copy link
           </button>
           {blob.content && (
-            <button type="button" className="bd-iconbtn ghost" onClick={onEnterFullscreen}>
+            <button type="button" className="refined-btn ghost" onClick={onEnterFullscreen}>
               <FontAwesomeIcon icon={faExpand} /> fullscreen
             </button>
           )}
           <span className="bd-more-wrap">
             <button
               type="button"
-              className="bd-iconbtn"
+              className="refined-icon-btn"
               onClick={() => setMoreOpen(o => !o)}
               aria-label="More actions"
             >

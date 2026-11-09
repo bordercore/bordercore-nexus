@@ -285,7 +285,11 @@ export function DrillQuestionEditPage({
 
             <div className="be-save-bar">
               {objectUuid && urls.delete && (
-                <button type="button" className="be-btn danger" onClick={() => setDeleteOpen(true)}>
+                <button
+                  type="button"
+                  className="refined-btn danger"
+                  onClick={() => setDeleteOpen(true)}
+                >
                   <FontAwesomeIcon icon={faTrashCan} /> delete question
                 </button>
               )}

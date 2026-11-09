@@ -12,10 +12,6 @@
 .bi-shell {
   // Page-local tokens — kept in one place so the rest of the file reads in
   // semantic terms (token names, not raw values).
-  --bi-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
-  --bi-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --bi-t-base: 180ms;
-  --bi-radius-pill: 999px;
 
   position: relative;
   z-index: 0;
@@ -66,7 +62,7 @@
   flex-direction: column;
   padding: 36px 36px 32px;
   border: 1px solid color-mix(in oklch, var(--accent), transparent 78%);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   margin: 0 auto;
   backdrop-filter: blur(14px);
   background: color-mix(in oklch, var(--bg-2), transparent 28%);
@@ -88,8 +84,8 @@
 .bi-title {
   margin: 0;
   color: var(--fg-1);
-  font-family: var(--bi-font-display);
-  font-size: 30px;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -120,13 +116,13 @@
   align-items: center;
   padding: 6px 6px 6px 18px;
   border: 1.5px solid color-mix(in oklch, var(--accent), transparent 80%);
-  border-radius: var(--bi-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--bg-1), transparent 12%);
   box-shadow: 0 1px 0 0 rgb(255 255 255 / 3%) inset;
   gap: 10px;
   transition:
-    border-color var(--bi-t-base) var(--bi-ease-out),
-    box-shadow var(--bi-t-base) var(--bi-ease-out);
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
 
   &:focus-within {
     border-color: var(--accent);
@@ -144,7 +140,7 @@
   color: var(--fg-3);
   font-size: 16px;
   gap: 8px;
-  transition: color var(--bi-t-base) var(--bi-ease-out);
+  transition: color var(--t-base) var(--ease-out);
 
   // When a known site is recognised, the leader shows that site's favicon.
   // The recognised state lifts the icon to full foreground.
@@ -174,7 +170,7 @@
   align-items: center;
   padding: 3px 10px;
   border: 1px solid color-mix(in oklch, var(--accent), transparent 65%);
-  border-radius: var(--bi-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--accent), transparent 82%);
   color: var(--accent);
   font-family: var(--font-mono);
@@ -193,7 +189,7 @@
   background: transparent;
   color: var(--fg-1);
   font-family: var(--font-ui);
-  font-size: 15px;
+  font-size: var(--text-lg);
   letter-spacing: -0.005em;
   outline: none;
 
@@ -211,7 +207,7 @@
   align-items: center;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--bi-radius-pill);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   font-family: var(--font-ui);
   font-size: 13px;
@@ -219,9 +215,9 @@
   gap: 6px;
   letter-spacing: 0.02em;
   transition:
-    background-color var(--bi-t-base) var(--bi-ease-out),
-    color var(--bi-t-base) var(--bi-ease-out),
-    box-shadow var(--bi-t-base) var(--bi-ease-out);
+    background-color var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
 
   &.is-paste {
     background: color-mix(in oklch, var(--bg-3), transparent 30%);
@@ -236,7 +232,7 @@
   &.is-import {
     background: var(--accent);
     box-shadow: 0 0 14px -2px color-mix(in oklch, var(--accent), transparent 55%);
-    color: var(--accent-fg, #0a0a10);
+    color: var(--accent-fg);
 
     &:hover:not(:disabled) {
       background: color-mix(in oklch, var(--accent), white 8%);
@@ -296,15 +292,15 @@
   color: var(--fg-2);
   cursor: default;
   transition:
-    transform var(--bi-t-base) var(--bi-ease-out),
-    border-color var(--bi-t-base) var(--bi-ease-out),
-    box-shadow var(--bi-t-base) var(--bi-ease-out);
+    transform var(--t-base) var(--ease-out),
+    border-color var(--t-base) var(--ease-out),
+    box-shadow var(--t-base) var(--ease-out);
 
   img,
   svg {
     width: 18px;
     height: 18px;
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     object-fit: contain;
   }
 
@@ -354,8 +350,8 @@
   text-transform: none;
   transform: translateX(-50%) translateY(-2px);
   transition:
-    opacity var(--bi-t-base) var(--bi-ease-out),
-    transform var(--bi-t-base) var(--bi-ease-out);
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
   white-space: nowrap;
 
   .bi-works-with-chip:hover & {
@@ -375,7 +371,7 @@
   align-items: flex-start;
   padding: 10px 14px 10px 12px;
   border: 1px solid color-mix(in oklch, var(--danger), transparent 60%);
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: color-mix(in oklch, var(--danger), transparent 86%);
   box-shadow: 0 0 16px -4px color-mix(in oklch, var(--danger), transparent 55%);
   color: var(--fg-1);
@@ -427,8 +423,8 @@
   color: var(--fg-3);
   cursor: pointer;
   transition:
-    background-color var(--bi-t-base) var(--bi-ease-out),
-    color var(--bi-t-base) var(--bi-ease-out);
+    background-color var(--t-base) var(--ease-out),
+    color var(--t-base) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--bg-3), transparent 25%);
@@ -451,7 +447,7 @@
   justify-content: center;
   padding: 24px;
   border-radius: inherit;
-  animation: bi-fade-in 220ms var(--bi-ease-out) both;
+  animation: bi-fade-in 220ms var(--ease-out) both;
   backdrop-filter: blur(10px);
   background: color-mix(in oklch, var(--bg-2), transparent 12%);
   gap: 16px;

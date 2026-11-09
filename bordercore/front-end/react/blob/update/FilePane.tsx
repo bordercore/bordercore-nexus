@@ -68,7 +68,7 @@ export function FilePane({
           autoComplete="off"
         />
         <div className="actions">
-          <label className="be-btn icon ghost" aria-label="Replace file">
+          <label className="refined-icon-btn" aria-label="Replace file">
             <FontAwesomeIcon icon={faPenToSquare} />
             <input
               type="file"
@@ -80,7 +80,7 @@ export function FilePane({
             />
           </label>
           {downloadUrl && (
-            <a className="be-btn icon ghost" href={downloadUrl} download aria-label="Download file">
+            <a className="refined-icon-btn" href={downloadUrl} download aria-label="Download file">
               <FontAwesomeIcon icon={faDownload} />
             </a>
           )}

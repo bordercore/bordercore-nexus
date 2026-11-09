@@ -602,7 +602,7 @@ export function BlobUpdatePage({
 
           <div className="be-save-bar">
             {urls.delete && (
-              <button type="button" className="be-btn danger" onClick={handleDelete}>
+              <button type="button" className="refined-btn danger" onClick={handleDelete}>
                 <FontAwesomeIcon icon={faTrashCan} /> delete blob
               </button>
             )}

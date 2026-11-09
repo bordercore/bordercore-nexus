@@ -118,7 +118,7 @@
     box-shadow: none;
     color: var(--fg-1);
     font-family: var(--font-ui);
-    font-size: 13.5px;
+    font-size: var(--text-md);
     line-height: 1.55;
 
     &:focus {
@@ -181,7 +181,7 @@
   margin: 0;
   color: var(--fg-1);
   font-family: var(--font-display, var(--font-ui));
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -189,7 +189,7 @@
 .nl-pinned-empty {
   margin: 0;
   color: var(--fg-3);
-  font-size: 12.5px;
+  font-size: var(--text-base);
   font-style: italic;
 }
 
@@ -268,7 +268,7 @@
 .nl-pin-title {
   overflow: hidden;
   font-family: var(--font-display, var(--font-ui));
-  font-size: 13.5px;
+  font-size: var(--text-md);
   font-weight: 600;
   text-overflow: ellipsis;
   transition: color var(--t-fast) var(--ease-out);
@@ -287,7 +287,7 @@
   align-items: center;
   color: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   gap: 4px;
 }
 
@@ -331,7 +331,7 @@
   margin: 0;
   color: var(--fg-1);
   font-family: var(--font-display, var(--font-ui));
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -417,7 +417,7 @@
   -webkit-box-orient: vertical;
   color: var(--fg-1);
   font-family: var(--font-display, var(--font-ui));
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
   -webkit-line-clamp: 2;
 }
@@ -456,7 +456,7 @@
   align-items: center;
   color: var(--fg-2);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   gap: 4px;
 }
 
@@ -534,7 +534,7 @@
 
 .nl-more-pin {
   color: var(--accent);
-  font-size: 9px;
+  font-size: var(--text-2xs);
   transform: rotate(-20deg);
 }
 
