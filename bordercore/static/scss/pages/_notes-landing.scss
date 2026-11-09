@@ -207,7 +207,7 @@
   align-items: center;
   padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-sm, 6px);
+  border-radius: var(--radius-sm);
   background: transparent;
   column-gap: 8px;
   grid-template-columns: 14px 1fr auto;
@@ -311,7 +311,7 @@
   align-items: flex-start;
   padding: 28px;
   border: 1px dashed var(--line);
-  border-radius: var(--bc-radius-md, 10px);
+  border-radius: var(--radius);
   background: var(--bg-1);
   color: var(--fg-3);
   font-family: var(--font-mono);
@@ -357,7 +357,7 @@
   flex-direction: column;
   padding: 20px 22px;
   border: 1px solid var(--line);
-  border-radius: var(--bc-radius-lg, 14px);
+  border-radius: var(--radius-lg);
   background: var(--bg-2);
   box-shadow: 0 1px 0 rgb(0 0 0 / 12%);
   color: inherit;
@@ -506,7 +506,7 @@
   display: grid;
   align-items: center;
   padding: 11px 12px;
-  border-radius: var(--bc-radius-sm, 6px);
+  border-radius: var(--radius-sm);
   border-bottom: 1px solid var(--line-soft, var(--line));
   column-gap: 14px;
   grid-template-columns: 1fr auto auto;
@@ -566,7 +566,7 @@
   align-items: center;
   padding: calc(4px * var(--nl-tag-scale, 1)) calc(12px * var(--nl-tag-scale, 1));
   border: 1px solid color-mix(in oklch, var(--nl-tag-color, var(--fg-3)), transparent 80%);
-  border-radius: var(--bc-radius-pill, 999px);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--nl-tag-color, var(--fg-3)), transparent 95%);
   color: var(--nl-tag-color, var(--fg-2));
   font-family: var(--font-ui);

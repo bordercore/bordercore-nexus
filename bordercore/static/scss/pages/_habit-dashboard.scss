@@ -129,7 +129,7 @@
   align-items: center;
   justify-content: center;
   color: var(--hb-text-strong);
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 600;
   inset: 0;
 }
@@ -238,7 +238,7 @@
 .hb-habit-name {
   display: inline-block;
   color: var(--hb-cyan);
-  font-size: 17px;
+  font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -281,7 +281,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 600;
   transition: filter 0.12s ease;
 
@@ -326,14 +326,14 @@
 .hb-week-day-letter {
   color: var(--hb-text-muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
 }
 
 .hb-week-square {
   width: 14px;
   height: 14px;
   border: 1px dashed var(--hb-text-muted);
-  border-radius: 3px;
+  border-radius: var(--radius-2xs);
   background: transparent;
 
   &.is-filled {
@@ -365,7 +365,7 @@
 
 .hb-stat-value {
   color: var(--hb-text-strong);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
@@ -506,7 +506,7 @@
   max-width: 720px;
   margin: 12px 0 0;
   color: var(--hb-text-dim);
-  font-size: 15px;
+  font-size: var(--text-lg);
   line-height: 1.5;
 
   > :first-child { margin-top: 0; }
@@ -539,7 +539,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  font-size: 24px;
+  font-size: var(--text-2xl);
   font-weight: 600;
 
   &.is-checked {
@@ -573,7 +573,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   color: var(--hb-text-strong);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
   gap: 12px;
 }
@@ -617,7 +617,7 @@
   border-bottom: 1px solid var(--hb-cyan);
   background: transparent;
   color: var(--hb-text-strong);
-  font-size: 24px;
+  font-size: var(--text-2xl);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   outline: none;
@@ -913,7 +913,7 @@
 .hb-dose-avg {
   margin-top: 2px;
   color: var(--hb-text-strong);
-  font-size: 18px;
+  font-size: var(--text-lg);
   font-weight: 600;
 }
 

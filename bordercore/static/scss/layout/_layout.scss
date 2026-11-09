@@ -124,7 +124,7 @@
 
 .animated-gradient-box {
   border: 3px solid transparent;
-  border-radius: 12px;
+  border-radius: var(--radius);
   animation: 8s rotate linear infinite;
   background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box, linear-gradient(
     var(--angle),

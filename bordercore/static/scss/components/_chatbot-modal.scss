@@ -119,7 +119,7 @@
 .chatbot-mode-chip {
   padding: 4px 10px;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--bg-1);
   color: var(--fg-2);
   cursor: pointer;
@@ -157,7 +157,7 @@
 .chatbot-discuss-chip {
   padding: 5px 12px;
   border: 1px solid var(--accent);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--accent), transparent 88%);
   color: var(--accent);
   cursor: pointer;
@@ -220,12 +220,12 @@
 
 .chatbot-message-text {
   color: var(--fg-1);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.55;
 }
 
 .chatbot-modal--pinned .chatbot-message-text {
-  font-size: 12.5px;
+  font-size: var(--text-base);
 }
 
 .chatbot-message-text p {
@@ -430,7 +430,7 @@
 .chatbot-followup-chip {
   padding: 3px 10px;
   border: 1px dashed color-mix(in oklch, var(--accent), transparent 60%);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: transparent;
   color: var(--fg-2);
   cursor: pointer;
@@ -461,7 +461,7 @@
   border-radius: 8px;
   background: var(--bg-0);
   color: var(--fg-1);
-  font: 400 13.5px/1.4 var(--font-ui);
+  font: 400 var(--text-md) / 1.4 var(--font-ui);
   outline: none;
   resize: none;
   transition: border-color 120ms, box-shadow 120ms;
@@ -488,12 +488,12 @@
 .chatbot-keyboard-hints kbd {
   padding: 1px 5px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--radius-2xs);
   margin: 0 2px;
   background: var(--bg-1);
   color: var(--fg-2);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: var(--text-2xs);
 }
 
 .chatbot-stop-btn {

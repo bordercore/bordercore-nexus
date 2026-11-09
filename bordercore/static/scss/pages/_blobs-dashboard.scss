@@ -115,7 +115,7 @@
   align-items: center;
   padding: 6px 10px;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg-2);
   cursor: pointer;
@@ -176,7 +176,7 @@
   align-items: center;
   padding: 4px 10px;
   border: 0;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--fg-2);
   cursor: pointer;
@@ -218,7 +218,7 @@
   display: block;
   overflow: hidden;
   height: 5px;
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: var(--bg-3);
 }
 
@@ -318,7 +318,7 @@
   align-items: baseline;
   padding: 2px 7px;
   border: 1px solid color-mix(in oklab, var(--tag-color, var(--fg-3)) 35%, transparent);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklab, var(--tag-color, var(--fg-3)) 8%, var(--bg-2));
   color: color-mix(in oklab, var(--tag-color, var(--fg-3)) 80%, var(--fg-0));
   cursor: default;
@@ -335,7 +335,7 @@
 }
 
 .rb-tag-chip-rail {
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   cursor: pointer;
   transition: filter var(--t-fast) var(--ease-out),
               transform var(--t-fast) var(--ease-out);
@@ -372,7 +372,7 @@
   align-items: center;
   padding: 2px 7px 2px 6px;
   border: 1px solid var(--line);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: var(--bg-3);
   color: var(--fg-2);
   font-family: var(--font-ui);
@@ -453,7 +453,7 @@
   align-items: center;
   padding: 3px 4px 3px 8px;
   border: 1px solid var(--line);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: var(--bg-2);
   color: var(--fg-1);
   font-family: var(--font-mono);
@@ -666,7 +666,7 @@
   top: 8px;
   left: 8px;
   padding: 2px 6px;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   backdrop-filter: blur(6px);
   background: rgb(0 0 0 / 60%);
   color: white;
@@ -680,7 +680,7 @@
   right: 8px;
   bottom: 8px;
   padding: 2px 6px;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: rgb(0 0 0 / 70%);
   color: white;
   font-family: var(--font-mono);
@@ -761,7 +761,7 @@
   justify-content: flex-end;
   padding: 12px;
   border: 1px solid var(--line-soft);
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background:
     linear-gradient(180deg, transparent 0, transparent 70%, rgb(0 0 0 / 25%) 100%),
     repeating-linear-gradient(0deg, transparent 0 22px, var(--line-soft) 22px 23px),

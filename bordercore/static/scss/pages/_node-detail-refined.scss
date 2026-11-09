@@ -17,7 +17,7 @@
   --nd-accent: var(--accent);
   --nd-accent-hover: color-mix(in oklab, var(--accent), white 14%);
   --nd-accent-soft: var(--accent-soft);
-  --nd-accent-3: oklch(70% 0.18 340deg); // decorative magenta (aurora / node-color-4)
+  --nd-accent-3: var(--accent-3); // decorative secondary accent (aurora / node-color-4)
   --nd-accent-4: var(--accent-bookmark); // decorative cyan (node-color-3)
   --nd-bg-2: var(--bg-2);
   --nd-fg-1: var(--fg-0);
@@ -128,7 +128,7 @@
       background: var(--nd-bg-2);
       box-shadow: 0 0 0 2px var(--nd-accent-soft);
       color: var(--nd-fg-1);
-      font: 600 34px/1.2 var(--font-ui);
+      font: 600 var(--text-display-sm) / 1.2 var(--font-ui);
       letter-spacing: -0.015em;
       outline: none;
     }
@@ -607,13 +607,13 @@
     gap: 8px;
     text-align: center;
 
-    > svg { font-size: 24px; }
+    > svg { font-size: var(--text-2xl); }
     small { font-size: 11px; }
   }
 
   .node-bookmark-title {
     margin: 14px 0 8px;
-    font-size: 18px;
+    font-size: var(--text-lg);
     font-weight: 600;
     line-height: 1.35;
     overflow-wrap: anywhere;
@@ -652,7 +652,7 @@
     button {
       padding: 4px 8px;
       border: 1px solid var(--line-soft);
-      border-radius: 5px;
+      border-radius: var(--radius-xs);
       background: transparent;
       color: var(--fg-2);
       font-size: 11px;
@@ -715,7 +715,7 @@
     display: inline-flex;
     align-items: center;
     color: var(--fg-2);
-    font: 500 15px/1.2 var(--font-mono);
+    font: 500 var(--text-lg) / 1.2 var(--font-mono);
     gap: 10px;
     letter-spacing: 0.08em;
   }
@@ -745,7 +745,7 @@
   .node-drill-progress {
     overflow: hidden;
     height: 5px;
-    border-radius: 99px;
+    border-radius: var(--radius-pill);
     margin-bottom: 10px;
     background: color-mix(in oklab, var(--fg-3) 12%, var(--bg-2));
 
@@ -761,7 +761,7 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    font: 400 15px/1.5 var(--font-mono);
+    font: 400 var(--text-lg) / 1.5 var(--font-mono);
     gap: 4px 12px;
 
     strong {

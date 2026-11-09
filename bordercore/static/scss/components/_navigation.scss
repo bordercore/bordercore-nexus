@@ -298,7 +298,7 @@ li {
   height: 20px;
   flex-shrink: 0;
   padding: 0 6px;
-  border-radius: 3px;
+  border-radius: var(--radius-2xs);
   background-color: color-mix(in oklch, var(--accent), transparent 65%);
   color: var(--fg-0);
   font-size: 12px;

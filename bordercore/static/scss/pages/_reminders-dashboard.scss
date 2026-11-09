@@ -127,7 +127,7 @@
 
     // Canonical search-input radius — matches refined-search-input mixin
     // adopted by /collection/, /music/, /blob/notes/.
-    border-radius: var(--bc-radius-sm, 6px);
+    border-radius: var(--radius-sm);
     background: var(--bg-2);
     color: var(--fg-0);
     font-family: var(--font-ui);

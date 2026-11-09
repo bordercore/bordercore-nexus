@@ -252,7 +252,7 @@ a.tag {
     border-radius: 999px;
     margin-left: auto;
     color: var(--fg-3);
-    font-size: 9.5px;
+    font-size: var(--text-2xs);
     letter-spacing: 0.12em;
 
     &.ready {
@@ -294,7 +294,7 @@ a.tag {
     background: var(--bg-0);
     color: var(--fg-2);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: var(--text-base);
     white-space: pre-wrap;
 
     &.python-error {

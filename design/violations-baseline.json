@@ -6,62 +6,37 @@
     "color-literal": 2
   },
   "bordercore/static/scss/components/_chatbot-modal.scss": {
-    "color-literal": 2,
-    "off-scale-font-size": 4,
-    "off-scale-radius": 4
+    "color-literal": 2
   },
   "bordercore/static/scss/components/_forms.scss": {
-    "color-literal": 6,
-    "off-scale-font-size": 2
-  },
-  "bordercore/static/scss/components/_image-search-form.scss": {
-    "color-literal": 2
+    "color-literal": 6
   },
   "bordercore/static/scss/components/_modals.scss": {
     "color-literal": 1
   },
   "bordercore/static/scss/components/_navigation.scss": {
-    "color-literal": 1,
-    "off-scale-radius": 1
+    "color-literal": 1
   },
   "bordercore/static/scss/components/_play-stats-pop.scss": {
     "color-literal": 1
   },
   "bordercore/static/scss/components/_popovers.scss": {
-    "color-literal": 2,
-    "off-scale-radius": 3
-  },
-  "bordercore/static/scss/components/_pytest-output.scss": {
-    "off-scale-font-size": 1
+    "color-literal": 2
   },
   "bordercore/static/scss/components/_refined-components.scss": {
-    "color-literal": 7,
-    "off-scale-font-size": 3,
-    "off-scale-radius": 1
+    "color-literal": 6
   },
   "bordercore/static/scss/components/_refined-datepicker.scss": {
-    "color-literal": 3,
-    "off-scale-font-size": 2,
-    "off-scale-radius": 1
-  },
-  "bordercore/static/scss/components/_refined-fitness-summary.scss": {
-    "off-scale-font-size": 2
+    "color-literal": 2
   },
   "bordercore/static/scss/components/_refined-modal.scss": {
-    "color-literal": 11,
-    "off-scale-font-size": 5,
-    "off-scale-radius": 1
+    "color-literal": 11
   },
   "bordercore/static/scss/components/_refined-topbar.scss": {
-    "color-literal": 1,
-    "private-alias": 5
-  },
-  "bordercore/static/scss/layout/_layout.scss": {
-    "off-scale-radius": 1
+    "color-literal": 1
   },
   "bordercore/static/scss/layout/_search.scss": {
-    "color-literal": 1,
-    "off-scale-radius": 2
+    "color-literal": 1
   },
   "bordercore/static/scss/pages/_blob-detail-refined.scss": {
     "color-literal": 2
@@ -88,10 +63,7 @@
     "color-literal": 22
   },
   "bordercore/static/scss/pages/_drill-detail-refined.scss": {
-    "color-literal": 3,
-    "off-scale-font-size": 2,
-    "off-scale-radius": 1,
-    "private-alias": 3
+    "color-literal": 3
   },
   "bordercore/static/scss/pages/_drill-refined.scss": {
     "color-literal": 3
@@ -100,14 +72,10 @@
     "color-literal": 1
   },
   "bordercore/static/scss/pages/_feed.scss": {
-    "color-literal": 1,
-    "off-scale-font-size": 3,
-    "private-alias": 1
+    "color-literal": 1
   },
   "bordercore/static/scss/pages/_habit-dashboard.scss": {
-    "color-literal": 4,
-    "off-scale-font-size": 10,
-    "off-scale-radius": 1
+    "color-literal": 4
   },
   "bordercore/static/scss/pages/_homepage.scss": {
     "color-literal": 6
@@ -120,24 +88,16 @@
     "off-scale-font-size": 1
   },
   "bordercore/static/scss/pages/_node-detail-refined.scss": {
-    "color-literal": 2,
-    "off-scale-font-size": 5,
-    "off-scale-radius": 2
+    "color-literal": 1
   },
   "bordercore/static/scss/pages/_node-refined.scss": {
-    "color-literal": 12,
-    "off-scale-font-size": 3,
-    "off-scale-radius": 1
+    "color-literal": 7
   },
   "bordercore/static/scss/pages/_notes-landing.scss": {
     "color-literal": 2
   },
   "bordercore/static/scss/pages/_prefs-refined.scss": {
-    "color-literal": 6,
-    "font-literal": 2,
-    "off-scale-font-size": 21,
-    "off-scale-radius": 4,
-    "private-alias": 4
+    "color-literal": 6
   },
   "bordercore/static/scss/pages/_tag-curator.scss": {
     "color-literal": 6

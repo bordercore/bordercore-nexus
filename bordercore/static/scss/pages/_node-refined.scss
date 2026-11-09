@@ -387,7 +387,7 @@
     input {
       width: 100%;
       padding: 10px 36px 10px 38px;
-      font-size: 13.5px;
+      font-size: var(--text-md);
 
       @include refined-input-surface;
     }
@@ -435,7 +435,7 @@
     align-items: center;
     padding: 6px 10px;
     border: none;
-    border-radius: 5px;
+    border-radius: var(--radius-xs);
     background: transparent;
     color: var(--fg-2);
     cursor: pointer;
@@ -725,14 +725,14 @@
     .nl-empty-glyph {
       color: var(--fg-4);
       font-family: var(--font-mono);
-      font-size: 48px;
+      font-size: var(--text-display-md);
       opacity: 0.6;
     }
 
     h3 {
       margin: 0;
       color: var(--fg-1);
-      font: 600 18px var(--font-ui);
+      font: 600 var(--text-lg) var(--font-ui);
       letter-spacing: -0.005em;
       text-transform: none;
 
@@ -808,14 +808,14 @@
 // to <body>, outside .node-app). Content type is a categorical encoding, so
 // these stay fixed rather than following the theme accents (several themes
 // collapse --accent/-2/-3 to one hue, which would make the rings
-// indistinguishable). Values are the Nebula palette.
+// indistinguishable). Colors come from the shared chart series tokens.
 .node-app,
 .node-contents-tip {
-  [data-type="images"], [data-dominant="images"] { --ring: oklch(77.3% 0.136 235.1deg); }       // #4cc2ff
-  [data-type="bookmarks"], [data-dominant="bookmarks"] { --ring: oklch(65.7% 0.186 279.0deg); } // #7c7fff
-  [data-type="notes"], [data-dominant="notes"] { --ring: oklch(67.3% 0.214 303.6deg); }         // #b36bff
-  [data-type="drills"], [data-dominant="drills"] { --ring: oklch(69.0% 0.254 345.5deg); }       // #ff3dbd
-  [data-type="todos"], [data-dominant="todos"] { --ring: oklch(81.4% 0.146 82.6deg); }          // #f0b840
+  [data-type="images"], [data-dominant="images"] { --ring: var(--series-2); }
+  [data-type="bookmarks"], [data-dominant="bookmarks"] { --ring: var(--series-1); }
+  [data-type="notes"], [data-dominant="notes"] { --ring: var(--series-5); }
+  [data-type="drills"], [data-dominant="drills"] { --ring: var(--series-3); }
+  [data-type="todos"], [data-dominant="todos"] { --ring: var(--series-4); }
 }
 
 // ==== Card hover tooltip ====

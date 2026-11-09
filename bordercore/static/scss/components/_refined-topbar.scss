@@ -50,15 +50,6 @@
     0 0 0 1px color-mix(in oklch, var(--accent) 28%, transparent),
     0 0 10px -2px color-mix(in oklch, var(--accent) 35%, transparent);
   --bc-glow-danger: 0 0 16px -2px color-mix(in oklch, var(--danger) 45%, transparent);
-
-  // Radii
-  --bc-radius-xs: 4px;
-  --bc-radius-sm: 6px;
-  --bc-radius-md: var(--radius);
-  --bc-radius-pill: 999px;
-
-  // Type
-  --bc-font-sans: var(--font-ui);
 }
 
 // stylelint-disable no-descending-specificity
@@ -74,7 +65,7 @@
   padding: 0 24px;
   margin: 0 -0.75rem 0 0;
   background: transparent; // body's --bg-0 shows through, matching the page
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 14px;
   gap: 12px;
   isolation: isolate;
@@ -174,7 +165,7 @@
   align-items: center;
   padding: 0 12px 0 4px;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: none;
   color: inherit;
   cursor: default;
@@ -225,7 +216,7 @@
   height: 36px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--bc-fg-3);
   cursor: pointer;
@@ -260,11 +251,11 @@
   align-items: center;
   padding: 0 10px 0 8px;
   border: 1px solid color-mix(in oklch, var(--danger) 32%, transparent);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--danger) 12%, transparent);
   color: var(--bc-priority-high);
   cursor: pointer;
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
   gap: 6px;
@@ -328,11 +319,11 @@
   align-items: center;
   padding: 0 10px;
   border: 1px solid color-mix(in oklch, var(--warn), transparent 68%);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--warn), transparent 88%);
   color: var(--warn);
   cursor: pointer;
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
   gap: 6px;
@@ -372,7 +363,7 @@
   align-items: center;
   padding: 0 10px 0 6px;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: none;
   color: inherit;
   cursor: pointer;
@@ -399,7 +390,7 @@
     border-radius: 50%;
     background: linear-gradient(135deg, var(--accent), var(--accent-4));
     color: var(--accent-fg);
-    font: 700 11px / 1 var(--bc-font-sans);
+    font: 700 11px / 1 var(--font-ui);
     place-items: center;
     text-transform: uppercase;
   }
@@ -475,11 +466,11 @@
   align-items: center;
   padding: 0 10px;
   border: 1px solid color-mix(in oklch, var(--accent), transparent 68%);
-  border-radius: var(--bc-radius-pill);
+  border-radius: var(--radius-pill);
   background: color-mix(in oklch, var(--accent), transparent 88%);
   color: var(--accent);
   cursor: pointer;
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
   gap: 6px;

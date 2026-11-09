@@ -12,19 +12,18 @@
   // Locally alias theme tokens so theme switching cascades naturally.
   --bc-ok: var(--ok);
   --bc-warn: var(--warn);
-  --bc-radius-lg: var(--radius-lg);
 
   display: grid;
   height: calc(100vh - 80px);
   color: var(--bc-fg-1);
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   grid-template-columns: 280px 380px 1fr;
 }
 
 // ---- shared bits -----------------------------------------------------------
 .bc-label {
   color: var(--bc-fg-3);
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -46,7 +45,7 @@
   justify-content: center;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--bc-fg-3);
   cursor: pointer;
@@ -84,7 +83,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   color: rgb(255 255 255 / 90%);
   font-family: var(--font-mono);
   font-size: 10px;
@@ -97,7 +96,7 @@
   width: 14px;
   height: 14px;
   border-radius: 4px;
-  font-size: 7px;
+  font-size: var(--text-2xs);
 }
 
 .tp-favicon--lg {
@@ -173,7 +172,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   gap: 2px;
   transform: var(--sortable-transform, none);
   transition: var(--sortable-transition);
@@ -221,11 +220,11 @@
   align-items: center;
   padding: 5px 8px;
   border: 1px solid transparent;
-  border-radius: var(--bc-radius-sm);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--bc-fg-2);
   cursor: pointer;
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 13px;
   gap: 8px;
   transition: background var(--t-fast) var(--ease-out),
@@ -325,7 +324,7 @@
 .tp-empty {
   padding: 32px 18px;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 13px;
   text-align: center;
 }
@@ -350,7 +349,7 @@
   background: transparent;
   color: var(--bc-fg-3);
   cursor: pointer;
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   gap: 6px;
   text-align: left;
   transition: background var(--t-fast) var(--ease-out),
@@ -477,7 +476,7 @@
   margin: 0 0 12px;
   color: var(--bc-fg-1);
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: var(--text-2xl);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -497,7 +496,7 @@
   display: block;
   overflow: hidden;
   border: 1px solid var(--bc-border-1);
-  border-radius: var(--bc-radius-lg, 14px);
+  border-radius: var(--radius-lg);
   margin: 16px 0;
   background: var(--bc-bg-2);
   transition: border-color var(--t-fast) var(--ease-out),
@@ -519,7 +518,7 @@
 .tp-reader-summary {
   margin: 28px 0;
   color: var(--bc-fg-2);
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
@@ -533,7 +532,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--bc-border-1);
-  border-radius: var(--bc-radius-lg, 14px);
+  border-radius: var(--radius-lg);
   margin: 28px 0;
   background:
     linear-gradient(180deg, transparent, color-mix(in oklch, var(--bg-0) 70%, transparent)),
@@ -549,13 +548,13 @@
 .tp-reader-placeholder-icon {
   margin-bottom: 8px;
   color: var(--bc-fg-3);
-  font-size: 32px;
+  font-size: var(--text-display-sm);
 }
 
 .tp-reader-placeholder-title {
   margin: 0;
   color: var(--bc-fg-2);
-  font-family: var(--bc-font-sans);
+  font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 500;
 }

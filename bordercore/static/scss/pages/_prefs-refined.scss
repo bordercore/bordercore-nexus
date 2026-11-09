@@ -29,10 +29,6 @@
   --prefs-ok: var(--ok);
   --prefs-warn: var(--warn);
   --prefs-danger: var(--danger);
-  --prefs-font-ui: var(--font-ui);
-  --prefs-radius: var(--radius);
-  --prefs-radius-lg: var(--radius-lg);
-  --prefs-radius-xl: var(--radius-xl);
   --prefs-shadow-sm: var(--shadow-sm);
   --prefs-shadow-md: var(--shadow-md);
 
@@ -47,7 +43,7 @@
   padding-bottom: 160px;
   margin: -1rem -0.75rem 0 0; // escape the base layout's card padding
   color: var(--prefs-fg-1);
-  font-family: var(--prefs-font-ui);
+  font-family: var(--font-ui);
   font-size: 14px;
   letter-spacing: -0.005em;
   line-height: 1.55;
@@ -130,10 +126,10 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
-      border-radius: var(--prefs-radius);
+      border-radius: var(--radius);
       color: var(--prefs-fg-1);
       cursor: pointer;
-      font-size: 13.5px;
+      font-size: var(--text-md);
       font-weight: 500;
       text-decoration: none;
       transition:
@@ -180,14 +176,14 @@
   .prefs-sidebar-info {
     padding: 18px;
     border: 1px solid var(--prefs-line-soft);
-    border-radius: var(--prefs-radius-lg);
+    border-radius: var(--radius-lg);
     background: linear-gradient(
       180deg,
       color-mix(in oklch, var(--prefs-bg-1), transparent 30%),
       color-mix(in oklch, var(--prefs-bg-1), transparent 60%)
     );
     color: var(--prefs-fg-2);
-    font-size: 12.5px;
+    font-size: var(--text-base);
     line-height: 1.6;
 
     .title {
@@ -222,7 +218,7 @@
     h1 {
       margin: 0 0 10px;
       color: var(--prefs-fg-0);
-      font-size: 32px;
+      font-size: var(--text-display-sm);
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1.15;
@@ -238,7 +234,7 @@
       max-width: 620px;
       margin: 0;
       color: var(--prefs-fg-2);
-      font-size: 14.5px;
+      font-size: var(--text-md);
       line-height: 1.55;
     }
   }
@@ -247,7 +243,7 @@
   .prefs-section {
     padding: 28px 32px;
     border: 1px solid var(--prefs-line-soft);
-    border-radius: var(--prefs-radius-xl);
+    border-radius: var(--radius-xl);
     margin-bottom: var(--prefs-section-gap);
     background: linear-gradient(
       180deg,
@@ -268,7 +264,7 @@
     h2 {
       margin: 0;
       color: var(--accent);
-      font-size: 17px;
+      font-size: var(--text-lg);
       font-weight: 600;
       letter-spacing: -0.01em;
     }
@@ -303,7 +299,7 @@
 
     .label .key {
       color: var(--prefs-fg-0);
-      font-size: 13.5px;
+      font-size: var(--text-md);
       font-weight: 500;
     }
 
@@ -324,12 +320,12 @@
     width: 100%;
     padding: 11px 14px;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius);
+    border-radius: var(--radius);
     background: var(--prefs-bg-2);
     box-shadow: var(--prefs-shadow-sm);
     color: var(--prefs-fg-0);
-    font-family: var(--prefs-font-ui);
-    font-size: 13.5px;
+    font-family: var(--font-ui);
+    font-size: var(--text-md);
     outline: none;
     transition:
       border-color 0.18s,
@@ -351,7 +347,7 @@
   textarea.prefs-input {
     min-height: 92px;
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: var(--text-sm);
     line-height: 1.6;
     resize: vertical;
   }
@@ -367,7 +363,7 @@
     border-radius: 999px;
     background: var(--accent-soft);
     color: color-mix(in oklch, var(--accent), white 15%);
-    font-size: 11.5px;
+    font-size: var(--text-sm);
     font-weight: 500;
     gap: 6px;
     letter-spacing: 0.01em;
@@ -391,11 +387,11 @@
     align-items: center;
     padding: 9px 14px;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius);
+    border-radius: var(--radius);
     background: var(--prefs-bg-2);
     box-shadow: var(--prefs-shadow-sm);
     color: var(--prefs-fg-0);
-    font-family: var(--prefs-font-ui);
+    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 500;
     gap: 8px;
@@ -474,7 +470,7 @@
 
     .state {
       color: var(--prefs-fg-2);
-      font-size: 12.5px;
+      font-size: var(--text-base);
     }
 
     &[data-on="true"] .state {
@@ -540,7 +536,7 @@
     overflow: hidden;
     padding: 0;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius-lg);
+    border-radius: var(--radius-lg);
     background: var(--prefs-bg-2);
     box-shadow: var(--prefs-shadow-sm);
     cursor: pointer;
@@ -572,7 +568,7 @@
         position: absolute;
         left: 12px;
         height: 6px;
-        border-radius: 3px;
+        border-radius: var(--radius-2xs);
       }
 
       .pv-row-title {
@@ -596,7 +592,7 @@
         top: 50px;
         width: 42%;
         height: 10px;
-        border-radius: 3px;
+        border-radius: var(--radius-2xs);
       }
 
       .pv-dot {
@@ -616,7 +612,7 @@
       padding: 10px 12px 11px;
       border-top: 1px solid var(--prefs-line-soft);
       color: var(--prefs-fg-0);
-      font-size: 12.5px;
+      font-size: var(--text-base);
       font-weight: 500;
 
       .check {
@@ -673,7 +669,7 @@
     flex-shrink: 0;
     padding: 0;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius);
+    border-radius: var(--radius);
     margin: 0;
     appearance: none;
     background: var(--prefs-bg-2);
@@ -743,11 +739,11 @@
     justify-content: space-between;
     padding: 12px 16px;
     border: 1px dashed var(--prefs-line);
-    border-radius: var(--prefs-radius);
+    border-radius: var(--radius);
     background: var(--prefs-bg-2);
     box-shadow: var(--prefs-shadow-sm);
     color: var(--prefs-fg-2);
-    font-size: 12.5px;
+    font-size: var(--text-base);
     gap: 12px;
     transition:
       border-color 0.18s,
@@ -785,7 +781,7 @@
     overflow: hidden;
     align-items: stretch;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius);
+    border-radius: var(--radius);
     background: var(--prefs-bg-2);
     box-shadow: var(--prefs-shadow-sm);
     transition:
@@ -829,7 +825,7 @@
       background: transparent;
       color: var(--prefs-fg-2);
       cursor: pointer;
-      font-family: var(--prefs-font-ui);
+      font-family: var(--font-ui);
       font-size: 12px;
       font-weight: 500;
       gap: 5px;
@@ -852,7 +848,7 @@
   .prefs-drill {
     padding: 20px 20px 16px;
     border: 1px solid var(--prefs-line);
-    border-radius: var(--prefs-radius-lg);
+    border-radius: var(--radius-lg);
     background: linear-gradient(
       180deg,
       color-mix(in oklch, var(--prefs-bg-2), transparent 20%),
@@ -890,7 +886,7 @@
       justify-content: center;
       padding-top: 5px;
       border: 1px solid color-mix(in oklch, var(--accent), transparent 55%);
-      border-radius: 5px 5px 2px 2px;
+      border-radius: var(--radius-xs) var(--radius-xs) 2px 2px;
       background: linear-gradient(
         180deg,
         color-mix(in oklch, var(--accent), white 5%),
@@ -930,7 +926,7 @@
         bottom: -20px;
         color: var(--prefs-fg-3);
         font-family: var(--font-mono);
-        font-size: 10.5px;
+        font-size: var(--text-xs);
       }
     }
 
@@ -953,7 +949,7 @@
         flex-shrink: 0;
         color: var(--prefs-fg-1);
         font-family: var(--font-mono);
-        font-size: 11.5px;
+        font-size: var(--text-sm);
 
         .sep {
           margin: 0 3px;
@@ -995,7 +991,7 @@
     display: grid;
     margin-top: 12px;
     color: var(--prefs-fg-2);
-    font-size: 12.5px;
+    font-size: var(--text-base);
     gap: 6px 16px;
     grid-template-columns: 1fr 1fr;
 
@@ -1029,7 +1025,7 @@
 
     .device {
       color: var(--prefs-fg-0);
-      font-size: 12.5px;
+      font-size: var(--text-base);
     }
 
     .meta {
@@ -1084,7 +1080,7 @@
 
   .prefs-empty-note {
     color: var(--prefs-fg-3);
-    font-size: 12.5px;
+    font-size: var(--text-base);
   }
 
   .prefs-session-list {
@@ -1124,7 +1120,7 @@
     }
 
     .prefs-page-head h1 {
-      font-size: 28px;
+      font-size: var(--text-2xl);
     }
 
     .prefs-section {
@@ -1186,12 +1182,8 @@
     display: flex;
     align-items: center;
     color: var(--prefs-fg-0);
-    font-family:
-      Inter,
-      -apple-system,
-      system-ui,
-      sans-serif;
-    font-size: 13.5px;
+    font-family: var(--font-ui);
+    font-size: var(--text-md);
     font-weight: 500;
     gap: 12px;
 
@@ -1211,7 +1203,7 @@
     .diff {
       margin-left: 4px;
       color: var(--prefs-fg-3);
-      font-size: 12.5px;
+      font-size: var(--text-base);
       font-weight: 400;
     }
   }
@@ -1231,11 +1223,7 @@
     background: var(--prefs-bg-2);
     color: var(--prefs-fg-0);
     cursor: pointer;
-    font-family:
-      Inter,
-      -apple-system,
-      system-ui,
-      sans-serif;
+    font-family: var(--font-ui);
     font-size: 13px;
     font-weight: 500;
     gap: 8px;
@@ -1306,7 +1294,7 @@
     color: var(--fg-0);
     cursor: pointer;
     font-family: var(--font-ui);
-    font-size: 13.5px;
+    font-size: var(--text-md);
     outline: none;
     transition:
       border-color 0.18s,

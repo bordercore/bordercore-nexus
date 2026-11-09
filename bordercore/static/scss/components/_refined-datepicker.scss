@@ -55,7 +55,7 @@
   background: var(--bg-0);
   color: var(--fg-1);
   cursor: pointer;
-  font: 400 13.5px/1.4 var(--font-ui);
+  font: 400 var(--text-md) / 1.4 var(--font-ui);
   gap: 8px;
   text-align: left;
   transition:
@@ -81,7 +81,7 @@
   left: 0;
   padding: 12px;
   border: 1px solid color-mix(in oklch, var(--accent), transparent 78%);
-  border-radius: 12px;
+  border-radius: var(--radius);
   backdrop-filter: blur(20px);
   background: color-mix(in oklch, var(--bg-1), transparent 4%);
   box-shadow:
@@ -148,7 +148,7 @@
 
   .rdp-day_button {
     color: var(--fg-1);
-    font-size: 12.5px;
+    font-size: var(--text-base);
 
     &:hover:not(:disabled) {
       background: var(--bg-2);
@@ -168,7 +168,7 @@
   .rdp-selected .rdp-day_button {
     border-color: var(--accent);
     background: var(--accent);
-    color: var(--accent-fg, #fff);
+    color: var(--accent-fg);
     font-weight: 600;
   }
   /* stylelint-enable no-descending-specificity */
