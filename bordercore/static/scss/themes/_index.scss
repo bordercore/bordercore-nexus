@@ -9,7 +9,8 @@
 // 2. Add @import "theme-<id>" below
 // 3. Add theme to accounts/themes.py THEMES registry
 
-@import "theme-dark";      // Midnight Slate
+@import "tokens";
+@import "theme-dark";     // Midnight Slate
 @import "theme-light";     // Light
 @import "theme-purple";    // Purple
 @import "theme-cyberpunk";     // Cyberpunk

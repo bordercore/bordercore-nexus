@@ -63,6 +63,14 @@
   --accent-soft: oklch(72% 0.22 var(--accent-h) / 18%);
   --accent-glow: oklch(72% 0.22 var(--accent-h) / 28%);
   --accent-fg: oklch(99% 0.01 var(--accent-h));
+
+  // Chart series: six distinct hues for multi-series charts
+  --series-1: oklch(72% 0.22 325deg);
+  --series-2: oklch(80% 0.18 220deg);
+  --series-3: oklch(72% 0.22 285deg);
+  --series-4: oklch(78% 0.18 60deg);
+  --series-5: oklch(78% 0.18 150deg);
+  --series-6: oklch(76% 0.20 12deg);
   --bg-0: oklch(12% 0.04 300deg);
   --bg-1: oklch(17% 0.045 300deg);
   --bg-2: oklch(21% 0.050 300deg);

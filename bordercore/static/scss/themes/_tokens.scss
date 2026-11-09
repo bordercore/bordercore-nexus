@@ -1,0 +1,43 @@
+// =============================================================================
+// SHARED DESIGN TOKENS
+// =============================================================================
+// Theme-independent tokens: display font, motion, type scale, radius steps and
+// the sleep-stage domain palette. Declared once at :root; the per-theme files
+// supply colors and the existing --radius / --radius-lg / --radius-xl.
+
+@import "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap";
+
+:root {
+  --font-display: "Space Grotesk", var(--font-ui);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 280ms;
+
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 26px;
+  --text-display-sm: 36px;
+  --text-display: 64px;
+
+  --radius-2xs: 2px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  // Sleep stages (domain palette, not general chart colors)
+  --stage-awake: #ffb86c;
+  --stage-rem: #bf91f3;
+  --stage-light: #79beeb;
+  --stage-deep: #6979d9;
+  --stage-asleep: #99b5bd;
+  --stage-restless: #d99898;
+  --stage-in-bed: #596771;
+}

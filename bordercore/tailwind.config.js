@@ -81,6 +81,27 @@ const colors = {
     other: cssVar("muscle-other"),
   },
 
+  // Chart series (per-theme, distinct hues)
+  series: {
+    1: cssVar("series-1"),
+    2: cssVar("series-2"),
+    3: cssVar("series-3"),
+    4: cssVar("series-4"),
+    5: cssVar("series-5"),
+    6: cssVar("series-6"),
+  },
+
+  // Sleep-stage domain palette
+  stage: {
+    awake: cssVar("stage-awake"),
+    rem: cssVar("stage-rem"),
+    light: cssVar("stage-light"),
+    deep: cssVar("stage-deep"),
+    asleep: cssVar("stage-asleep"),
+    restless: cssVar("stage-restless"),
+    "in-bed": cssVar("stage-in-bed"),
+  },
+
   // Form / input chrome
   form: {
     bg: cssVar("form-bg"),
@@ -111,9 +132,14 @@ module.exports = {
     extend: {
       colors,
       borderRadius: {
+        "2xs": cssVar("radius-2xs"),
+        xs: cssVar("radius-xs"),
+        sm: cssVar("radius-sm"),
+        md: cssVar("radius-md"),
         DEFAULT: cssVar("radius"),
         lg: cssVar("radius-lg"),
         xl: cssVar("radius-xl"),
+        pill: cssVar("radius-pill"),
       },
       boxShadow: {
         sm: cssVar("shadow-sm"),
@@ -124,6 +150,21 @@ module.exports = {
         // CSS-var substitution preserves the comma-separated font stack.
         sans: [cssVar("font-ui")],
         mono: [cssVar("font-mono")],
+        display: [cssVar("font-display")],
+      },
+      // Keys carry a "ds-" prefix so they don't replace Tailwind's built-in
+      // text-sm / text-xl, which existing markup already uses.
+      fontSize: {
+        "ds-2xs": cssVar("text-2xs"),
+        "ds-xs": cssVar("text-xs"),
+        "ds-sm": cssVar("text-sm"),
+        "ds-base": cssVar("text-base"),
+        "ds-md": cssVar("text-md"),
+        "ds-lg": cssVar("text-lg"),
+        "ds-xl": cssVar("text-xl"),
+        "ds-2xl": cssVar("text-2xl"),
+        "ds-display-sm": cssVar("text-display-sm"),
+        "ds-display": cssVar("text-display"),
       },
     },
   },
