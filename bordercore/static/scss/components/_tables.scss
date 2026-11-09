@@ -1,9 +1,10 @@
 // =============================================================================
 // COMPONENTS: TABLES
 // =============================================================================
-// Styles for `.table` (legacy templates), `.b-table` (Oruga), `.data-table`
-// (the custom drag-and-drop data grid), and a handful of shared container
-// classes. All colors come from the refined token set.
+// Styles for `.table` (plain HTML tables), `.data-table` (shared thead/tbody
+// styling), the `.data-grid` family (CSS Grid tables with drag-and-drop), and
+// a handful of shared container classes. All colors come from the refined
+// token set.
 
 // Data table container - shared by todo, music, tags, fitness, reminders
 .data-table-container {
@@ -14,12 +15,8 @@
   box-shadow: var(--shadow-sm);
 }
 
-.is-invisible {
-  visibility: hidden;
-}
-
-// .table — used by legacy Django templates that render plain HTML tables.
-// React code uses .data-table (further down) instead.
+// .table — plain HTML tables (book list, tag search). Other React tables use
+// .data-table (further down) instead.
 .table {
   color: var(--fg-1);
 
@@ -96,12 +93,6 @@
     color: var(--fg-1);
   }
 }
-
-// Oruga tables
-/* stylelint-disable no-descending-specificity */
-/* stylelint-enable no-descending-specificity */
-
-/* stylelint-disable selector-class-pattern */
 
 .table-col-action {
   width: 3rem;

@@ -141,7 +141,7 @@ export const colorGroups: TokenGroup[] = [
       { name: "--border-color", use: "Use --line-soft" },
       { name: "--hr-border-color", use: "Use --line-soft" },
       { name: "--drill-progress-circle-full", use: "Use --bg-3" },
-      { name: "--drill-progress-circle-partial", use: "Use --accent" },
+      { name: "--drill-progress-circle-partial", use: "Use --ok" },
       { name: "--sidebar-color", use: "Site sidebar only" },
       { name: "--sidebar-active-color", use: "Site sidebar only" },
       { name: "--sidebar-hover-color", use: "Site sidebar only" },

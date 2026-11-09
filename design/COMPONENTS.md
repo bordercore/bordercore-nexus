@@ -165,9 +165,9 @@ These rules remain for older templates and are deleted as their last consumers m
 
 | File | Contains | Use instead |
 |---|---|---|
-| `components/_buttons.scss` | `.btn`, `.btn-primary`, `.btn-secondary` | `.refined-btn` |
-| `components/_cards.scss` | `.card.dashboard-card` | `@mixin refined-card` |
-| `components/_forms.scss` | `.form-control` and related form rules | `.refined-input`, `.refined-select`, `.refined-field` |
-| `components/_tables.scss` | `.table`, `.b-table`, `.data-table` | A page-scoped table, as described in `PATTERNS.md`. There is no shared refined table yet |
+| `components/_buttons.scss` | `.btn`, `.btn-primary`. Used by the 403/404/500 pages and `music/index.html` | `.refined-btn` |
+| `components/_cards.scss` | `.card.dashboard-card`. Used by the metrics and reminder detail pages | `@mixin refined-card` |
+| `components/_forms.scss` | `.form-control`, `.form-error` and the global `.tag` pill | `.refined-input`, `.refined-select`, `.refined-field` |
+| `components/_tables.scss` | `.table`, `.table-responsive`, `.data-table`, `.data-grid` family | A page-scoped table, as described in `PATTERNS.md`. There is no shared refined table yet |
 
 One rule in `_forms.scss` stays in use: `.toggle-switch` styles the canonical `ToggleSwitch` component. Use the component, not the class.
