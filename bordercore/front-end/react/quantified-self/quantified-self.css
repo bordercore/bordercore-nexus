@@ -1,13 +1,10 @@
 .qs-page {
   --qs-hairline: var(--hairline, var(--line-soft, var(--line)));
   --qs-surface: color-mix(in oklab, var(--bg-1) 85%, transparent);
-  --qs-ok: var(--ok, #3fd29c);
-  --qs-warn: var(--warn, #f0b840);
-  --qs-danger: var(--danger, #ff5577);
-  --qs-purple: #b36bff;
-  --qs-cyan: #4cc2ff;
-  --qs-pink: #ff3dbd;
-  --qs-shadow: 0 8px 24px -8px rgb(0 0 0 / 55%);
+  --qs-ok: var(--ok);
+  --qs-warn: var(--warn);
+  --qs-danger: var(--danger);
+  --qs-shadow: var(--shadow-lg);
   --qs-grid-line: color-mix(in oklab, var(--line) 22%, transparent);
   position: relative;
   isolation: isolate;
@@ -28,8 +25,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(800px 400px at 0% 0%, rgb(179 107 255 / 14%), transparent 60%),
-    radial-gradient(600px 400px at 100% 100%, rgb(76 194 255 / 8%), transparent 60%);
+    radial-gradient(800px 400px at 0% 0%, color-mix(in oklch, var(--series-1) 14%, transparent), transparent 60%),
+    radial-gradient(600px 400px at 100% 100%, color-mix(in oklch, var(--series-2) 8%, transparent), transparent 60%);
 }
 .qs-shell {
   max-width: 1500px;
@@ -94,7 +91,7 @@
 }
 .qs-crumbs b {
   font-weight: 400;
-  color: var(--qs-purple);
+  color: var(--series-1);
 }
 .qs-actions {
   display: flex;
@@ -122,7 +119,7 @@
 .qs-page svg:focus-visible,
 .qs-page [role="button"]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(179 107 255 / 35%);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--series-1) 35%, transparent);
 }
 .qs-page button:active:not(:disabled) {
   transform: translateY(1px);
@@ -161,8 +158,8 @@
   border-color: transparent;
 }
 .qs-page .qs-tabs button.active {
-  background: rgb(179 107 255 / 12%);
-  border-color: rgb(179 107 255 / 35%);
+  background: color-mix(in oklch, var(--series-1) 12%, transparent);
+  border-color: color-mix(in oklch, var(--series-1) 35%, transparent);
   color: var(--fg-0);
 }
 .qs-statusline {
@@ -197,7 +194,7 @@
   padding: 0;
 }
 .qs-page .qs-unit:hover {
-  border-color: var(--qs-purple);
+  border-color: var(--series-1);
 }
 .qs-ranges {
   display: flex;
@@ -219,9 +216,9 @@
   color: var(--fg-0);
 }
 .qs-page .qs-ranges button.active {
-  border-color: var(--qs-purple);
+  border-color: var(--series-1);
   color: var(--fg-0);
-  box-shadow: 0 0 10px -2px rgb(179 107 255 / 50%);
+  box-shadow: 0 0 10px -2px color-mix(in oklch, var(--series-1) 50%, transparent);
 }
 .qs-page .qs-ranges .qs-custom {
   margin-left: 6px;
@@ -364,7 +361,7 @@
   color: var(--accent);
 }
 .qs-status.incomplete {
-  color: #eab35d;
+  color: var(--warn);
 }
 .qs-dialog {
   width: min(580px, calc(100vw - 32px));
@@ -377,7 +374,7 @@
   padding: 25px;
 }
 .qs-dialog::backdrop {
-  background: rgb(0 0 0 / 65%);
+  background: color-mix(in oklch, black 65%, transparent);
 }
 .qs-dialog-head {
   margin-bottom: 20px;
@@ -422,7 +419,7 @@
 }
 .qs-page .qs-error,
 .qs-dialog .qs-error {
-  color: var(--danger, #ef7777);
+  color: var(--danger);
   border-left: 3px solid currentColor;
   padding: 10px 14px;
   background: var(--bg-0);
@@ -498,16 +495,16 @@
   gap: 12px;
 }
 .qs-tone-awakenings {
-  --qs-tone: var(--qs-purple);
-  --qs-tone-glow: rgb(179 107 255 / 70%);
+  --qs-tone: var(--series-1);
+  --qs-tone-glow: color-mix(in oklch, var(--series-1) 70%, transparent);
 }
 .qs-tone-weight {
-  --qs-tone: var(--qs-cyan);
-  --qs-tone-glow: rgb(76 194 255 / 70%);
+  --qs-tone: var(--series-2);
+  --qs-tone-glow: color-mix(in oklch, var(--series-2) 70%, transparent);
 }
 .qs-tone-blood-pressure {
-  --qs-tone: var(--qs-pink);
-  --qs-tone-glow: rgb(255 61 189 / 70%);
+  --qs-tone: var(--series-3);
+  --qs-tone-glow: color-mix(in oklch, var(--series-3) 70%, transparent);
 }
 .qs-panel,
 .qs-page .qs-gauge {
@@ -708,19 +705,19 @@
   fill: var(--fg-3);
 }
 .qs-crosshair {
-  fill: rgb(179 107 255 / 8%);
-  stroke: rgb(179 107 255 / 40%);
+  fill: color-mix(in oklch, var(--series-1) 8%, transparent);
+  stroke: color-mix(in oklch, var(--series-1) 40%, transparent);
   stroke-dasharray: 3 3;
 }
 .qs-bar {
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-bar.qs-glow {
-  filter: drop-shadow(0 0 6px rgb(179 107 255 / 70%));
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--series-1) 70%, transparent));
 }
 .qs-bar-unreviewed {
-  fill: rgb(179 107 255 / 25%);
-  stroke: rgb(179 107 255 / 55%);
+  fill: color-mix(in oklch, var(--series-1) 25%, transparent);
+  stroke: color-mix(in oklch, var(--series-1) 55%, transparent);
 }
 .qs-bar-incomplete {
   fill: var(--qs-warn);
@@ -730,32 +727,32 @@
   fill: var(--fg-4);
 }
 .qs-stop-weight {
-  stop-color: var(--qs-cyan);
+  stop-color: var(--series-2);
 }
 .qs-trend {
   fill: none;
-  stroke: var(--qs-cyan);
+  stroke: var(--series-2);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
 }
 .qs-dot-weight circle {
-  fill: var(--qs-cyan);
+  fill: var(--series-2);
   stroke: var(--bg-1);
   stroke-width: 1.5;
 }
 .qs-dot-weight .qs-glow {
-  filter: drop-shadow(0 0 5px var(--qs-cyan));
+  filter: drop-shadow(0 0 5px var(--series-2));
 }
 .qs-band {
-  fill: rgb(255 61 189 / 10%);
+  fill: color-mix(in oklch, var(--series-3) 10%, transparent);
 }
 .qs-band.qs-band-soft {
-  fill: rgb(255 61 189 / 8%);
+  fill: color-mix(in oklch, var(--series-3) 8%, transparent);
 }
 .qs-line-systolic,
 .qs-line-diastolic {
   fill: none;
-  stroke: var(--qs-pink);
+  stroke: var(--series-3);
   stroke-width: 1.5;
 }
 .qs-line-diastolic {
@@ -765,17 +762,17 @@
   stroke-width: 2;
 }
 .qs-dot-pressure circle {
-  fill: var(--qs-pink);
+  fill: var(--series-3);
   stroke: var(--bg-1);
   stroke-width: 1.5;
 }
 .qs-pressure-pair {
-  stroke: var(--qs-pink);
+  stroke: var(--series-3);
   stroke-width: 2;
   opacity: 0.7;
 }
 .qs-pressure-label {
-  fill: var(--qs-pink);
+  fill: var(--series-3);
   font: 11px var(--font-mono);
 }
 .qs-dot-pressure .qs-faint {
@@ -798,7 +795,7 @@
 }
 .qs-tooltip rect {
   fill: color-mix(in oklab, var(--bg-1) 92%, transparent);
-  stroke: rgb(179 107 255 / 35%);
+  stroke: color-mix(in oklch, var(--series-1) 35%, transparent);
 }
 .qs-tooltip text {
   font: 11px var(--font-ui);
@@ -808,13 +805,13 @@
   fill: var(--fg-2);
 }
 .qs-tone-text-awakenings {
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-tone-text-weight {
-  fill: var(--qs-cyan);
+  fill: var(--series-2);
 }
 .qs-tone-text-blood-pressure {
-  fill: var(--qs-pink);
+  fill: var(--series-3);
 }
 @keyframes qs-fade {
   from {
@@ -847,10 +844,10 @@
   fill: var(--fg-3);
 }
 .qs-wedge {
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-wedge.qs-glow {
-  filter: drop-shadow(0 0 6px rgb(179 107 255 / 60%));
+  filter: drop-shadow(0 0 6px color-mix(in oklch, var(--series-1) 60%, transparent));
 }
 .qs-clock-center {
   fill: var(--bg-1);
@@ -897,10 +894,10 @@
   padding: 0;
 }
 .qs-page .qs-chip-date:hover {
-  color: var(--qs-purple);
+  color: var(--series-1);
 }
 .qs-recorded {
-  color: var(--qs-purple);
+  color: var(--series-1);
 }
 .qs-chip-actions {
   display: inline-flex;
@@ -931,7 +928,7 @@
   color: var(--fg-2);
 }
 .qs-page .qs-more:hover {
-  border-color: var(--qs-purple);
+  border-color: var(--series-1);
   color: var(--fg-0);
 }
 .qs-page .qs-bulk {
@@ -940,17 +937,17 @@
   gap: 10px;
   padding: 8px 14px;
   border-radius: 8px;
-  background: rgb(179 107 255 / 10%);
-  border: 1px solid rgb(179 107 255 / 35%);
+  background: color-mix(in oklch, var(--series-1) 10%, transparent);
+  border: 1px solid color-mix(in oklch, var(--series-1) 35%, transparent);
   font: 500 12px/1.2 var(--font-ui);
   color: var(--fg-0);
 }
 .qs-page .qs-bulk:hover {
-  border-color: var(--qs-purple);
+  border-color: var(--series-1);
 }
 .qs-bulk svg {
   font-size: 10px;
-  color: var(--qs-purple);
+  color: var(--series-1);
 }
 .qs-review .qs-error {
   margin: 0;
@@ -976,7 +973,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--qs-pink);
+  background: var(--series-3);
   margin-right: 6px;
   vertical-align: middle;
 }
@@ -1005,38 +1002,29 @@
 
 /* Detail pages (blood pressure, weight) — ledger. Each page sets its accent. */
 .qs-page.qs-accent-pink {
-  --qs-accent: var(--qs-pink);
-  --qs-accent-rgb: 255 61 189;
-  --qs-cta-end: #e02aa3;
-  --qs-cta-fg: #fff;
+  --qs-accent: var(--series-3);
 }
 .qs-page.qs-accent-cyan {
-  --qs-accent: var(--qs-cyan);
-  --qs-accent-rgb: 76 194 255;
-  --qs-cta-end: #2aa6e6;
-  --qs-cta-fg: #07070c;
+  --qs-accent: var(--series-2);
 }
 .qs-page.qs-accent-purple {
-  --qs-accent: var(--qs-purple);
-  --qs-accent-rgb: 179 107 255;
-  --qs-cta-end: #9355ef;
-  --qs-cta-fg: #fff;
+  --qs-accent: var(--series-1);
 }
 .qs-page[class*="qs-accent-"]::before {
   background:
-    radial-gradient(800px 400px at 0% 0%, rgb(var(--qs-accent-rgb) / 12%), transparent 60%),
-    radial-gradient(600px 400px at 100% 100%, rgb(76 194 255 / 8%), transparent 60%);
+    radial-gradient(800px 400px at 0% 0%, color-mix(in oklch, var(--qs-accent) 12%, transparent), transparent 60%),
+    radial-gradient(600px 400px at 100% 100%, color-mix(in oklch, var(--series-2) 8%, transparent), transparent 60%);
 }
 .qs-page[class*="qs-accent-"] .qs-crumbs b {
   color: var(--qs-accent);
 }
 .qs-page[class*="qs-accent-"] .qs-tabs button.active {
-  background: rgb(var(--qs-accent-rgb) / 10%);
-  border-color: rgb(var(--qs-accent-rgb) / 35%);
+  background: color-mix(in oklch, var(--qs-accent) 10%, transparent);
+  border-color: color-mix(in oklch, var(--qs-accent) 35%, transparent);
 }
 .qs-page[class*="qs-accent-"] .qs-ranges button.active {
   border-color: var(--qs-accent);
-  box-shadow: 0 0 10px -2px rgb(var(--qs-accent-rgb) / 50%);
+  box-shadow: 0 0 10px -2px color-mix(in oklch, var(--qs-accent) 50%, transparent);
 }
 .qs-page[class*="qs-accent-"] button:focus-visible,
 .qs-page[class*="qs-accent-"] [role="button"]:focus-visible,
@@ -1044,7 +1032,7 @@
 .qs-page[class*="qs-accent-"] .qs-control:focus-within,
 .qs-page[class*="qs-accent-"] a.qs-control:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(var(--qs-accent-rgb) / 35%);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--qs-accent) 35%, transparent);
 }
 .qs-page[class*="qs-accent-"] .qs-ranges {
   align-items: center;
@@ -1059,15 +1047,15 @@
   padding: 8px 14px;
   border: 0;
   border-radius: 8px;
-  background: linear-gradient(180deg, var(--qs-accent), var(--qs-cta-end));
-  color: var(--qs-cta-fg);
-  box-shadow: 0 0 16px -2px rgb(var(--qs-accent-rgb) / 50%);
+  background: linear-gradient(180deg, var(--qs-accent), color-mix(in oklch, var(--qs-accent), black 15%));
+  color: var(--accent-fg);
+  box-shadow: 0 0 16px -2px color-mix(in oklch, var(--qs-accent) 50%, transparent);
   font: 500 13px/1 var(--font-ui);
   transition: box-shadow 200ms var(--ease-out);
 }
 .qs-page .qs-ranges .qs-cta:hover {
-  color: var(--qs-cta-fg);
-  box-shadow: 0 0 22px -2px rgb(var(--qs-accent-rgb) / 70%);
+  color: var(--accent-fg);
+  box-shadow: 0 0 22px -2px color-mix(in oklch, var(--qs-accent) 70%, transparent);
 }
 /* Matches the site's refined select: themed surface, own chevron. */
 .qs-page .qs-unit-select {
@@ -1128,7 +1116,7 @@
 .qs-kpi-lead {
   box-shadow:
     var(--qs-shadow),
-    0 0 0 1px rgb(var(--qs-accent-rgb) / 12%);
+    0 0 0 1px color-mix(in oklch, var(--qs-accent) 12%, transparent);
 }
 .qs-kpi-label {
   font: 600 11px/1.2 var(--font-ui);
@@ -1211,41 +1199,41 @@
   fill: var(--fg-3);
 }
 .qs-ref-stage2 rect {
-  fill: rgb(255 85 119 / 7%);
+  fill: color-mix(in oklch, var(--danger) 7%, transparent);
 }
 .qs-ref-stage1 rect {
-  fill: rgb(240 184 64 / 7%);
+  fill: color-mix(in oklch, var(--warn) 7%, transparent);
 }
 .qs-ref-elevated rect {
-  fill: rgb(240 184 64 / 3.5%);
+  fill: color-mix(in oklch, var(--warn) 3.5%, transparent);
 }
 .qs-ref-normal rect {
-  fill: rgb(63 210 156 / 5%);
+  fill: color-mix(in oklch, var(--ok) 5%, transparent);
 }
 .qs-ref-normal text {
   fill: var(--qs-ok);
 }
 .qs-line-pulse {
   fill: none;
-  stroke: var(--qs-cyan);
+  stroke: var(--series-2);
   stroke-width: 1.25;
   opacity: 0.85;
 }
 .qs-dot-individual circle {
-  fill: var(--qs-pink);
+  fill: var(--series-3);
   opacity: 0.4;
 }
 .qs-bp-chart .qs-dot-pressure circle {
   stroke: var(--bg-1);
 }
 .qs-dot-pressure .qs-peak circle:first-child {
-  filter: drop-shadow(0 0 5px var(--qs-pink));
+  filter: drop-shadow(0 0 5px var(--series-3));
 }
 .qs-dot-pressure [aria-pressed="true"] circle {
   stroke: var(--fg-0);
 }
 .qs-tooltip-accent rect {
-  stroke: rgb(var(--qs-accent-rgb) / 35%);
+  stroke: color-mix(in oklch, var(--qs-accent) 35%, transparent);
 }
 .qs-tooltip .qs-tooltip-body {
   fill: var(--fg-0);
@@ -1335,7 +1323,7 @@
   color: var(--fg-0);
 }
 .qs-page .qs-day-chip {
-  border-color: rgb(var(--qs-accent-rgb) / 45%);
+  border-color: color-mix(in oklch, var(--qs-accent) 45%, transparent);
 }
 .qs-ledger-row {
   display: grid;
@@ -1410,18 +1398,18 @@
   text-transform: uppercase;
 }
 .qs-badge-warn {
-  border-color: rgb(240 184 64 / 50%);
+  border-color: color-mix(in oklch, var(--warn) 50%, transparent);
   color: var(--qs-warn);
 }
 .qs-badge-danger {
-  border-color: rgb(255 85 119 / 50%);
+  border-color: color-mix(in oklch, var(--danger) 50%, transparent);
   color: var(--qs-danger);
 }
 .qs-ledger-warn {
-  background: rgb(240 184 64 / 4%);
+  background: color-mix(in oklch, var(--warn) 4%, transparent);
 }
 .qs-ledger-danger {
-  background: rgb(255 85 119 / 4%);
+  background: color-mix(in oklch, var(--danger) 4%, transparent);
 }
 .qs-ledger-warn .qs-tinted {
   color: var(--qs-warn);
@@ -1472,11 +1460,11 @@
 }
 .qs-page .qs-restore {
   font: 13px var(--font-ui);
-  color: var(--qs-purple);
+  color: var(--series-1);
   text-decoration: none;
 }
 .qs-page .qs-restore:hover {
-  color: var(--qs-purple);
+  color: var(--series-1);
   text-decoration: underline;
 }
 .qs-ledger-confirm {
@@ -1534,22 +1522,22 @@
   stroke: var(--bg-1);
 }
 .qs-dot-weight .qs-latest circle {
-  filter: drop-shadow(0 0 5px var(--qs-cyan));
+  filter: drop-shadow(0 0 5px var(--series-2));
 }
 .qs-dot-weight [aria-pressed="true"] circle {
   stroke: var(--fg-0);
 }
 .qs-dot-individual-weight circle {
-  fill: var(--qs-cyan);
+  fill: var(--series-2);
 }
 .qs-import-markers line {
-  stroke: var(--qs-purple);
+  stroke: var(--series-1);
   stroke-width: 2;
   opacity: 0.45;
 }
 .qs-import-markers text {
   font-family: var(--font-mono);
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-ghosts [role="button"] {
   cursor: pointer;
@@ -1571,13 +1559,13 @@
 /* "by source" recolors the daily and individual points. */
 .qs-by-source .qs-source-withings,
 .qs-source-legend .qs-source-withings i {
-  fill: var(--qs-cyan);
-  background: var(--qs-cyan);
+  fill: var(--series-2);
+  background: var(--series-2);
 }
 .qs-by-source .qs-source-apple,
 .qs-source-legend .qs-source-apple i {
-  fill: var(--qs-purple);
-  background: var(--qs-purple);
+  fill: var(--series-1);
+  background: var(--series-1);
 }
 .qs-by-source .qs-source-manual,
 .qs-source-legend .qs-source-manual i {
@@ -1667,7 +1655,7 @@
   stroke: var(--line);
 }
 .qs-nb-count {
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-nb-unreviewed {
   fill-opacity: 0.45;
@@ -1676,7 +1664,7 @@
   fill-opacity: 0.3;
 }
 .qs-nb-latest {
-  stroke: var(--qs-purple);
+  stroke: var(--series-1);
   stroke-dasharray: 3 3;
 }
 .qs-nb-zero {
@@ -1697,7 +1685,7 @@
   opacity: 0.6;
 }
 .qs-heat rect {
-  fill: var(--qs-purple);
+  fill: var(--series-1);
 }
 .qs-night-legend {
   display: flex;
@@ -1719,10 +1707,10 @@
   border-radius: 2px;
 }
 .qs-night-legend .qs-swatch-complete {
-  background: var(--qs-purple);
+  background: var(--series-1);
 }
 .qs-night-legend .qs-swatch-unreviewed {
-  background: rgb(179 107 255 / 45%);
+  background: color-mix(in oklch, var(--series-1) 45%, transparent);
 }
 .qs-night-legend .qs-swatch-zero {
   height: 3px;
@@ -1767,7 +1755,7 @@
   gap: 10px;
   padding: 10px 24px;
   border-bottom: 1px solid var(--qs-hairline);
-  background: rgb(179 107 255 / 5%);
+  background: color-mix(in oklch, var(--series-1) 5%, transparent);
   font: 12px var(--font-mono);
   animation: qs-slide 160ms var(--ease-out);
 }
@@ -1824,11 +1812,11 @@
   cursor: default;
 }
 .qs-night-incomplete {
-  background: rgb(240 184 64 / 3%);
+  background: color-mix(in oklch, var(--warn) 3%, transparent);
 }
 .qs-night-selected,
 .qs-night-selected:not(.qs-ledger-head):hover {
-  background: rgb(179 107 255 / 6%);
+  background: color-mix(in oklch, var(--series-1) 6%, transparent);
 }
 .qs-night-highlight,
 .qs-night-highlight:not(.qs-ledger-head):hover {
@@ -1849,14 +1837,14 @@
   place-items: center;
 }
 .qs-page .qs-night-check:checked {
-  border-color: var(--qs-purple);
-  background: var(--qs-purple);
+  border-color: var(--series-1);
+  background: var(--series-1);
 }
 .qs-page .qs-night-check:checked::after {
   content: "✓";
   font-size: var(--text-2xs);
   line-height: 1;
-  color: #fff;
+  color: var(--accent-fg);
 }
 .qs-page .qs-night-check:disabled {
   opacity: 0.35;
@@ -1864,7 +1852,7 @@
 }
 .qs-page .qs-night-check:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgb(179 107 255 / 35%);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--series-1) 35%, transparent);
 }
 .qs-track-labels {
   min-width: 0;
@@ -1908,8 +1896,8 @@
   opacity: 0.5;
 }
 .qs-track-dot {
-  fill: var(--qs-purple);
-  filter: drop-shadow(0 0 4px rgb(179 107 255 / 70%));
+  fill: var(--series-1);
+  filter: drop-shadow(0 0 4px color-mix(in oklch, var(--series-1) 70%, transparent));
   outline: none;
 }
 .qs-track-dot:hover,
@@ -1930,11 +1918,11 @@
 }
 .qs-review-unreviewed,
 .qs-review-incomplete {
-  border-color: rgb(240 184 64 / 50%);
+  border-color: color-mix(in oklch, var(--warn) 50%, transparent);
   color: var(--qs-warn);
 }
 .qs-review-complete {
-  border-color: rgb(63 210 156 / 50%);
+  border-color: color-mix(in oklch, var(--ok) 50%, transparent);
   color: var(--qs-ok);
 }
 .qs-page .qs-review-btn {
@@ -2002,24 +1990,18 @@
 
 /* Resting heart rate and HRV share the measurement ledger. */
 .qs-tone-resting-heart-rate {
-  --qs-tone: #ffb86c;
-  --qs-tone-glow: rgb(255 184 108 / 70%);
+  --qs-tone: var(--series-4);
+  --qs-tone-glow: color-mix(in oklch, var(--series-4) 70%, transparent);
 }
 .qs-tone-hrv {
-  --qs-tone: #63dcb0;
-  --qs-tone-glow: rgb(99 220 176 / 70%);
+  --qs-tone: var(--series-5);
+  --qs-tone-glow: color-mix(in oklch, var(--series-5) 70%, transparent);
 }
 .qs-page.qs-accent-orange {
-  --qs-accent: #ffb86c;
-  --qs-accent-rgb: 255 184 108;
-  --qs-cta-end: #e79b4b;
-  --qs-cta-fg: #07070c;
+  --qs-accent: var(--series-4);
 }
 .qs-page.qs-accent-green {
-  --qs-accent: #63dcb0;
-  --qs-accent-rgb: 99 220 176;
-  --qs-cta-end: #37b78b;
-  --qs-cta-fg: #07070c;
+  --qs-accent: var(--series-5);
 }
 .qs-cardiac-trend {
   fill: none;
@@ -2057,13 +2039,10 @@
 
 /* Sleep: reported duration, original stages, and independent switch presses. */
 .qs-page.qs-accent-blue {
-  --qs-accent: #8ca8ff;
-  --qs-accent-rgb: 140 168 255;
-  --qs-cta-end: #647ee1;
-  --qs-cta-fg: #07070c;
+  --qs-accent: var(--series-6);
 }
 .qs-tone-sleep {
-  --qs-tone: #8ca8ff;
+  --qs-tone: var(--series-6);
 }
 .qs-sleep-panel,
 .qs-sleep-overview {
@@ -2080,7 +2059,7 @@
   overflow: visible;
 }
 .qs-sleep-bar {
-  fill: #8ca8ff;
+  fill: var(--series-6);
   opacity: 0.65;
   cursor: pointer;
 }
@@ -2090,7 +2069,7 @@
 }
 .qs-sleep-trend {
   fill: none;
-  stroke: #d1dbff;
+  stroke: color-mix(in oklch, var(--series-6), white 55%);
   stroke-width: 2;
   stroke-dasharray: 5 3;
 }
@@ -2108,7 +2087,7 @@
 }
 .qs-sleep-overview-stats strong {
   font-size: 26px;
-  color: #8ca8ff;
+  color: var(--series-6);
 }
 .qs-sleep-night-controls {
   display: flex;
@@ -2160,41 +2139,41 @@
   border-radius: 2px;
 }
 .qs-stage-awake {
-  fill: #ffb86c;
-  background: #ffb86c;
+  fill: var(--series-4);
+  background: var(--series-4);
 }
 .qs-stage-rem {
-  fill: #bf91f3;
-  background: #bf91f3;
+  fill: var(--stage-rem);
+  background: var(--stage-rem);
 }
 .qs-stage-light {
-  fill: #79beeb;
-  background: #79beeb;
+  fill: var(--stage-light);
+  background: var(--stage-light);
 }
 .qs-stage-deep {
-  fill: #6979d9;
-  background: #6979d9;
+  fill: var(--stage-deep);
+  background: var(--stage-deep);
 }
 .qs-stage-asleep {
-  fill: #99b5bd;
-  background: #99b5bd;
+  fill: var(--stage-asleep);
+  background: var(--stage-asleep);
 }
 .qs-stage-restless {
-  fill: #d99898;
-  background: #d99898;
+  fill: var(--stage-restless);
+  background: var(--stage-restless);
 }
 .qs-stage-in_bed {
-  fill: #596771;
-  background: #596771;
+  fill: var(--stage-in-bed);
+  background: var(--stage-in-bed);
 }
 .qs-sleep-press line {
-  stroke: #eff5ff;
+  stroke: var(--fg-0);
   stroke-width: 1.5;
   stroke-dasharray: 3 3;
   opacity: 0.85;
 }
 .qs-sleep-press circle {
-  fill: #eff5ff;
+  fill: var(--fg-0);
 }
 .qs-page .qs-sleep-caption {
   font-size: 12px;
@@ -2209,10 +2188,10 @@
   color: var(--fg-1);
 }
 .qs-sleep-table .selected {
-  background: rgb(140 168 255 / 10%);
+  background: color-mix(in oklch, var(--series-6) 10%, transparent);
 }
 .qs-sleep-table [aria-pressed="true"] {
-  color: #8ca8ff;
+  color: var(--series-6);
 }
 @media (max-width: 900px) {
   .qs-sleep-breakdown {

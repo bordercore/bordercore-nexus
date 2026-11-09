@@ -5,9 +5,6 @@
     "off-scale-font-size": 2,
     "off-scale-radius": 3
   },
-  "bordercore/front-end/react/quantified-self/quantified-self.css": {
-    "color-literal": 89
-  },
   "bordercore/static/scss/components/_album-detail.scss": {
     "color-literal": 3
   },

@@ -25,7 +25,7 @@ The shared button, inputs, selects, badges and tags were retuned to the exercise
 | Control | Where | Why it stays |
 |---|---|---|
 | `.drill-btn-huge` | Drill home | Oversized call to action, a variant of the button. The Resume link and New question button use `.refined-btn` |
-| `.qs-review-btn` | Quantified self | Awakenings review actions, restyled with the page's color work |
+| `.qs-review-btn` | Quantified self | Compact ledger-row action: 10px mono text, 4px 7px padding. Smaller than `.refined-btn`, so it stays a size variant (like `.ex-btn-sm`) rather than moving to the shared button |
 | `.ex-btn-sm` | Exercise detail | Compact size on top of `.refined-btn`. The size is not shared yet |
 
 Primary and ghost buttons follow the exercise detail page: primary is an accent-to-darker gradient with a soft glow and a brightness hover, ghost keeps the `--line-soft` border and default text with a `--bg-2` hover. Every button variant shows the same outline on keyboard focus.
