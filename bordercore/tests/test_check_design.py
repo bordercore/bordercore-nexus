@@ -186,3 +186,34 @@ def test_deleted_file_is_stale():
 
 def test_lowered_baseline_never_raises_or_adds():
     assert m.lowered_baseline({"a": {"r": 5}, "b": {"r": 1}}, {"a": {"r": 2}}) == {"a": {"r": 2}}
+
+
+def _docs_fixture(tmp_path: Path, documented: list[str]) -> Path:
+    _write(tmp_path, "_theme-a.scss", ':root[color-mode="a"] {\n  --bg-0: #000;\n  --fg-0: #fff;\n}\n')
+    md = tmp_path / "TOKENS.md"
+    md.write_text("# Tokens\n\n" + "\n".join(f"- `{name}`: meaning" for name in documented) + "\n")
+    return md
+
+
+def test_docs_flags_undocumented_token(tmp_path):
+    errors = m.check_docs_integrity(_docs_fixture(tmp_path, ["--bg-0"]), tmp_path)
+    assert len(errors) == 1
+    assert "--fg-0" in errors[0]
+
+
+def test_docs_flags_token_missing_from_scss(tmp_path):
+    errors = m.check_docs_integrity(_docs_fixture(tmp_path, ["--bg-0", "--fg-0", "--gone"]), tmp_path)
+    assert len(errors) == 1
+    assert "--gone" in errors[0]
+
+
+def test_docs_flags_token_missing_from_page(tmp_path):
+    page = tmp_path / "tokens.ts"
+    page.write_text('export const TOKENS = ["--bg-0"];\n')
+    errors = m.check_docs_integrity(_docs_fixture(tmp_path, ["--bg-0", "--fg-0"]), tmp_path, page)
+    assert len(errors) == 1
+    assert "--fg-0" in errors[0]
+
+
+def test_real_docs_match():
+    assert m.check_docs_integrity(REPO_ROOT / "design" / "TOKENS.md", THEMES_DIR) == []

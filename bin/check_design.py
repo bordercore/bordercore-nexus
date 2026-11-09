@@ -101,6 +101,35 @@ def check_series_distinct(themes_dir: Path, min_degrees: float = 25) -> list[str
     return errors
 
 
+_DOC_TOKEN_RE = re.compile(r"`(--[a-zA-Z0-9_-]+)`")
+_PAGE_TOKEN_RE = re.compile(r"--[a-zA-Z0-9_-]+")
+
+
+def check_docs_integrity(
+    tokens_md: Path, themes_dir: Path, page_tokens: Path | None = None
+) -> list[str]:
+    """TOKENS.md and the theme SCSS must list the same tokens; page_tokens must show them all."""
+    documented = set(_DOC_TOKEN_RE.findall(tokens_md.read_text()))
+    declared: set[str] = set()
+    for path in sorted(themes_dir.glob("*.scss")):
+        declared |= _declared_tokens(path.read_text())
+    errors = [
+        f"{token} is declared in themes/*.scss but missing from TOKENS.md"
+        for token in sorted(declared - documented)
+    ]
+    errors += [
+        f"{token} is in TOKENS.md but not declared in themes/*.scss"
+        for token in sorted(documented - declared)
+    ]
+    if page_tokens is not None:
+        shown = set(_PAGE_TOKEN_RE.findall(page_tokens.read_text()))
+        errors += [
+            f"{token} is declared in themes/*.scss but missing from {page_tokens.name}"
+            for token in sorted(declared - shown)
+        ]
+    return errors
+
+
 @dataclass
 class Scale:
     font_px: set[float] = field(default_factory=set)
@@ -135,6 +164,7 @@ REACT_DIR = REPO_ROOT / "bordercore" / "front-end" / "react"
 SCAN_SCSS_DIRS = ("pages", "components", "layout")
 EXCEPTIONS_PATH = REPO_ROOT / "design" / "EXCEPTIONS.md"
 BASELINE_PATH = REPO_ROOT / "design" / "violations-baseline.json"
+TOKENS_DOC_PATH = REPO_ROOT / "design" / "TOKENS.md"
 
 # A declaration may end at ";" or at the closing "}" and may span lines.
 _PROP_RE = re.compile(r"(?<![\w$-])(--[\w-]+|[a-z-]+)\s*:\s*([^;{}]*)(?=[;}])")
@@ -350,6 +380,7 @@ def main(argv: list[str]) -> int:
     errors = (
         check_token_completeness(THEMES_DIR)
         + check_series_distinct(THEMES_DIR)
+        + check_docs_integrity(TOKENS_DOC_PATH, THEMES_DIR)
         + compare_to_baseline(counts, baseline)
     )
     for error in errors:

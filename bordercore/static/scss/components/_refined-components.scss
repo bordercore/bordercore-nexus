@@ -1,10 +1,9 @@
 // =============================================================================
 // Refined-dark shared component classes
 // =============================================================================
-// Unprefixed classes (.refined-*) that consume the tokens defined by
-// abstracts/_refined-tokens.scss. Any page-root that @includes refined-tokens
-// (e.g. .prefs-app, .todo-app) can drop these component classes into its
-// markup and get the same visual treatment.
+// Unprefixed classes (.refined-*) that consume the per-theme tokens defined in
+// themes/_theme-*.scss and themes/_tokens.scss. Any page can drop these
+// component classes into its markup and get the same visual treatment.
 // Preferences still uses its own .prefs-* classes internally; these shared
 // components exist for new work (Todo redesign first).
 

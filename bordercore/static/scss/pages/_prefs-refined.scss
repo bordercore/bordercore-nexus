@@ -1,7 +1,7 @@
 // =============================================================================
 // Preferences — "Refined Dark" redesign
 // Scoped under .prefs-app so it does not leak into the rest of the site.
-// Tokens now live in abstracts/_refined-tokens.scss and are shared with the
+// Tokens now live in themes/_theme-*.scss and are shared with the
 // Todo redesign; legacy --prefs-* names remain as thin aliases so existing
 // selectors below keep working without change.
 // =============================================================================
