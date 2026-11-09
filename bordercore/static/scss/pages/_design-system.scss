@@ -323,3 +323,238 @@ $ds-durations: (t-fast, t-base, t-slow);
 .ds-menu-sample {
   width: 200px;
 }
+
+// =============================================================================
+// PROPOSED SECTION (temporary)
+// =============================================================================
+// Candidate primitives, size mappings and an Inter comparison shown beside the
+// live ones. Remove with the section once the decisions are recorded.
+
+// Inter is not loaded site-wide; this import exists only for the comparison.
+// Sass hoists it to the top of the compiled stylesheet.
+// stylelint-disable-next-line no-invalid-position-at-import-rule
+@import "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap";
+
+.ds-compare {
+  display: grid;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  gap: 14px;
+  grid-template-columns: 90px 1fr 1fr;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &--head {
+    padding: 0 0 6px;
+    color: var(--fg-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__label {
+    color: var(--fg-0);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  &__cell {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    > * {
+      min-width: 0;
+    }
+  }
+}
+
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+
+  th {
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--fg-3);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  td {
+    padding: 6px 12px 6px 0;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--fg-1);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+}
+
+.ds-open {
+  display: flex;
+  flex-direction: column;
+  padding-left: 20px;
+  margin: 0;
+  color: var(--fg-2);
+  font-size: var(--text-sm);
+  gap: 8px;
+
+  strong {
+    color: var(--fg-0);
+  }
+}
+
+.ds-inter-sample {
+  --ds-stack-fallback: -apple-system, system-ui, sans-serif;
+  --ds-stack-inter: "Inter", -apple-system, system-ui, sans-serif;
+
+  color: var(--fg-0);
+  font-size: var(--text-md);
+  line-height: 1.4;
+
+  &--fallback {
+    font-family: var(--ds-stack-fallback);
+  }
+
+  &--inter {
+    font-family: var(--ds-stack-inter);
+  }
+
+  &--lg {
+    font-size: var(--text-xl);
+    font-weight: 600;
+  }
+
+  &--sm {
+    font-size: var(--text-xs);
+  }
+}
+
+// Proposed button: 12px/600, medium radius, raised surface, soft border.
+.ds-proposed-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-3);
+  color: var(--fg-1);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  gap: 8px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transition: all var(--t-fast) var(--ease-out);
+
+  &:hover {
+    border-color: var(--line);
+    background: var(--bg-4);
+  }
+
+  &:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+    outline: none;
+  }
+}
+
+// Proposed field: card surface, control border, medium radius, 13px.
+@mixin ds-proposed-field {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--bg-2);
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  outline: none;
+  transition: all var(--t-fast) var(--ease-out);
+
+  &:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+  }
+}
+
+.ds-proposed-input {
+  @include ds-proposed-field;
+
+  &::placeholder {
+    color: var(--fg-3);
+    opacity: 1;
+  }
+}
+
+.ds-proposed-select-wrap {
+  position: relative;
+  width: 100%;
+
+  &::after {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--fg-3);
+    content: "⌄";
+    font-size: var(--text-md);
+    pointer-events: none;
+    transform: translateY(-65%);
+  }
+}
+
+.ds-proposed-select {
+  @include ds-proposed-field;
+
+  padding-right: 34px;
+  appearance: none;
+  cursor: pointer;
+}
+
+// Proposed badge: 11px pill, flat tint.
+.ds-proposed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in oklch, var(--accent), transparent 60%);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--accent), transparent 85%);
+  color: var(--accent);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  &.is-muted {
+    border-color: var(--line-soft);
+    background: var(--bg-3);
+    color: var(--fg-3);
+  }
+}
+
+// Proposed tag: 11px pill, flat accent tint, no gradient.
+.ds-proposed-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklch, var(--accent), transparent 70%);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--accent), transparent 88%);
+  color: var(--fg-0);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
