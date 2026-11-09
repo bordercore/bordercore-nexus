@@ -8,6 +8,14 @@
   - Covers: the login page's fixed Nebula palette (dual-node mirror cubes, gradient bar, cosmic backdrop).
   - Why: login renders before the server knows the user's theme, and the page is a deliberate brand moment. The file's header comment says it does not consume theme tokens on purpose.
   - Recognize it: a header comment describing a fixed brand showcase.
+- `bordercore/front-end/react/accounts/LoginPage.tsx`
+  - Covers: the login page's use of its own `--bc-font-*` tokens from `login-tokens.css`.
+  - Why: it is the markup for the same fixed brand showcase, so it follows that file's tokens rather than the theme's.
+  - Recognize it: `--bc-font-*` references that resolve through `login-tokens.css`.
+- `bordercore/front-end/react/visualize/ForceGraph.tsx`
+  - Covers: the graph's edge and community color constants, which are passed to canvas drawing code.
+  - Why: they are the constellation viewer's fixed cosmic palette and must match `_visualize.scss`.
+  - Recognize it: `DIRECT_EDGE_COLOR`, `TAG_EDGE_COLOR`, `COLLECTION_EDGE_COLOR` and `COMMUNITY_PALETTE`.
 - `bordercore/static/scss/pages/_visualize.scss`
   - Covers: the constellation viewer's fixed cosmic palette, including the layer dots and the `.constellation-cluster-dot-*` colors.
   - Why: a constellation only reads against a dark cosmic background. The file's header says the page is intentionally fixed-palette, and its colors mirror `DIRECT_EDGE_COLOR`, `TAG_EDGE_COLOR`, `COLLECTION_EDGE_COLOR` and `COMMUNITY_PALETTE` in `front-end/react/visualize/ForceGraph.tsx`. Change both files together.

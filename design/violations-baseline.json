@@ -3,10 +3,6 @@
     "color-literal": 18,
     "inline-style": 3
   },
-  "bordercore/front-end/react/accounts/LoginPage.tsx": {
-    "color-literal": 4,
-    "font-literal": 9
-  },
   "bordercore/front-end/react/blob/dashboard/utils/tagColor.ts": {
     "color-literal": 1
   },
@@ -30,9 +26,6 @@
   },
   "bordercore/front-end/react/utils/tagColors.ts": {
     "color-literal": 1
-  },
-  "bordercore/front-end/react/visualize/ForceGraph.tsx": {
-    "color-literal": 20
   },
   "bordercore/front-end/react/visualize/Starfield.tsx": {
     "color-literal": 1
