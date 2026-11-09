@@ -103,7 +103,7 @@ Source: `components/_refined-page.scss`. See `PATTERNS.md` for the left-inset ru
 | `.refined-meta-strip` containing `.meta-item`, `.meta-label`, `.meta-value` | Mono metadata row under a title |
 | `%bc-page-title`, `.bc-page-title` | Standard 44px gradient hero title, from `abstracts/_mixins.scss`. Wrap only the title text |
 | `%bc-page-title-typography` | The same type without the gradient, when a title colors its own segments |
-| `.refined-breadcrumb-h1` containing `.dim`, `.sep`, `.current` | Segmented 32px breadcrumb title |
+| `.refined-breadcrumb-h1` containing `.dim`, `.sep`, `.current` | Segmented 36px breadcrumb title |
 | `@mixin refined-page-head-bordered` | Hairline rule and spacing under the page head |
 | `@mixin refined-page-sub($margin: 0 0 24px)` | Muted line under a title. Use `<span class="count">` for numbers |
 

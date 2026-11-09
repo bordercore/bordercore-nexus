@@ -168,7 +168,7 @@ Values differ per theme. Use these instead of writing a shadow.
 
 | Token | Use it for | Tailwind |
 |---|---|---|
-| `--shadow-sm` | Inputs, buttons, list rows | `shadow-sm` |
+| `--shadow-sm` | Active segment of a toggle, list rows | `shadow-sm` |
 | `--shadow-md` | Section panels, row hover | `shadow-md` |
 | `--shadow-lg` | Menus, dropdown panels, toasts | `shadow-lg` |
 
@@ -196,7 +196,7 @@ Do not use these in new work. They exist for older code and are removed as it mi
 | `--body-bg` | Older body background | `--bg-0` |
 | `--text5` | Older link-hover color | `--ok` |
 | `--border-color`, `--hr-border-color` | Older generic borders | `--line-soft` |
-| `--drill-progress-circle-full`, `--drill-progress-circle-partial` | Older drill progress colors | `--bg-3`, `--accent` |
+| `--drill-progress-circle-full`, `--drill-progress-circle-partial` | Older drill progress colors | `--bg-3`, `--ok` |
 | `--sidebar-color`, `--sidebar-active-color`, `--sidebar-hover-color`, `--sidebar-gradient-start`, `--sidebar-gradient-end` | Site sidebar only. The first three map to Tailwind `sidebar`, `sidebar-active`, `sidebar-hover` | Not for page content |
 
 Two other legacy groups are not listed as tokens because they don't live in the theme files:

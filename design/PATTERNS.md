@@ -123,16 +123,16 @@ There is no spacing scale. Use the values the reference pages use most: gaps of 
 - Axis text: `--font-mono`, `--text-2xs`, `--fg-3`. Legends: `--font-mono`, `--text-xs`, `--fg-2`, with 8px swatches.
 - Tooltips: surface from `--bg-1` mixed toward transparent, a tinted border, title in mono at `--text-2xs`.
 - Glows on a series derive from the series token: `color-mix(in oklch, var(--series-1), transparent 30%)`.
-- Quantified-self's layout, tooltips and density are good models. Its colors are not: its private palette is being replaced by these tokens.
+- Quantified-self's layout, tooltips and density are good models.
 
 ## Interaction states
 
 | State | Treatment |
 |---|---|
 | Hover | Border to `--line` or a tinted accent, or background up one `--bg-*` step |
-| Focus | `:focus-visible` with `border-color: var(--accent)` and `box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent), transparent 65%)`. Never remove a focus style without replacing it |
+| Focus | Inputs and selects: `border-color: var(--accent)` with `box-shadow: 0 0 0 2px var(--accent-glow)`. Buttons: `:focus-visible` with `outline: 2px solid var(--accent)` and `outline-offset: 2px`. Never remove a focus style without replacing it |
 | Active press | `transform: translateY(1px)` |
-| Disabled | `opacity: 0.5` and `cursor: not-allowed` |
+| Disabled | `cursor: not-allowed` with `opacity: 0.6` on buttons, inputs and selects, `opacity: 0.4` on `.refined-icon-btn` |
 | Empty | Centered `--fg-4` text |
 | Loading | The `Spinner` component |
 
@@ -140,7 +140,7 @@ Wrap movement and looping animation so it stops under `@media (prefers-reduced-m
 
 ## Traps specific to this codebase
 
-**No inline styles.** `tests/test_general.py::test_html` rejects `style={...}` in React and `style` attributes in templates, including custom properties. Use a modifier class such as `is-empty`, and put the rule in SCSS. The one escape is for a value computed at runtime that CSS can't express, such as a hashed tag hue. Add the comment `// must remain inline` on that line or the line above. Don't use it for anything a class can do.
+**No inline styles.** `bin/check_design.py` rejects `style={...}` in React and `tests/test_general.py::test_html` also rejects it and `style` attributes in templates, including custom properties. Use a modifier class such as `is-empty`, and put the rule in SCSS. The one escape is for a value computed at runtime that CSS can't express, such as a hashed tag hue. Add the comment `// must remain inline` on that line or the line above. Don't use it for anything a class can do.
 
 **Bootstrap CSS is not bundled.** `static/scss/bordercore.scss` imports no Bootstrap stylesheet, so its class names do nothing unless a partial happens to define them. `.form-check` and `d-lg-none` have no effect, and `.dropdown-menu` has no positioning. Before using any Bootstrap-style class, run `grep -rn "\.classname" bordercore/static/scss`. For responsive show and hide, write an explicit `@media` rule.
 

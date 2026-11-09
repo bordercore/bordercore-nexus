@@ -53,15 +53,25 @@ Do all of these, and report anything you could not verify.
 
 ## When the design check fails
 
-`bin/check_design.py` scans `bordercore/static/scss/{pages,components,layout}/`, all CSS under `bordercore/front-end/react/`, and Tailwind arbitrary values in `.tsx` files. `design/violations-baseline.json` records how many violations each existing file may have. A new file gets none.
+`bin/check_design.py` scans:
+
+- `.scss`, `.css`, `.tsx`, `.ts` and `.jsx` under `bordercore/front-end/`, except `*.test.ts` and `*.test.tsx`.
+- `.scss` and `.css` under `bordercore/static/scss/`, except `themes/` and `vendors/`. A new directory there is covered automatically.
+- `<style>` blocks in `.html` files under `bordercore/templates/` and any app-level `templates/` folder.
+
+`design/violations-baseline.json` records how many violations each existing file may have. A new file gets none.
+
+The commit hook runs `bin/check_design.py --staged`, which checks the staged contents of those files, the staged baseline and the staged token files, so unstaged work can't block a commit. CI and a plain run check the working tree.
 
 | Rule | Means | Fix |
 |---|---|---|
-| `color-literal` | Hex, `rgb()`, `hsl()`, `oklch()` or similar, including in a `var()` fallback | Use a token. Tint with `color-mix` |
-| `font-literal` | A `font-family` or `font` value with no `var()` | Use `--font-ui`, `--font-mono` or `--font-display` |
-| `private-alias` | A custom property that renames a shared font, easing, duration or radius, such as `--xy-font-display` or `--xy-ease` | Delete it and use the shared token. Page-private properties for genuinely page-specific values are fine |
-| `off-scale-font-size` | A size not in the type scale | Use the nearest `--text-*` step |
-| `off-scale-radius` | A radius not in the scale | Use a `--radius*` token |
+| `color-literal` | Hex, `rgb()`, `hsl()`, `oklch()` or similar, including in a `var()` fallback, a `$` variable or mixin argument, an SVG color attribute, a JavaScript string, or Tailwind such as `bg-[#fff]`, `[color:red]` or `bg-red-500` | Use a token. Tint with `color-mix`. In React use a themed Tailwind utility |
+| `font-literal` | A `font-family` or `font` value other than the three shared fonts, or a font name in a custom property, `$` variable, mixin argument or `font-[...]` | Use `--font-ui`, `--font-mono` or `--font-display` |
+| `private-alias` | A custom property that renames a shared font, easing, duration or radius, such as `--xy-font-display`, `--my-card-radius` or `--xy-ease` | Delete it and use the shared token. Page-private properties for genuinely page-specific values are fine |
+| `off-scale-font-size` | A `px`, `rem` or `em` size not in the type scale at 16px per rem, or a `calc()`, `clamp()`, `min()` or `max()` with no token | Use the nearest `--text-*` step |
+| `off-scale-radius` | A `px`, `rem` or `em` radius not in the scale, or a size function with no token | Use a `--radius*` token |
+| `inline-style` | `style={...}` in React | Use a class. See `PATTERNS.md` for the `// must remain inline` escape |
+| `style-tag` | A `<style>` element in React | Move the rules to a stylesheet |
 
 Other messages:
 
@@ -70,10 +80,13 @@ Other messages:
 - `... not defined in theme(s) ...`: a token is missing from a theme. Add it there or give it a `:root` fallback.
 - `... differ by only N degrees`: two `--series-*` hues in a theme are too close.
 - `... missing from TOKENS.md` or `... not declared in themes/*.scss`: update `TOKENS.md` or the theme files so they match.
+- `... rose from ...`, `... was added to the baseline` or `... added to Excluded paths ...`, each `relative to <ref>`: `--compare-to <ref>` found that the baseline or excluded list was loosened since that commit. Undo the change and fix the violation.
 
 Never bypass the hook with `--no-verify`.
 
-Passing the check doesn't prove the design is right. It can't see spacing, layout, misuse of a token, named colors, `rem` sizes, or a `font-family` that mixes a literal name with `var()`. The rules still apply to those.
+CI runs `bin/check_design.py --compare-to HEAD~1`, which fails if any baseline count rises, any entry is added, or the excluded list grows relative to the previous commit. A deliberate re-baseline, for example after widening the checker, needs `[design-baseline-override]` in the HEAD commit message. **Only the project owner may authorize that marker. Agents must not add it on their own.**
+
+Passing the check doesn't prove the design is right. It can't see spacing, layout, misuse of a token, named colors in SCSS or CSS (such as `color: red`), or a size held in a page-private variable. The rules still apply to those.
 
 ## Reviewing UI
 
@@ -95,5 +108,5 @@ Exceptions are for genuinely intentional deviations, such as a fixed brand palet
 1. Stop and ask the project owner. Don't add an exception on your own.
 2. Say what it covers, why the system can't serve it, and how a reader can recognize it in the code.
 3. Once approved, add it to `design/EXCEPTIONS.md` with those three points:
-   - To exclude a file from scanning, add a bullet with its backticked repository-relative path under `## Excluded paths`. The checker reads that section, and exclusion covers the whole file, so keep it narrow.
+   - To exclude a file from scanning, add a bullet with its backticked repository-relative path under `## Excluded paths`. The checker reads that section and matches exact file paths, so one bullet excludes one file. A directory bullet excludes nothing.
    - Otherwise, add it under `## Exceptions not enforced by path`.

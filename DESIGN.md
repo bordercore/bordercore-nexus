@@ -37,24 +37,27 @@ These pages define the target. When this documentation is silent, do what they d
 
 Copy their structure, density and proportions, then express the values with shared tokens:
 
-- **They predate the shared tokens.** They still contain private aliases (`--ex-*`, `--bc-*`, `--qs-*`) and some off-scale sizes, all tracked in the baseline. Write `var(--ease-out)`, not `var(--ex-ease-out)`.
-- **Never copy color from quantified-self.** Its private palette is being replaced. Charts use `--series-*`, as described in `design/PATTERNS.md`.
+- **Their private properties are page-local.** Names such as `--qs-tone` or `--ex-elev-2` hold page-specific values built from shared tokens. Don't copy them. Write `var(--ease-out)` and the other shared tokens directly.
+- **Some literal colors remain in these pages,** recorded in `design/violations-baseline.json`. Don't copy them. Charts use `--series-*`, as described in `design/PATTERNS.md`.
 - **Other pages are not references.** Many predate this system. Copy conventions from a neighbor if you must, but take visual decisions only from these four pages and the specs.
 
 ## Hard rules
 
 Checks enforce the first group. The rest depend on you.
 
-Enforced by `bin/check_design.py`:
+Enforced by `bin/check_design.py`, across SCSS, CSS, `.tsx`, `.ts`, `.jsx` and `<style>` blocks in Django templates. `design/WORKFLOW.md` lists exactly what it scans:
 
-- No literal colors: hex, `rgb()`, `hsl()`, `oklch()` and the like, including Tailwind arbitrary values such as `bg-[#fff]`.
-- No literal `font-family`.
+- No literal colors: hex, `rgb()`, `hsl()`, `oklch()` and the like, including in `var()` fallbacks, SCSS `$` variables, mixin arguments, SVG color attributes, JavaScript strings, Tailwind arbitrary values such as `bg-[#fff]` or `[color:red]`, and Tailwind default-palette utilities such as `bg-red-500`.
+- `font-family` may only be `--font-ui`, `--font-mono`, `--font-display` or a CSS-wide keyword. Font names are also rejected in custom properties, `$` variables, mixin arguments and Tailwind arbitrary values.
 - No private custom property that renames a shared font, easing, duration or radius.
-- No `font-size` or `border-radius` off the scale.
+- No `font-size` or `border-radius` off the scale, in `px`, `rem` or `em` at 16px per rem. `calc()`, `clamp()`, `min()` and `max()` must contain a token.
+- No inline `style={...}` and no `<style>` element in React. See `design/PATTERNS.md` for the one escape, which covers `style={...}` only.
 
 Enforced by `bordercore/tests/test_general.py::test_html`:
 
-- No inline `style={...}` in React and no `style` attribute in templates. See `design/PATTERNS.md` for the one allowed escape.
+- No `style` attribute in templates.
+
+The checks can't see everything. Named colors in SCSS and CSS (`color: red`), a size held in a page-private variable, and misuse of a token still depend on you.
 
 Not enforced, still required:
 

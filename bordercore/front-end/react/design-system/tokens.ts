@@ -195,7 +195,7 @@ export const radii: ScaleToken[] = [
 ];
 
 export const shadows: Token[] = [
-  { name: "--shadow-sm", use: "Inputs, buttons, list rows" },
+  { name: "--shadow-sm", use: "Active segment of a toggle, list rows" },
   { name: "--shadow-md", use: "Section panels, row hover" },
   { name: "--shadow-lg", use: "Menus, dropdown panels, toasts" },
 ];
