@@ -587,8 +587,9 @@ export function DesignSystemPage({ themes, currentTheme }: DesignSystemPageProps
           <h3 className="ds-group__title">Font sizes: where the off-scale values go</h3>
           <p className="ds-page__note">
             Scale: 10, 11, 12, 13, 14, 16, 20, 26, 36, 64. About 170 declarations are off it. Where
-            two targets are listed, the first is the nearer one. The visible shift is at most 1px
-            for small text and 2px for the larger steps.
+            two targets are listed, the first is the nearer one. Most shifts are 1 to 2px. The
+            exceptions are the second option for 22px and 24px (4px), 32px (4px to 36px) and 44px
+            (8px to 36px, or 20px to 64px).
           </p>
           <MappingTable rows={fontMapping} unit="size" />
         </div>

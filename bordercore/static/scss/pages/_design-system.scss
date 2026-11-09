@@ -493,7 +493,6 @@ $ds-durations: (t-fast, t-base, t-slow);
 
 .ds-proposed-select-wrap {
   position: relative;
-  width: 100%;
 
   &::after {
     position: absolute;
@@ -551,5 +550,6 @@ $ds-durations: (t-fast, t-base, t-slow);
   font-family: var(--font-ui);
   font-size: var(--text-xs);
   font-weight: 500;
+  line-height: 1.25;
   white-space: nowrap;
 }
