@@ -37,13 +37,14 @@ ROOT="$(git rev-parse --show-toplevel)"
 ( cd "$ROOT/bordercore" && npx lint-staged ) || exit 1
 
 # Design-system checks: token completeness, distinct series hues, and the
-# violations baseline (counts may only fall). Runs on every commit.
+# violations baseline (counts may only fall). Runs on every commit against
+# the index, so unstaged work can neither fail nor satisfy the check.
 if [ -x "$ROOT/.venv/bin/python3" ]; then
   PYTHON="$ROOT/.venv/bin/python3"
 else
   PYTHON="python3"
 fi
-( cd "$ROOT" && "$PYTHON" bin/check_design.py ) || {
+( cd "$ROOT" && "$PYTHON" bin/check_design.py --staged ) || {
   echo "Error: design checks failed"
   exit 1
 }

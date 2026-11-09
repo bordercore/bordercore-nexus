@@ -1,15 +1,72 @@
 {
-  "bordercore/static/scss/components/_album-detail.scss": {
+  "bordercore/front-end/entries/base-react.tsx": {
+    "color-literal": 18,
+    "inline-style": 3
+  },
+  "bordercore/front-end/react/accounts/LoginPage.tsx": {
+    "color-literal": 4,
+    "font-literal": 9
+  },
+  "bordercore/front-end/react/blob/dashboard/utils/tagColor.ts": {
+    "color-literal": 1
+  },
+  "bordercore/front-end/react/collection/tagColors.ts": {
+    "color-literal": 16
+  },
+  "bordercore/front-end/react/music/LibrarySidebar.tsx": {
+    "color-literal": 1
+  },
+  "bordercore/front-end/react/prefs/PreferencesPage.tsx": {
+    "color-literal": 28
+  },
+  "bordercore/front-end/react/topbar/AuroraBg.tsx": {
+    "color-literal": 1
+  },
+  "bordercore/front-end/react/topbar/ConstellationBg.tsx": {
+    "color-literal": 6
+  },
+  "bordercore/front-end/react/topbar/FirefliesBg.tsx": {
     "color-literal": 3
+  },
+  "bordercore/front-end/react/utils/tagColors.ts": {
+    "color-literal": 1
+  },
+  "bordercore/front-end/react/visualize/ForceGraph.tsx": {
+    "color-literal": 20
+  },
+  "bordercore/front-end/react/visualize/Starfield.tsx": {
+    "color-literal": 1
+  },
+  "bordercore/static/scss/abstracts/_mixins.scss": {
+    "font-literal": 1
+  },
+  "bordercore/static/scss/base/_reset.scss": {
+    "font-literal": 1,
+    "off-scale-font-size": 4
+  },
+  "bordercore/static/scss/base/_utilities.scss": {
+    "font-literal": 2,
+    "off-scale-font-size": 4,
+    "off-scale-radius": 1
+  },
+  "bordercore/static/scss/components/_album-detail.scss": {
+    "color-literal": 3,
+    "off-scale-font-size": 2
   },
   "bordercore/static/scss/components/_buttons.scss": {
     "color-literal": 2
+  },
+  "bordercore/static/scss/components/_cards.scss": {
+    "off-scale-font-size": 3
   },
   "bordercore/static/scss/components/_chatbot-modal.scss": {
     "color-literal": 2
   },
   "bordercore/static/scss/components/_forms.scss": {
     "color-literal": 6
+  },
+  "bordercore/static/scss/components/_image-search-form.scss": {
+    "off-scale-font-size": 6
   },
   "bordercore/static/scss/components/_modals.scss": {
     "color-literal": 1
@@ -21,7 +78,8 @@
     "color-literal": 1
   },
   "bordercore/static/scss/components/_popovers.scss": {
-    "color-literal": 2
+    "color-literal": 2,
+    "off-scale-font-size": 3
   },
   "bordercore/static/scss/components/_refined-components.scss": {
     "color-literal": 6
@@ -35,11 +93,19 @@
   "bordercore/static/scss/components/_refined-topbar.scss": {
     "color-literal": 1
   },
+  "bordercore/static/scss/components/_related-objects.scss": {
+    "font-literal": 1
+  },
+  "bordercore/static/scss/layout/_layout.scss": {
+    "off-scale-font-size": 2
+  },
   "bordercore/static/scss/layout/_search.scss": {
-    "color-literal": 1
+    "color-literal": 1,
+    "off-scale-font-size": 19
   },
   "bordercore/static/scss/pages/_blob-detail-refined.scss": {
-    "color-literal": 2
+    "color-literal": 2,
+    "off-scale-font-size": 4
   },
   "bordercore/static/scss/pages/_blob-edit-refined.scss": {
     "color-literal": 13
@@ -51,7 +117,8 @@
     "color-literal": 3
   },
   "bordercore/static/scss/pages/_bookmarks.scss": {
-    "color-literal": 4
+    "color-literal": 4,
+    "off-scale-font-size": 8
   },
   "bordercore/static/scss/pages/_bookshelf-card-catalog.scss": {
     "color-literal": 3
@@ -61,6 +128,9 @@
   },
   "bordercore/static/scss/pages/_collections.scss": {
     "color-literal": 22
+  },
+  "bordercore/static/scss/pages/_design-system.scss": {
+    "font-literal": 1
   },
   "bordercore/static/scss/pages/_drill-detail-refined.scss": {
     "color-literal": 3
@@ -72,7 +142,7 @@
     "color-literal": 1
   },
   "bordercore/static/scss/pages/_feed.scss": {
-    "color-literal": 1
+    "color-literal": 3
   },
   "bordercore/static/scss/pages/_habit-dashboard.scss": {
     "color-literal": 4
@@ -80,18 +150,26 @@
   "bordercore/static/scss/pages/_homepage.scss": {
     "color-literal": 6
   },
+  "bordercore/static/scss/pages/_metrics.scss": {
+    "off-scale-font-size": 1
+  },
   "bordercore/static/scss/pages/_music-library-os.scss": {
     "color-literal": 3
   },
   "bordercore/static/scss/pages/_music.scss": {
     "color-literal": 5,
-    "off-scale-font-size": 1
+    "off-scale-font-size": 2,
+    "off-scale-radius": 1
   },
   "bordercore/static/scss/pages/_node-detail-refined.scss": {
-    "color-literal": 1
+    "color-literal": 2,
+    "font-literal": 1
   },
   "bordercore/static/scss/pages/_node-refined.scss": {
     "color-literal": 7
+  },
+  "bordercore/static/scss/pages/_node.scss": {
+    "off-scale-font-size": 2
   },
   "bordercore/static/scss/pages/_notes-landing.scss": {
     "color-literal": 2
@@ -99,10 +177,19 @@
   "bordercore/static/scss/pages/_prefs-refined.scss": {
     "color-literal": 6
   },
+  "bordercore/static/scss/pages/_reminders.scss": {
+    "off-scale-font-size": 1
+  },
+  "bordercore/static/scss/pages/_sql.scss": {
+    "off-scale-font-size": 1
+  },
   "bordercore/static/scss/pages/_tag-curator.scss": {
     "color-literal": 6
   },
   "bordercore/static/scss/pages/_todo-refined.scss": {
     "color-literal": 4
+  },
+  "bordercore/templates/base.html": {
+    "color-literal": 1
   }
 }
