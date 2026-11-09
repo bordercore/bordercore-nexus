@@ -60,12 +60,8 @@
   // Type
   --bc-font-sans: var(--font-ui);
   --bc-font-display: "Space Grotesk", -apple-system, "Segoe UI", sans-serif;
-  --bc-font-mono: var(--font-mono);
 
   // Motion
-  --bc-t-fast: 120ms;
-  --bc-t-base: 180ms;
-  --bc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 // stylelint-disable no-descending-specificity
@@ -125,14 +121,14 @@
   min-width: 0;
   align-items: center;
   color: var(--bc-fg-3);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 14px;
   gap: 6px;
 
   a {
     color: var(--bc-fg-2);
     text-decoration: none;
-    transition: color var(--bc-t-fast);
+    transition: color var(--t-fast);
 
     &:hover {
       color: var(--bc-fg-1);
@@ -187,7 +183,7 @@
   cursor: default;
   font: inherit;
   gap: 4px;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--bc-border-1);
@@ -210,7 +206,7 @@
 
   .temp {
     color: var(--bc-fg-2);
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
   }
@@ -239,7 +235,7 @@
   font-size: inherit;
   place-items: center;
   transform: none;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--bc-border-1);
@@ -278,7 +274,7 @@
   letter-spacing: 0.04em;
   line-height: 1;
   text-decoration: none;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--danger) 18%, transparent);
@@ -296,7 +292,7 @@
   }
 
   .num {
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
   }
@@ -345,7 +341,7 @@
   gap: 6px;
   letter-spacing: 0.04em;
   line-height: 1;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--warn), transparent 82%);
@@ -353,7 +349,7 @@
   }
 
   .num {
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
   }
@@ -385,7 +381,7 @@
   cursor: pointer;
   font: inherit;
   gap: 8px;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--bc-border-1);
@@ -426,7 +422,7 @@
   .chev {
     color: var(--bc-fg-4);
     font-size: 10px;
-    transition: transform var(--bc-t-fast) var(--bc-ease-out);
+    transition: transform var(--t-fast) var(--ease-out);
   }
 
   &.open .chev {
@@ -442,7 +438,7 @@
 .refined-tb-menu {
   @extend %refined-menu-surface;
 
-  animation: refined-tb-menu-in 160ms var(--bc-ease-out);
+  animation: refined-tb-menu-in 160ms var(--ease-out);
 
   // Layered glow on top of the standard shadow for the topbar's signature
   // luminous user menu. The base shadow comes from %refined-menu-surface.
@@ -492,7 +488,7 @@
   gap: 6px;
   letter-spacing: 0.04em;
   line-height: 1;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--accent), transparent 82%);
@@ -500,7 +496,7 @@
   }
 
   .num {
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
   }

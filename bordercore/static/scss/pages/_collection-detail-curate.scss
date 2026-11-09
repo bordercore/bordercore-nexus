@@ -9,8 +9,6 @@
 
 // stylelint-disable no-descending-specificity, color-function-notation
 
-@import "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&display=swap";
-
 .cd-curate {
   --cd-cols: 4;
   --cd-rail-w: 260px;
@@ -708,7 +706,6 @@
     grid-column: 1 / -1;
   }
 }
-
 
 // Segmented control used inside refined-modal forms (e.g. SlideShowModal mode
 // switch). Lives outside .cd-curate so the modal — which is portaled to

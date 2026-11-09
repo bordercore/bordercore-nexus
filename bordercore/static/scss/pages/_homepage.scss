@@ -51,7 +51,7 @@
     height: 100%;
     inset: 0;
     object-fit: cover;
-    transition: opacity 3000ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: opacity 3000ms var(--ease-out);
     will-change: opacity;
   }
 
@@ -146,7 +146,7 @@
   .mag-masthead {
     margin-top: 12px;
     color: var(--accent-fg);
-    font-family: "Space Grotesk", var(--font-ui);
+    font-family: var(--font-display);
     font-size: 64px;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -163,7 +163,7 @@
 
   .mag-hero-image-name {
     color: var(--accent-fg);
-    font-family: "Space Grotesk", var(--font-ui);
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
   }
@@ -198,7 +198,7 @@
     font-size: 12px;
     letter-spacing: 0.02em;
     text-decoration: none;
-    transition: color 120ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: color 120ms var(--ease-out);
   }
 
   .mag-hero-link:hover {
@@ -218,7 +218,7 @@
     border-bottom: 1px solid var(--hairline);
     margin-bottom: 32px;
     color: var(--fg-1);
-    font-family: "Space Grotesk", var(--font-ui);
+    font-family: var(--font-display);
     font-size: 20px;
     font-weight: 500;
     letter-spacing: -0.01em;
@@ -261,9 +261,9 @@
     border-radius: 8px;
     background: var(--bg-1);
     transition:
-      border-color 200ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      box-shadow 200ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1)),
-      transform 200ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+      border-color 200ms var(--ease-out),
+      box-shadow 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
   }
   .mag-section.is-pink    { --mag-accent: var(--accent-3); }
   .mag-section.is-cyan    { --mag-accent: var(--accent-4); }
@@ -310,7 +310,7 @@
     border-radius: 999px;
     background: var(--mag-accent);
     box-shadow: 0 0 8px var(--mag-accent);
-    transition: box-shadow 200ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: box-shadow 200ms var(--ease-out);
   }
 
   .mag-section:hover .mag-section-kicker-dot {
@@ -328,7 +328,7 @@
   .mag-section-kicker-label a {
     color: inherit;
     text-decoration: none;
-    transition: opacity 120ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: opacity 120ms var(--ease-out);
   }
 
   .mag-section-kicker-label a:hover {
@@ -467,7 +467,7 @@
     filter: drop-shadow(var(--mag-glow-purple-soft));
     stroke: url("#magRingGrad");
     stroke-linecap: round;
-    transition: stroke-dashoffset 600ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: stroke-dashoffset 600ms var(--ease-out);
   }
 
   .mag-ring-center {
@@ -480,7 +480,7 @@
 
   .mag-ring-pct {
     color: var(--fg-1);
-    font-family: "Space Grotesk", var(--font-ui);
+    font-family: var(--font-display);
     font-weight: 700;
     line-height: 1;
   }
@@ -499,7 +499,7 @@
   }
 
   .mag-study-summary {
-    font-family: "Space Grotesk", var(--font-ui);
+    font-family: var(--font-display);
     font-size: 16px;
     font-weight: 600;
   }
@@ -754,7 +754,7 @@
     font-size: 12px;
     gap: 6px;
     text-decoration: none;
-    transition: all 120ms var(--bc-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+    transition: all 120ms var(--ease-out);
   }
 
   .mag-reading-pill:hover {

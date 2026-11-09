@@ -490,7 +490,7 @@
   background: var(--bg-2);
   color: var(--fg-2);
   gap: 8px;
-  transition: border-color var(--bc-t-fast) var(--bc-ease-out);
+  transition: border-color var(--t-fast) var(--ease-out);
 
   &:focus-within {
     border-color: color-mix(in oklch, var(--accent), transparent 50%);

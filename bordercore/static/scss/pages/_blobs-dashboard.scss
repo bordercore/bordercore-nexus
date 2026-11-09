@@ -122,9 +122,9 @@
   font-size: 12.5px;
   gap: 10px;
   text-align: left;
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              border-color var(--bc-t-fast) var(--bc-ease-out),
-              color var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              border-color var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out);
 
   &:hover {
     background: var(--bg-2);
@@ -183,7 +183,7 @@
   gap: 8px;
   grid-template-columns: 70px 1fr 28px;
   text-align: left;
-  transition: background var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out);
 
   &:hover .rb-histogram-fill {
     filter: brightness(1.2);
@@ -231,7 +231,7 @@
     var(--accent),
     color-mix(in oklch, var(--accent), white 22%)
   );
-  transition: filter var(--bc-t-fast) var(--bc-ease-out);
+  transition: filter var(--t-fast) var(--ease-out);
 }
 
 .rb-histogram-count {
@@ -337,8 +337,8 @@
 .rb-tag-chip-rail {
   border-radius: var(--bc-radius-pill);
   cursor: pointer;
-  transition: filter var(--bc-t-fast) var(--bc-ease-out),
-              transform var(--bc-t-fast) var(--bc-ease-out);
+  transition: filter var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
 
   &:hover { filter: brightness(1.15); }
 
@@ -491,7 +491,7 @@
   font-size: 14px;
   line-height: 1;
   opacity: 0.6;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--fg-1), transparent 92%);
@@ -507,7 +507,7 @@
   cursor: pointer;
   font-family: var(--font-mono);
   font-size: 11px;
-  transition: color var(--bc-t-fast) var(--bc-ease-out);
+  transition: color var(--t-fast) var(--ease-out);
 
   &:hover { color: var(--accent); }
 }
@@ -533,7 +533,7 @@
   color: var(--fg-1);
   cursor: pointer;
   text-decoration: none;
-  transition: all var(--bc-t-fast) var(--bc-ease-out);
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--fg-3);

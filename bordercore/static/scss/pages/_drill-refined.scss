@@ -16,9 +16,6 @@
   --bc-hairline: var(--line-soft);
   --bc-glow-accent-sm: 0 0 0 1px color-mix(in oklch, var(--accent), transparent 72%),
                        0 0 10px -2px color-mix(in oklch, var(--accent), transparent 65%);
-  --bc-t-fast: 120ms;
-  --bc-t-slow: 280ms;
-  --bc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
   min-height: 100vh;
@@ -95,7 +92,7 @@
     .fill {
       stroke: url("#ringPurple");
       stroke-linecap: round;
-      transition: stroke-dashoffset var(--bc-t-slow) var(--bc-ease-out);
+      transition: stroke-dashoffset var(--t-slow) var(--ease-out);
 
       &.cyan {
         stroke: url("#ringCyan");
@@ -113,7 +110,7 @@
 
     .pct {
       color: var(--fg-1);
-      font: 700 24px/1 "Space Grotesk", var(--font-ui);
+      font: 700 24px/1 var(--font-display);
       letter-spacing: -0.02em;
 
       .sign {
@@ -205,7 +202,7 @@
     cursor: pointer;
     font: 600 14px/1 var(--font-ui);
     gap: 10px;
-    transition: all var(--bc-t-fast) var(--bc-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       filter: brightness(1.08);
@@ -229,7 +226,7 @@
     font: 500 13px/1 var(--font-ui);
     gap: 8px;
     text-decoration: none;
-    transition: all var(--bc-t-fast) var(--bc-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       border-color: var(--line);
@@ -301,7 +298,7 @@
       cursor: pointer;
       font: 500 12.5px/1 var(--font-ui);
       gap: 8px;
-      transition: all var(--bc-t-fast) var(--bc-ease-out);
+      transition: all var(--t-fast) var(--ease-out);
 
       &:hover {
         border-color: var(--line);
@@ -400,7 +397,7 @@
 
   .drill-card .head .title h2 {
     margin: 0;
-    font: 600 17px/1.2 "Space Grotesk", var(--font-ui);
+    font: 600 17px/1.2 var(--font-display);
   }
 
   .drill-card .head .title .count-chip {
@@ -452,7 +449,7 @@
       .date {
         margin-bottom: 6px;
         color: var(--fg-1);
-        font: 600 13px/1 "Space Grotesk", var(--font-ui);
+        font: 600 13px/1 var(--font-display);
       }
 
       .n {
@@ -516,7 +513,7 @@
     gap: 10px;
     grid-template-columns: 1fr auto auto;
     text-decoration: none;
-    transition: background var(--bc-t-fast);
+    transition: background var(--t-fast);
 
     &:last-child {
       border-bottom: none;
@@ -631,7 +628,7 @@
       cursor: pointer;
       font: 500 11px/1 var(--font-ui);
       gap: 5px;
-      transition: all var(--bc-t-fast);
+      transition: all var(--t-fast);
 
       &:hover {
         border-color: var(--line);
@@ -669,7 +666,7 @@
 
     .head .title {
       color: var(--fg-1);
-      font: 600 16px/1.2 "Space Grotesk", var(--font-ui);
+      font: 600 16px/1.2 var(--font-display);
     }
 
     .head .title .name {
@@ -710,7 +707,7 @@
 
     .bigpct {
       color: var(--bc-accent-4);
-      font: 700 38px/1 "Space Grotesk", var(--font-ui);
+      font: 700 38px/1 var(--font-display);
       letter-spacing: -0.02em;
     }
 
@@ -808,7 +805,7 @@
     font: 500 13px/1.2 var(--font-ui);
     gap: 10px;
     text-decoration: none;
-    transition: all var(--bc-t-fast) var(--bc-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       border-color: var(--line-soft);
@@ -1010,7 +1007,7 @@
       color: var(--fg-1);
       font-size: 12px;
       gap: 8px;
-      transition: background var(--bc-t-fast);
+      transition: background var(--t-fast);
     }
 
     li:hover {
@@ -1074,7 +1071,7 @@
   // so the page-title gradient is sized to that text alone, not the full row.
   .drill-page-head h1 {
     margin: 0 0 4px;
-    font: 600 24px/1.2 "Space Grotesk", var(--font-ui);
+    font: 600 24px/1.2 var(--font-display);
     letter-spacing: -0.01em;
   }
 

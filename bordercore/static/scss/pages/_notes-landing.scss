@@ -211,8 +211,8 @@
   background: transparent;
   column-gap: 8px;
   grid-template-columns: 14px 1fr auto;
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              border-color var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              border-color var(--t-fast) var(--ease-out);
 
   &.is-first {
     border-color: color-mix(in oklch, var(--accent), transparent 80%);
@@ -245,7 +245,7 @@
   font-size: 11px;
   opacity: 0;
   touch-action: none;
-  transition: opacity var(--bc-t-fast) var(--bc-ease-out);
+  transition: opacity var(--t-fast) var(--ease-out);
 
   &:active { cursor: grabbing; }
 
@@ -271,7 +271,7 @@
   font-size: 13.5px;
   font-weight: 600;
   text-overflow: ellipsis;
-  transition: color var(--bc-t-fast) var(--bc-ease-out);
+  transition: color var(--t-fast) var(--ease-out);
   white-space: nowrap;
 }
 
@@ -363,9 +363,9 @@
   color: inherit;
   gap: 12px;
   text-decoration: none;
-  transition: border-color var(--bc-t-fast) var(--bc-ease-out),
-              box-shadow var(--bc-t-fast) var(--bc-ease-out),
-              transform var(--bc-t-fast) var(--bc-ease-out);
+  transition: border-color var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
 
   &::before {
     position: relative;
@@ -510,7 +510,7 @@
   border-bottom: 1px solid var(--line-soft, var(--line));
   column-gap: 14px;
   grid-template-columns: 1fr auto auto;
-  transition: background var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out);
 
   &:hover {
     background: color-mix(in oklch, var(--bg-2), transparent 30%);
@@ -573,8 +573,8 @@
   font-size: calc(11px + var(--nl-tag-scale, 1) * 4px);
   gap: 6px;
   text-decoration: none;
-  transition: filter var(--bc-t-fast) var(--bc-ease-out),
-              transform var(--bc-t-fast) var(--bc-ease-out);
+  transition: filter var(--t-fast) var(--ease-out),
+              transform var(--t-fast) var(--ease-out);
 
   &.is-med {
     border-color: color-mix(in oklch, var(--nl-tag-color), transparent 65%);
@@ -624,8 +624,8 @@
   height: 4px;
   border-radius: 999px;
   background: var(--bg-3);
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              box-shadow var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out);
 
   &.is-lit {
     background: var(--accent);

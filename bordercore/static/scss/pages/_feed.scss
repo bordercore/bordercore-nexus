@@ -34,7 +34,7 @@
 .bc-meta {
   margin: 0;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -50,9 +50,9 @@
   background: transparent;
   color: var(--bc-fg-3);
   cursor: pointer;
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              color var(--bc-t-fast) var(--bc-ease-out),
-              border-color var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              border-color var(--t-fast) var(--ease-out);
 
   &:hover {
     background: var(--bc-bg-2);
@@ -86,7 +86,7 @@
   justify-content: center;
   border-radius: var(--bc-radius-sm);
   color: rgb(255 255 255 / 90%);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0;
@@ -203,7 +203,7 @@
   font-size: 11px;
   opacity: 0;
   touch-action: none;
-  transition: opacity var(--bc-t-fast) var(--bc-ease-out);
+  transition: opacity var(--t-fast) var(--ease-out);
 
   &:active {
     cursor: grabbing;
@@ -228,9 +228,9 @@
   font-family: var(--bc-font-sans);
   font-size: 13px;
   gap: 8px;
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              color var(--bc-t-fast) var(--bc-ease-out),
-              border-color var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              border-color var(--t-fast) var(--ease-out);
 
   // Background comes from the row hover (.tp-feed-row:hover) so it spans the
   // drag handle too; only the text color brightens here.
@@ -262,7 +262,7 @@
 .tp-feed-unread {
   flex-shrink: 0;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -307,7 +307,7 @@
   a {
     color: inherit;
     text-decoration: none;
-    transition: color var(--bc-t-fast) var(--bc-ease-out);
+    transition: color var(--t-fast) var(--ease-out);
 
     &:hover {
       color: var(--bc-accent);
@@ -353,10 +353,10 @@
   font-family: var(--bc-font-sans);
   gap: 6px;
   text-align: left;
-  transition: background var(--bc-t-fast) var(--bc-ease-out),
-              color var(--bc-t-fast) var(--bc-ease-out),
-              border-color var(--bc-t-fast) var(--bc-ease-out),
-              box-shadow var(--bc-t-fast) var(--bc-ease-out);
+  transition: background var(--t-fast) var(--ease-out),
+              color var(--t-fast) var(--ease-out),
+              border-color var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out);
 
   &:hover {
     border-color: var(--bc-border-1);
@@ -383,7 +383,7 @@
   display: inline-flex;
   align-items: center;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
   gap: 8px;
 }
@@ -462,7 +462,7 @@
 .tp-reader-head-detail {
   display: inline-flex;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
   gap: 8px;
 }
@@ -487,7 +487,7 @@
 .tp-reader-link {
   display: block;
   color: var(--bc-accent-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 12px;
   text-decoration: none;
   word-break: break-all;
@@ -500,8 +500,8 @@
   border-radius: var(--bc-radius-lg, 14px);
   margin: 16px 0;
   background: var(--bc-bg-2);
-  transition: border-color var(--bc-t-fast) var(--bc-ease-out),
-              box-shadow var(--bc-t-fast) var(--bc-ease-out);
+  transition: border-color var(--t-fast) var(--ease-out),
+              box-shadow var(--t-fast) var(--ease-out);
 
   img {
     display: block;
@@ -563,7 +563,7 @@
 .tp-reader-placeholder-note {
   margin: 0;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -610,7 +610,7 @@
 .tp-related-time {
   flex-shrink: 0;
   color: var(--bc-fg-4);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 

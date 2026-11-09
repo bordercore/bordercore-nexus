@@ -30,7 +30,6 @@
   --prefs-warn: var(--warn);
   --prefs-danger: var(--danger);
   --prefs-font-ui: var(--font-ui);
-  --prefs-font-mono: var(--font-mono);
   --prefs-radius: var(--radius);
   --prefs-radius-lg: var(--radius-lg);
   --prefs-radius-xl: var(--radius-xl);
@@ -72,7 +71,7 @@
   }
 
   code {
-    font-family: var(--prefs-font-mono);
+    font-family: var(--font-mono);
     font-feature-settings: "ss01", "cv11";
   }
 
@@ -171,7 +170,7 @@
 
       .count {
         color: var(--prefs-fg-3);
-        font-family: var(--prefs-font-mono);
+        font-family: var(--font-mono);
         font-size: 11px;
         font-variant-numeric: tabular-nums;
       }
@@ -351,7 +350,7 @@
 
   textarea.prefs-input {
     min-height: 92px;
-    font-family: var(--prefs-font-mono);
+    font-family: var(--font-mono);
     font-size: 11.5px;
     line-height: 1.6;
     resize: vertical;
@@ -807,7 +806,7 @@
       border: none;
       background: transparent;
       color: var(--prefs-fg-0);
-      font-family: var(--prefs-font-mono);
+      font-family: var(--font-mono);
       font-size: 13px;
       letter-spacing: 0.01em;
       outline: none;
@@ -900,7 +899,7 @@
       box-shadow: 0 1px 0 rgb(255 255 255 / 15%) inset;
       color: white;
       cursor: pointer;
-      font-family: var(--prefs-font-mono);
+      font-family: var(--font-mono);
       font-size: 11px;
       font-variant-numeric: tabular-nums;
       font-weight: 600;
@@ -930,7 +929,7 @@
         position: absolute;
         bottom: -20px;
         color: var(--prefs-fg-3);
-        font-family: var(--prefs-font-mono);
+        font-family: var(--font-mono);
         font-size: 10.5px;
       }
     }
@@ -953,7 +952,7 @@
       .seq {
         flex-shrink: 0;
         color: var(--prefs-fg-1);
-        font-family: var(--prefs-font-mono);
+        font-family: var(--font-mono);
         font-size: 11.5px;
 
         .sep {
@@ -1012,7 +1011,7 @@
       .mark {
         display: inline-block;
         width: 12px;
-        font-family: var(--prefs-font-mono);
+        font-family: var(--font-mono);
         font-weight: 600;
       }
     }

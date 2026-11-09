@@ -7,7 +7,7 @@
 // A small set of page-local --bc-* tokens stay scoped here for two reasons:
 // (a) page-specific mixes (--bc-accent-2 lightened accent, --bc-accent-4
 // accent/ok blend), (b) layout values without global equivalents
-// (--bc-radius-xs/-sm/-pill, --bc-font-display, --bc-ease-out, --bc-t-fast).
+// (--bc-radius-xs/-sm/-pill).
 // Two of these (--bc-accent-2, --bc-accent-4) are consumed by drill React
 // components (ByResponseNav, RingDefs) — keeping the page-local declarations
 // preserves that React contract without changing component code.
@@ -75,9 +75,6 @@
   --bc-radius-xs: 4px;
   --bc-radius-sm: 6px;
   --bc-radius-pill: 999px;
-  --bc-font-display: "Space Grotesk", var(--font-ui);
-  --bc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --bc-t-fast: 120ms;
 
   position: relative;
   min-height: 100vh;
@@ -204,7 +201,7 @@
     color: var(--fg-3);
     cursor: pointer;
     place-items: center;
-    transition: all 120ms var(--bc-ease-out);
+    transition: all 120ms var(--ease-out);
 
     &:hover {
       border-color: var(--line-soft);
@@ -279,7 +276,7 @@
       align-items: center;
       margin: 0;
       color: var(--fg-1);
-      font-family: var(--bc-font-display);
+      font-family: var(--font-display);
       font-size: 13px;
       font-weight: 600;
       gap: 8px;
@@ -308,7 +305,7 @@
       cursor: pointer;
       font-size: 11px;
       place-items: center;
-      transition: all var(--bc-t-fast) var(--bc-ease-out);
+      transition: all var(--t-fast) var(--ease-out);
 
       &:hover {
         border-color: color-mix(in oklch, var(--accent) 50%, transparent);
@@ -382,7 +379,7 @@
   .q-prompt {
     margin: 0 0 6px;
     color: var(--fg-1);
-    font-family: var(--bc-font-display);
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 500;
     letter-spacing: -0.005em;
@@ -427,7 +424,7 @@
     align-items: center;
     margin: 24px 0 12px;
     color: var(--fg-3);
-    font-family: var(--bc-font-display);
+    font-family: var(--font-display);
     font-size: 13px;
     font-weight: 600;
     gap: 8px;
@@ -660,7 +657,7 @@
     font-family: var(--font-ui);
     gap: 4px;
     text-align: left;
-    transition: all 140ms var(--bc-ease-out);
+    transition: all 140ms var(--ease-out);
 
     &:hover {
       border-color: var(--line);

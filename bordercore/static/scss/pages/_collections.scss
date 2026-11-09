@@ -8,8 +8,6 @@
 // = green) and shouldn't theme-shift.
 // stylelint-disable no-descending-specificity, color-function-notation
 
-@import "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap";
-
 // Tag colors (mirrors front-end/react/collection/tagColors.ts).
 $tag-colors: (
   cyberpunk: #b36bff,
@@ -36,7 +34,6 @@ $tag-colors: (
 // --cl-* tokens live here so every descendant (rail, grid, search) inherits them.
 .cl-app {
   --cl-rail-w: 260px;
-  --cl-font-display: "Space Grotesk", var(--font-ui);
   --cl-accent-25: color-mix(in oklch, var(--accent), transparent 75%);
   --cl-accent-15: color-mix(in oklch, var(--accent), transparent 85%);
   --cl-accent-50: color-mix(in oklch, var(--accent), transparent 50%);
@@ -564,7 +561,7 @@ $tag-colors: (
     overflow: hidden;
     flex: 1;
     color: var(--fg-1);
-    font-family: var(--cl-font-display);
+    font-family: var(--font-display);
     font-size: 15px;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -640,7 +637,7 @@ $tag-colors: (
   .cl-cinema-title {
     margin: 0 0 4px;
     color: #fff;
-    font-family: var(--cl-font-display);
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
     text-shadow: 0 2px 12px rgb(0 0 0 / 60%);

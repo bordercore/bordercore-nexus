@@ -23,11 +23,11 @@
   background: var(--bc-glass-bg);
   box-shadow: 0 8px 24px -8px rgb(0 0 0 / 70%), 0 0 0 1px var(--bc-glass-border);
   color: var(--bc-fg-2);
-  font-family: var(--bc-font-mono);
+  font-family: var(--font-mono);
   font-size: 11px;
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--bc-t-base) var(--bc-ease-out);
+  transition: opacity var(--t-base) var(--ease-out);
   white-space: nowrap;
 }
 

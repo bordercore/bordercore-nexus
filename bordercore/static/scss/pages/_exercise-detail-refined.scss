@@ -8,22 +8,17 @@
 // retint while preserving the page's structural personality (gradient title,
 // halo, pulse, mono labels). See:
 //   docs/superpowers/specs/2026-05-07-nebula-theme-exercise-detail-themed-design.md
-// A small set of page-local tokens (--ex-font-display, --ex-elev-2,
-// --ex-radius-sm, --ex-t-fast, --ex-t-base, --ex-ease-out) stay scoped here
-// because they are this page's identity, not theme-controlled.
+// A small set of page-local tokens (--ex-font-display, --ex-elev-2 and
+// --ex-radius-sm) stay scoped here because they are this page's identity,
+// not theme-controlled.
 // =============================================================================
 
 // stylelint-disable no-descending-specificity, color-function-notation
-
-@import "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap";
 
 .exercise-detail-app {
   // --- Page-local tokens (genuine page identity, not theme-controlled) -------
   --ex-radius-sm: 6px;
   --ex-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
-  --ex-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ex-t-fast: 120ms;
-  --ex-t-base: 180ms;
 
   position: relative;
   z-index: 0;
@@ -264,10 +259,10 @@
       place-items: center;
       text-transform: uppercase;
       transition:
-        background var(--ex-t-fast) var(--ex-ease-out),
-        border-color var(--ex-t-fast) var(--ex-ease-out),
-        color var(--ex-t-fast) var(--ex-ease-out),
-        box-shadow var(--ex-t-fast) var(--ex-ease-out);
+        background var(--t-fast) var(--ease-out),
+        border-color var(--t-fast) var(--ease-out),
+        color var(--t-fast) var(--ease-out),
+        box-shadow var(--t-fast) var(--ease-out);
     }
 
     .dot:hover:not(:disabled) {
@@ -348,7 +343,7 @@
     border-radius: var(--radius);
     background: var(--bg-1);
     gap: 2px;
-    transition: all 160ms var(--ex-ease-out);
+    transition: all 160ms var(--ease-out);
 
     &:hover {
       border-color: color-mix(in oklch, var(--accent) 30%, transparent);
@@ -398,7 +393,7 @@
     gap: 4px;
     opacity: 0;
     pointer-events: none;
-    transition: opacity var(--ex-t-base) var(--ex-ease-out);
+    transition: opacity var(--t-base) var(--ease-out);
   }
 
   .ex-card:hover .ex-card-actions,
@@ -426,7 +421,7 @@
     cursor: pointer;
     font-size: 11px;
     place-items: center;
-    transition: all var(--ex-t-fast) var(--ex-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
   }
 
   .ex-icon-btn:hover:not(:disabled) {
@@ -498,7 +493,7 @@
     line-height: 1.55;
     outline: none;
     resize: vertical;
-    transition: all var(--ex-t-fast);
+    transition: all var(--t-fast);
   }
 
   .ex-note-editor:focus {
@@ -580,7 +575,7 @@
       text-decoration: underline;
       text-decoration-color: color-mix(in oklch, var(--accent) 35%, transparent);
       text-underline-offset: 2px;
-      transition: color var(--ex-t-fast);
+      transition: color var(--t-fast);
     }
 
     a:hover { color: color-mix(in oklch, var(--accent), white 20%); }
@@ -807,7 +802,7 @@
       cursor: pointer;
       font: 500 12px/1 var(--font-ui);
       gap: 6px;
-      transition: all var(--ex-t-fast);
+      transition: all var(--t-fast);
     }
 
     button:hover { color: var(--fg-1); }
@@ -941,7 +936,7 @@
       font-family: var(--font-mono);
       font-size: 11px;
       place-items: center;
-      transition: all var(--ex-t-fast);
+      transition: all var(--t-fast);
     }
 
     button:first-child {
@@ -1047,7 +1042,7 @@
       color: var(--fg-1);
       font: 500 14px/1.2 var(--font-mono);
       outline: none;
-      transition: all var(--ex-t-fast);
+      transition: all var(--t-fast);
     }
 
     textarea {
@@ -1142,7 +1137,7 @@
     font-size: 12px;
     gap: 10px;
     grid-template-columns: 40px 1fr 1fr 28px;
-    transition: background var(--ex-t-fast);
+    transition: background var(--t-fast);
 
     &:first-child { border-top: 0; }
     &:hover { background: var(--bg-2); }
@@ -1248,7 +1243,7 @@
       color: var(--fg-2);
       gap: 12px;
       text-decoration: none;
-      transition: all var(--ex-t-fast) var(--ex-ease-out);
+      transition: all var(--t-fast) var(--ease-out);
     }
 
     a:hover {
@@ -1331,7 +1326,7 @@
     font: 600 12px/1 var(--font-ui);
     gap: 8px;
     letter-spacing: 0.02em;
-    transition: all var(--ex-t-fast) var(--ex-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       border-color: var(--line);

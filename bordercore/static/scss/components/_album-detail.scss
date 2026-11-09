@@ -119,7 +119,7 @@
     font-size: 26px;
     font-weight: 600;
     text-decoration: none;
-    transition: color var(--bc-t-fast) var(--bc-ease-out);
+    transition: color var(--t-fast) var(--ease-out);
 
     &:hover {
       color: color-mix(in oklch, var(--bc-accent-3) 80%, white);
@@ -131,7 +131,7 @@
     flex-wrap: wrap;
     align-items: center;
     color: var(--bc-fg-2);
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
     gap: 14px;
@@ -170,9 +170,9 @@
     font-size: 13px;
     gap: 9px;
     transition:
-      background var(--bc-t-base) var(--bc-ease-out),
-      border-color var(--bc-t-base) var(--bc-ease-out),
-      transform var(--bc-t-fast) var(--bc-ease-out);
+      background var(--t-base) var(--ease-out),
+      border-color var(--t-base) var(--ease-out),
+      transform var(--t-fast) var(--ease-out);
   }
 
   .adp-action-primary {
@@ -249,7 +249,7 @@
   .adp-track-menu {
     flex: none;
     opacity: 0;
-    transition: opacity var(--bc-t-fast) var(--bc-ease-out);
+    transition: opacity var(--t-fast) var(--ease-out);
   }
 
   .adp-track-row {
@@ -260,7 +260,7 @@
     border-bottom: 1px solid var(--bc-hairline);
     cursor: pointer;
     gap: 16px;
-    transition: background var(--bc-t-fast) var(--bc-ease-out);
+    transition: background var(--t-fast) var(--ease-out);
 
     &:hover {
       background: var(--bc-bg-2);
@@ -275,7 +275,7 @@
     width: 26px;
     flex: none;
     color: var(--bc-fg-4);
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 500;
     text-align: right;
@@ -311,7 +311,7 @@
     width: 38px;
     flex: none;
     color: var(--bc-fg-4);
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 12px;
     text-align: right;
   }
@@ -319,7 +319,7 @@
   .adp-track-empty {
     padding: 11px 14px;
     color: var(--bc-fg-4);
-    font-family: var(--bc-font-mono);
+    font-family: var(--font-mono);
     font-size: 12px;
   }
 

@@ -14,7 +14,6 @@
   // ---- Page-local tokens (genuine page identity, not theme-controlled) ----
   --bc-radius-sm: 6px;
   --bc-radius-pill: 999px;
-  --bc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --bc-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
 
   position: relative;
@@ -53,7 +52,7 @@
       width: 16px; height: 16px;
       border-radius: 50%;
       background: var(--fg-4);
-      transition: 180ms var(--bc-ease-out);
+      transition: 180ms var(--ease-out);
     }
 
     &[data-on="true"] .track {
@@ -102,7 +101,7 @@
     margin-left: auto;
     background: var(--bg-1);
     gap: 8px;
-    transition: 120ms var(--bc-ease-out);
+    transition: 120ms var(--ease-out);
 
     &:focus-within {
       border-color: var(--accent);
@@ -127,7 +126,7 @@
       border-radius: 50%; background: transparent;
       color: var(--fg-3);
       cursor: pointer; place-items: center;
-      transition: 120ms var(--bc-ease-out);
+      transition: 120ms var(--ease-out);
       &:hover { background: var(--bg-3); color: var(--fg-1); }
     }
 
@@ -442,7 +441,7 @@
     color: var(--fg-2);
     cursor: pointer;
     font: 500 12px/1 var(--font-ui); gap: 8px;
-    transition: 120ms var(--bc-ease-out);
+    transition: 120ms var(--ease-out);
 
     &:hover:not(:disabled) {
       border-color: var(--line);
@@ -510,7 +509,7 @@
     color: var(--accent);
     cursor: pointer;
     font: inherit;
-    transition: 120ms var(--bc-ease-out);
+    transition: 120ms var(--ease-out);
     &:hover { border-bottom-color: var(--accent); }
   }
 
@@ -522,7 +521,7 @@
     color: var(--fg-4);
     cursor: pointer;
     font-size: 11px; place-items: center;
-    transition: 120ms var(--bc-ease-out);
+    transition: 120ms var(--ease-out);
 
     &:hover { background: color-mix(in oklch, var(--danger) 12%, transparent); color: var(--danger); }
   }
@@ -543,7 +542,7 @@
     color: var(--accent-4);
     cursor: pointer;
     font: 500 12px/1 var(--font-ui); gap: 6px;
-    transition: 120ms var(--bc-ease-out);
+    transition: 120ms var(--ease-out);
 
     &:hover:not(:disabled) {
       border-color: color-mix(in oklch, var(--accent-4) 55%, transparent);
