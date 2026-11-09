@@ -195,7 +195,8 @@ def scan_css(path: str, text: str, scale: Scale) -> list[Violation]:
         found.append((offset, Violation(path, _line_of(clean, offset), rule, detail)))
 
     for match in _PROP_RE.finditer(clean):
-        prop, value = match.group(1), match.group(2).strip()
+        prop = match.group(1)
+        value = re.sub(r"\s*!important\s*$", "", match.group(2).strip())
         start = match.start(1)
         if prop.startswith("--") and _PRIVATE_ALIAS_RE.match(prop):
             add(start, "private-alias", f"{prop} re-declares a shared token")

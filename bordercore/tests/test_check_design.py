@@ -134,6 +134,13 @@ def test_off_scale_font_size():
     assert _css("a { font-size: clamp(1px, 2vw, 3px); }") == []
 
 
+def test_important_does_not_bypass_checks():
+    assert _css("a { font-size: 11.5px !important; }") == ["off-scale-font-size"]
+    assert _css("a { font-size: 11px !important; }") == []
+    assert _css("a { border-radius: 5px !important; }") == ["off-scale-radius"]
+    assert _css("a { font-family: Georgia !important; }") == ["font-literal"]
+
+
 def test_font_shorthand_size_checked():
     assert _css("a { font: 600 11.5px/1 var(--font-ui); }") == ["off-scale-font-size"]
 
