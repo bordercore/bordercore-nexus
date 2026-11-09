@@ -23,6 +23,8 @@ These are not excluded from scanning because the checker does not flag them, or 
 - **`--node-color-*` tokens.** Confirmed as a domain palette: the user-chosen node card colors, defined per theme (`themes/_theme-*.scss`) and consumed with `var()` in `pages/_node.scss`. The values live in theme files, which are not scanned.
 - **Tag hues.** Confirmed as data-driven. `utils/tagColors.ts` hashes a tag name to a hue and passes it as `--tag-hue`; stylesheets then build `oklch(72% 0.15 var(--tag-h) / 12%)`. The hue is not a design choice, but the fixed lightness and chroma are still counted as `color-literal` in the baseline until they move to a shared token.
 
+- **SVG text sizes.** Text inside an SVG is sized in viewBox units, which scale with the drawing and are not CSS pixels, so they are not on the type scale. Quantified-self charts set them as `fontSize` attributes on the `<text>` elements (`quantified-self/Overview.tsx`, `BloodPressure.tsx`, `Weight.tsx`). Keep them as attributes, never as CSS `font-size`.
+
 ## Rejected candidates
 
 - **`front-end/react/visualizers`.** Not an exception. The wireframe visualizers read the active theme's accent through `getComputedStyle` on `var(--accent)` and contain no color literals.

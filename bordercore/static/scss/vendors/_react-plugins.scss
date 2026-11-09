@@ -9,7 +9,7 @@
 // React Select — control surface uses the shared refined-input-surface mixin.
 .react-select-container {
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: var(--text-base);
 
   .react-select__control {
     @include refined-input-surface;
@@ -20,9 +20,7 @@
     // the refined-input focus ring on --is-focused.
     &--is-focused {
       border-color: var(--accent);
-      box-shadow:
-        0 0 0 3px var(--accent-glow),
-        var(--shadow-sm);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
     &:hover:not(.react-select__control--is-focused) {
@@ -39,13 +37,13 @@
   .react-select__single-value {
     color: var(--fg-0);
     font-family: var(--font-ui);
-    font-size: 13.5px;
+    font-size: var(--text-base);
   }
 
   .react-select__placeholder {
     color: var(--fg-3);
     font-family: var(--font-ui);
-    font-size: 13.5px;
+    font-size: var(--text-base);
   }
 
   .react-select__multi-value {

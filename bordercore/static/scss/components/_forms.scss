@@ -15,7 +15,7 @@ select.form-control {
   display: block;
   width: 100%;
   min-height: 46px;
-  padding: 11px 14px;
+  padding: 10px 12px;
   appearance: none;
   background-clip: padding-box;
   font-weight: 400;
@@ -61,7 +61,7 @@ input[type="checkbox"] {
   opacity: 1;
 }
 
-// Tags — canonical accent-tinted chip (matches the Preferences muted-drill chip).
+// Tags — canonical accent-tinted pill, flat.
 // Use @include refined-tag-chip on any new tag-style element.
 .tag,
 a.tag {
@@ -76,11 +76,7 @@ a.tag {
 
   &:hover {
     border-color: color-mix(in oklch, var(--accent), transparent 40%);
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent), var(--bg-1) 45%),
-      color-mix(in oklch, var(--accent), var(--bg-1) 60%)
-    );
+    background: color-mix(in oklch, var(--accent), transparent 80%);
     color: var(--fg-0);
     text-decoration: none;
   }

@@ -44,7 +44,7 @@
     "off-scale-font-size": 1
   },
   "bordercore/static/scss/components/_refined-components.scss": {
-    "color-literal": 8,
+    "color-literal": 7,
     "off-scale-font-size": 3,
     "off-scale-radius": 1
   },

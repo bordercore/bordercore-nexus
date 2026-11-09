@@ -589,11 +589,12 @@
   transition: stroke-dasharray 280ms var(--ease-out);
 }
 .qs-ring-count {
-  font: 600 var(--text-xl) var(--font-display);
+  font-family: var(--font-display);
+  font-weight: 600;
   fill: var(--fg-0);
 }
 .qs-ring-total {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--fg-2);
 }
 .qs-gauge-text {
@@ -842,7 +843,7 @@
   stroke: var(--line);
 }
 .qs-clock-label {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--fg-3);
 }
 .qs-wedge {
@@ -860,7 +861,7 @@
   fill: var(--fg-0);
 }
 .qs-clock-caption {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--fg-2);
 }
 
@@ -1206,7 +1207,7 @@
   color: var(--fg-2);
 }
 .qs-ref-bands text {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--fg-3);
 }
 .qs-ref-stage2 rect {
@@ -1547,7 +1548,7 @@
   opacity: 0.45;
 }
 .qs-import-markers text {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--qs-purple);
 }
 .qs-ghosts [role="button"] {
@@ -1564,7 +1565,7 @@
   stroke: var(--fg-1);
 }
 .qs-ghosts text {
-  font: var(--text-2xs) var(--font-mono);
+  font-family: var(--font-mono);
   fill: var(--fg-3);
 }
 /* "by source" recolors the daily and individual points. */

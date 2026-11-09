@@ -24,11 +24,13 @@ The shared button, inputs, selects, badges and tags were retuned to the exercise
 
 | Control | Where | Why it stays |
 |---|---|---|
-| `.drill-btn-huge` | Drill home | Oversized call to action, a variant of the button |
+| `.drill-btn-huge` | Drill home | Oversized call to action, a variant of the button. The Resume link and New question button use `.refined-btn` |
 | `.qs-review-btn` | Quantified self | Awakenings review actions, restyled with the page's color work |
 | `.ex-btn-sm` | Exercise detail | Compact size on top of `.refined-btn`. The size is not shared yet |
 
-Badges keep their leading dot and the `.is-*` color modifiers. Tags are small pills with no gradient.
+Primary and ghost buttons follow the exercise detail page: primary is an accent-to-darker gradient with a soft glow and a brightness hover, ghost keeps the `--line-soft` border and default text with a `--bg-2` hover. Every button variant shows the same outline on keyboard focus.
+
+Badges are 11px uppercase pills that keep their leading dot, which `.is-pulse` and `.is-pulse-urgent` animate, and the `.is-*` color modifiers. Tags are small pills with no gradient, including on hover.
 
 ## CSS primitives
 
@@ -45,7 +47,7 @@ Source: `components/_refined-components.scss`, and `components/_refined-page.scs
 |---|---|
 | `.refined-btn` | Default button. Use for any new button |
 | `.primary` | The one main action in a region |
-| `.ghost` | Quiet action, no border |
+| `.ghost` | Quiet action: transparent fill, soft border |
 | `.danger`, `.success`, `.warning` | Outlined state actions |
 | `.refined-btn-icon` | Small icon inside a button |
 | `.kbd` | Keyboard hint inside a button |

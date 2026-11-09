@@ -54,10 +54,10 @@ function Gauge({
             transform="rotate(-90 46 46)"
           />
         )}
-        <text className="qs-ring-count" x="46" y="43" textAnchor="middle">
+        <text className="qs-ring-count" x="46" y="43" textAnchor="middle" fontSize={22}>
           {count ?? "…"}
         </text>
-        <text className="qs-ring-total" x="46" y="58" textAnchor="middle">
+        <text className="qs-ring-total" x="46" y="58" textAnchor="middle" fontSize={9}>
           / {total ?? "…"} {totalLabel}
         </text>
       </svg>
@@ -697,16 +697,16 @@ function WakeClock({ data }: { data: Dashboard | null }) {
           <line x1="8" y1="60" x2="14" y2="60" />
         </g>
         <g className="qs-clock-label">
-          <text x="60" y="6" textAnchor="middle">
+          <text x="60" y="6" textAnchor="middle" fontSize={7}>
             12p
           </text>
-          <text x="120" y="63" textAnchor="end">
+          <text x="120" y="63" textAnchor="end" fontSize={7}>
             6p
           </text>
-          <text x="60" y="119" textAnchor="middle">
+          <text x="60" y="119" textAnchor="middle" fontSize={7}>
             12a
           </text>
-          <text x="0" y="63">
+          <text x="0" y="63" fontSize={7}>
             6a
           </text>
         </g>
@@ -725,7 +725,7 @@ function WakeClock({ data }: { data: Dashboard | null }) {
         <text className="qs-clock-peak" x="60" y="58" textAnchor="middle">
           {data ? (peakHour ?? "—") : "…"}
         </text>
-        <text className="qs-clock-caption" x="60" y="70" textAnchor="middle">
+        <text className="qs-clock-caption" x="60" y="70" textAnchor="middle" fontSize={7}>
           peak hour
         </text>
       </svg>

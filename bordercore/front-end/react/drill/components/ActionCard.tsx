@@ -31,7 +31,7 @@ export default function ActionCard({ streak, session, urls, onStudy, onNewQuesti
           <span>Study</span>
         </button>
         {session && (
-          <a className="drill-btn-secondary" href={urls.resume}>
+          <a className="refined-btn drill-btn-secondary" href={urls.resume}>
             <FontAwesomeIcon icon={faPlay} className="i" />
             <span>Resume</span>
           </a>
@@ -53,7 +53,7 @@ export default function ActionCard({ streak, session, urls, onStudy, onNewQuesti
         </div>
       )}
       <div className="drill-newq">
-        <button type="button" onClick={onNewQuestion}>
+        <button type="button" className="refined-btn ghost" onClick={onNewQuestion}>
           <FontAwesomeIcon icon={faPlus} />
           <span>New question</span>
         </button>

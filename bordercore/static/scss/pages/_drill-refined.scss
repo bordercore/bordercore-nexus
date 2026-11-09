@@ -214,24 +214,9 @@
     }
   }
 
+  // Layout on top of .refined-btn: link reset and the icon tint.
   .drill-btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    padding: 12px 16px;
-    border: 1px solid var(--line-soft);
-    border-radius: 10px;
-    background: var(--bg-3);
-    color: var(--fg-1);
-    cursor: pointer;
-    font: 500 13px/1 var(--font-ui);
-    gap: 8px;
     text-decoration: none;
-    transition: all var(--t-fast) var(--ease-out);
-
-    &:hover {
-      border-color: var(--line);
-      background: color-mix(in oklch, var(--bg-3), white 5%);
-    }
 
     .i {
       color: var(--bc-accent-4);
@@ -286,25 +271,6 @@
     border-top: 1px solid var(--bc-hairline);
     margin-top: 14px;
     gap: 10px;
-
-    button {
-      display: inline-flex;
-      align-items: center;
-      padding: 9px 14px;
-      border: 1px solid var(--line-soft);
-      border-radius: 8px;
-      background: transparent;
-      color: var(--fg-1);
-      cursor: pointer;
-      font: 500 var(--text-base) / 1 var(--font-ui);
-      gap: 8px;
-      transition: all var(--t-fast) var(--ease-out);
-
-      &:hover {
-        border-color: var(--line);
-        background: var(--bg-3);
-      }
-    }
   }
 
   // ==== Task 17: ProgressCard ====

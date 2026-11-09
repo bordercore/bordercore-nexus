@@ -403,6 +403,7 @@ export function WeightChart({
                   x={group.x + (group.x > width - 200 ? -6 : 6)}
                   y={top + 4}
                   textAnchor={group.x > width - 200 ? "end" : "start"}
+                  fontSize={9}
                 >
                   {group.items.length === 1
                     ? `${group.items[0].batch.source.toLowerCase()} import · ${short(group.items[0].date)}`
@@ -460,7 +461,7 @@ export function WeightChart({
               >
                 <circle cx={x(g.i)} cy={y(g.value)} r="3.5" />
                 {ghosts.length <= 3 && (
-                  <text x={x(g.i) + 8} y={y(g.value) + 3}>
+                  <text x={x(g.i) + 8} y={y(g.value) + 3} fontSize={9}>
                     excluded · {short(g.reading.date)}
                   </text>
                 )}

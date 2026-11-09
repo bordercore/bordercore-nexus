@@ -280,7 +280,7 @@ export function DailyChart({
                 return (
                   <g key={band.label} className={band.className}>
                     <rect x={left} y={y0} width={width - left - right} height={y1 - y0} />
-                    <text x={width - right - 6} y={y0 + 12} textAnchor="end">
+                    <text x={width - right - 6} y={y0 + 12} textAnchor="end" fontSize={9}>
                       {band.label}
                     </text>
                   </g>
