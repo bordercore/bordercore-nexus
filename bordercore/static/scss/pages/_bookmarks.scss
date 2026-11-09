@@ -638,7 +638,7 @@
 
     [role="columnheader"] {
       color: var(--fg-2);
-      font-family: var(--font-monospace);
+      font-family: var(--font-mono);
       font-size: 0.7rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -665,7 +665,7 @@
   // Shared cell styles
   .date-cell {
     color: var(--fg-2);
-    font-family: var(--font-monospace);
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     white-space: nowrap;
   }
@@ -691,7 +691,7 @@
       display: inline;
       overflow: hidden;
       color: var(--fg-3);
-      font-family: var(--font-monospace);
+      font-family: var(--font-mono);
       font-size: 0.8rem;
       text-decoration: none;
       text-overflow: ellipsis;
@@ -852,7 +852,7 @@
       display: block;
       overflow: hidden;
       color: var(--fg-3);
-      font-family: var(--font-monospace);
+      font-family: var(--font-mono);
       font-size: 0.8rem;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -861,7 +861,7 @@
 
   .date-cell {
     color: var(--fg-2);
-    font-family: var(--font-monospace);
+    font-family: var(--font-mono);
     font-size: 0.8rem;
     white-space: nowrap;
   }

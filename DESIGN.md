@@ -16,7 +16,7 @@ Start here for any UI work: creating, restyling or reviewing a page or component
 
 1. **Dense and quiet.** This is a personal tool used at a desk. Most text is 10–14px. Pages show a lot at once and avoid big empty cards.
 2. **Every color comes from a theme token.** The site has six themes: `dark`, `light`, `purple`, `cyberpunk`, `nebula`, `cobalt-abyss`. Each is selected by the `color-mode` attribute on `<html>`. A hard-coded color looks wrong in the other five.
-3. **Three typefaces, each with one job.** Inter (`--font-ui`) for interface text. JetBrains Mono (`--font-mono`) for data, numbers, units, hints and meta lines. Space Grotesk (`--font-display`) for page titles and large values.
+3. **Three typefaces, each with one job.** The interface font (`--font-ui`) for interface text. It names Inter first, but Inter is not loaded site-wide, so pages render in the system fallback. That is the intended look. JetBrains Mono (`--font-mono`) for data, numbers, units, hints and meta lines. Space Grotesk (`--font-display`) for page titles and large values.
 4. **Small uppercase labels organize the page.** Section and card headings are 10–11px, weight 500–600, uppercase, letter-spaced 0.1–0.18em, in a muted color. Hierarchy comes from these labels and from spacing, not from large headings.
 5. **Depth comes from surfaces and lines.** Layer the `--bg-0` to `--bg-4` ramp and separate with `--line`, `--line-soft` and `--hairline`. Shadows are subtle.
 6. **Accent is scarce.** Use it for the active state, focus, the primary action and the one value that matters. Glows appear on interaction or on a single hero element, never everywhere.
@@ -31,7 +31,7 @@ These pages define the target. When this documentation is silent, do what they d
 | Page | Root class | Styles | Why it is the standard |
 |---|---|---|---|
 | `/` | `.homepage-magazine` | `bordercore/static/scss/pages/_homepage.scss` | Editorial composition: a full-bleed hero with a Space Grotesk masthead, then sections with a colored kicker strip. Each section gets its accent from one local variable. |
-| `/fitness/<uuid>/` | `.exercise-detail-app` | `bordercore/static/scss/pages/_exercise-detail-refined.scss` | The model for detail pages: gradient hero title, a 300px left column beside a fluid main column, `refined-card` cards with uppercase headings, and a compact stat strip. Its `.ex-btn` is the target look for the shared button. |
+| `/fitness/<uuid>/` | `.exercise-detail-app` | `bordercore/static/scss/pages/_exercise-detail-refined.scss` | The model for detail pages: gradient hero title, a 300px left column beside a fluid main column, `refined-card` cards with uppercase headings, and a compact stat strip. Its buttons are the shared `.refined-btn`. |
 | `/drill/` | `.drill-app` | `bordercore/static/scss/pages/_drill-refined.scss` | The model for dashboards: a 240px rail with `--rail-head` labels, a hero action card with a two-corner glow, and a progress ring. |
 | `/quantified-self/` | `.qs-page` | `bordercore/front-end/react/quantified-self/quantified-self.css` | The model for data density: gauges, range controls, mono status lines, compact tables and hand-built SVG charts. |
 

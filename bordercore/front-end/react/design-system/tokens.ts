@@ -178,18 +178,19 @@ export const typeScale: ScaleToken[] = [
   { name: "--text-xl", value: "20px", use: "Stat values, compact titles" },
   { name: "--text-2xl", value: "26px", use: "Large stat and gauge values" },
   { name: "--text-display-sm", value: "36px", use: "Large display numerals" },
+  { name: "--text-display-md", value: "44px", use: "Page title" },
   { name: "--text-display", value: "64px", use: "Homepage masthead" },
 ];
 
 export const radii: ScaleToken[] = [
   { name: "--radius-2xs", value: "2px", use: "Swatches, thin markers" },
   { name: "--radius-xs", value: "4px", use: "Keyboard hints, small range buttons" },
-  { name: "--radius-sm", value: "6px", use: "Tags, icon buttons, tabs" },
-  { name: "--radius-md", value: "8px", use: "Buttons, homepage sections" },
-  { name: "--radius", value: "10px", use: "Inputs, selects, stat strips" },
+  { name: "--radius-sm", value: "6px", use: "Icon buttons, tabs" },
+  { name: "--radius-md", value: "8px", use: "Buttons, inputs, selects, homepage sections" },
+  { name: "--radius", value: "10px", use: "Stat strips, segmented toggles" },
   { name: "--radius-lg", value: "14px", use: "Cards" },
   { name: "--radius-xl", value: "18px", use: "Large section panels" },
-  { name: "--radius-pill", value: "999px", use: "Badges, status chips" },
+  { name: "--radius-pill", value: "999px", use: "Tags, badges, status chips" },
 ];
 
 export const shadows: Token[] = [

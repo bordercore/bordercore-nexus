@@ -183,10 +183,15 @@ export function LogSetCard({
         </div>
         <div className="submit-row">
           <span className="hint">Ctrl-↵ / ⌘↵ to log</span>
-          <button type="button" className="ex-btn" onClick={resetFields}>
+          <button type="button" className="refined-btn" onClick={resetFields}>
             reset
           </button>
-          <button type="button" className="ex-btn primary" onClick={submit} disabled={submitting}>
+          <button
+            type="button"
+            className="refined-btn primary"
+            onClick={submit}
+            disabled={submitting}
+          >
             <span className="icon">+</span> log set
           </button>
         </div>

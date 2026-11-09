@@ -164,6 +164,7 @@ module.exports = {
         "ds-xl": cssVar("text-xl"),
         "ds-2xl": cssVar("text-2xl"),
         "ds-display-sm": cssVar("text-display-sm"),
+        "ds-display-md": cssVar("text-display-md"),
         "ds-display": cssVar("text-display"),
       },
     },

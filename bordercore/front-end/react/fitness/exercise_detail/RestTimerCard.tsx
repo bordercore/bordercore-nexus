@@ -134,16 +134,16 @@ export function RestTimerCard({
       </div>
       <div className="ex-timer-actions">
         {state !== "running" ? (
-          <button className="ex-btn primary" onClick={handleStart}>
+          <button className="refined-btn primary" onClick={handleStart}>
             <span className="icon">▶</span>
             {remaining < target && state !== "done" ? "resume" : "start"}
           </button>
         ) : (
-          <button className="ex-btn" onClick={handlePause}>
+          <button className="refined-btn" onClick={handlePause}>
             <span className="icon">❚❚</span> pause
           </button>
         )}
-        <button className="ex-btn ghost" onClick={handleReset}>
+        <button className="refined-btn ghost" onClick={handleReset}>
           reset
         </button>
       </div>

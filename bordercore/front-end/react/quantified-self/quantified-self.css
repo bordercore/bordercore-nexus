@@ -43,7 +43,7 @@
   margin-bottom: 0;
 }
 .qs-page h1 {
-  font: 600 22px/1.1 var(--font-display);
+  font: 600 var(--text-xl)/1.1 var(--font-display);
   letter-spacing: -0.01em;
   margin: 0;
   color: var(--fg-0);
@@ -51,7 +51,7 @@
 }
 .qs-page h2,
 .qs-dialog h2 {
-  font-size: 19px;
+  font-size: var(--text-xl);
   font-weight: 600;
   color: var(--fg-0);
   margin: 0 0 8px;
@@ -106,7 +106,7 @@
 .qs-dialog button {
   background: var(--bg-1);
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   padding: 8px 12px;
   color: var(--fg-1);
   cursor: pointer;
@@ -355,7 +355,7 @@
 .qs-status {
   display: inline-block;
   padding: 3px 7px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   font-size: 10px;
   background: var(--bg-0);
   color: var(--fg-3);
@@ -537,7 +537,7 @@
   margin-bottom: 8px;
 }
 .qs-page .qs-panel-title {
-  font: 600 18px/1.2 var(--font-display);
+  font: 600 var(--text-lg)/1.2 var(--font-display);
   color: var(--fg-0);
   margin: 0;
   white-space: nowrap;
@@ -589,11 +589,11 @@
   transition: stroke-dasharray 280ms var(--ease-out);
 }
 .qs-ring-count {
-  font: 600 22px var(--font-display);
+  font: 600 var(--text-xl) var(--font-display);
   fill: var(--fg-0);
 }
 .qs-ring-total {
-  font: 9px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--fg-2);
 }
 .qs-gauge-text {
@@ -609,7 +609,7 @@
   color: var(--qs-tone);
 }
 .qs-gauge-value {
-  font: 600 28px/1 var(--font-display);
+  font: 600 var(--text-2xl)/1 var(--font-display);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
@@ -842,7 +842,7 @@
   stroke: var(--line);
 }
 .qs-clock-label {
-  font: 7px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--fg-3);
 }
 .qs-wedge {
@@ -860,7 +860,7 @@
   fill: var(--fg-0);
 }
 .qs-clock-caption {
-  font: 7px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--fg-2);
 }
 
@@ -1139,7 +1139,7 @@
   color: var(--qs-accent);
 }
 .qs-kpi-value {
-  font: 600 30px/1.1 var(--font-display);
+  font: 600 var(--text-2xl)/1.1 var(--font-display);
   letter-spacing: -0.02em;
   color: var(--fg-0);
   white-space: nowrap;
@@ -1206,7 +1206,7 @@
   color: var(--fg-2);
 }
 .qs-ref-bands text {
-  font: 9px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--fg-3);
 }
 .qs-ref-stage2 rect {
@@ -1547,7 +1547,7 @@
   opacity: 0.45;
 }
 .qs-import-markers text {
-  font: 9px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--qs-purple);
 }
 .qs-ghosts [role="button"] {
@@ -1564,7 +1564,7 @@
   stroke: var(--fg-1);
 }
 .qs-ghosts text {
-  font: 9px var(--font-mono);
+  font: var(--text-2xs) var(--font-mono);
   fill: var(--fg-3);
 }
 /* "by source" recolors the daily and individual points. */
@@ -1840,7 +1840,7 @@
   margin: 0;
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: var(--radius-2xs);
   appearance: none;
   background: var(--bg-0);
   cursor: pointer;
@@ -1853,7 +1853,7 @@
 }
 .qs-page .qs-night-check:checked::after {
   content: "✓";
-  font-size: 9px;
+  font-size: var(--text-2xs);
   line-height: 1;
   color: #fff;
 }

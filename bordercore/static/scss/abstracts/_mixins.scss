@@ -15,7 +15,7 @@
 // fill + halo on top of the typography — should extend %bc-page-title below.
 %bc-page-title-typography {
   font-family: "Space Grotesk", Inter, -apple-system, "Segoe UI", sans-serif;
-  font-size: 44px;
+  font-size: var(--text-display-md);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1;

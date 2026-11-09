@@ -192,17 +192,13 @@
 // background, focus ring, placeholder and typography all stay in one place.
 @mixin refined-input-surface {
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   background: var(--bg-2);
-  box-shadow: var(--shadow-sm);
   color: var(--fg-0);
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: var(--text-base);
   outline: none;
-  transition:
-    border-color 0.18s,
-    background 0.18s,
-    box-shadow 0.18s;
+  transition: all var(--t-fast) var(--ease-out);
 
   &::placeholder {
     color: var(--fg-3);
@@ -216,41 +212,33 @@
     // their base rule; the theme tokens here keep them on-brand.
     border-color: var(--accent);
     background: var(--bg-2);
-    box-shadow:
-      0 0 0 3px var(--accent-glow),
-      var(--shadow-sm);
+    box-shadow: 0 0 0 2px var(--accent-glow);
     color: var(--fg-0);
   }
 }
 
 .refined-input {
   width: 100%;
-  padding: 11px 14px;
+  padding: 10px 12px;
 
   @include refined-input-surface;
 }
 
 // ==== Tag chip ====
-// Canonical tag look — accent-tinted chip with a subtle gradient. Matches
-// the muted-drill tag chip on the Preferences page.
+// Canonical tag look: a small accent-tinted pill, flat, no gradient.
 @mixin refined-tag-chip {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
-  border: 1px solid color-mix(in oklch, var(--accent), transparent 55%);
-  border-radius: 6px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--accent), var(--bg-1) 55%),
-    color-mix(in oklch, var(--accent), var(--bg-1) 70%)
-  );
-  box-shadow: 0 1px 0 rgb(255 255 255 / 6%) inset;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in oklch, var(--accent), transparent 70%);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklch, var(--accent), transparent 88%);
   color: var(--fg-0);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 500;
   gap: 4px;
-  line-height: 1.25rem;
+  line-height: 1.25;
   text-decoration: none;
   transition:
     background 0.15s ease,
@@ -270,14 +258,14 @@
 .refined-badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   font-weight: 600;
   gap: 6px;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -304,9 +292,9 @@
   }
 
   &.is-accent {
-    border-color: color-mix(in oklch, var(--accent), transparent 50%);
-    background: var(--accent-soft);
-    color: color-mix(in oklch, var(--accent), white 15%);
+    border-color: color-mix(in oklch, var(--accent), transparent 60%);
+    background: color-mix(in oklch, var(--accent), transparent 85%);
+    color: var(--accent);
   }
 
   &.is-cyan {
@@ -563,10 +551,10 @@
   &::after {
     position: absolute;
     top: 50%;
-    right: 14px;
+    right: 12px;
     color: var(--fg-3);
     content: "⌄";
-    font-size: 14px;
+    font-size: var(--text-md);
     pointer-events: none;
     transform: translateY(-65%);
   }
@@ -574,26 +562,21 @@
 
 .refined-select {
   width: 100%;
-  padding: 11px 38px 11px 14px;
+  padding: 10px 34px 10px 12px;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   appearance: none;
   background: var(--bg-2);
-  box-shadow: var(--shadow-sm);
   color: var(--fg-0);
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 13.5px;
+  font-size: var(--text-base);
   outline: none;
-  transition:
-    border-color 0.18s,
-    box-shadow 0.18s;
+  transition: all var(--t-fast) var(--ease-out);
 
   &:focus {
     border-color: var(--accent);
-    box-shadow:
-      0 0 0 3px var(--accent-glow),
-      var(--shadow-sm);
+    box-shadow: 0 0 0 2px var(--accent-glow);
   }
 }
 
@@ -638,25 +621,28 @@
   display: inline-flex;
   align-items: center;
   padding: 9px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--bg-2);
-  box-shadow: var(--shadow-sm);
-  color: var(--fg-0);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-md);
+  background: var(--bg-3);
+  color: var(--fg-1);
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
   gap: 8px;
-  line-height: 1.4;
-  transition:
-    background 0.15s,
-    border-color 0.15s,
-    transform 0.08s;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  transition: all var(--t-fast) var(--ease-out);
 
   &:hover {
-    border-color: var(--fg-3);
-    background: var(--bg-3);
+    border-color: var(--line);
+    background: var(--bg-4);
+  }
+
+  &:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-glow);
+    outline: none;
   }
 
   &:active {

@@ -12,9 +12,9 @@
 // See:
 //   docs/superpowers/specs/2026-05-07-shared-refined-card-and-node-list-themed-design.md
 // A small set of page-local tokens (--nl-radius-sm, --nl-elev-1/2/3,
-// --nl-overlay, --nl-ease-out, --nl-t-fast/-base/-slow) stay scoped here
-// because they are the page's identity (stacked-chrome elevation ramp,
-// scrim recipe, motion timing), not theme-controlled.
+// --nl-overlay) stay scoped here because they are the page's
+// identity (stacked-chrome elevation ramp, scrim recipe), not
+// theme-controlled. Motion uses the shared --ease-out and --t-* tokens.
 // =============================================================================
 
 // stylelint-disable no-descending-specificity, color-function-notation
@@ -34,9 +34,6 @@
     0 1px 0 0 rgb(255, 255, 255, 3%) inset,
     0 8px 24px -8px rgb(0, 0, 0, 55%),
     0 0 0 1px var(--line-soft);
-  --nl-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --nl-t-fast: 120ms;
-  --nl-t-base: 180ms;
 
   // --- Root surface (escape base layout padding; match .todo-app pattern) ---
   // Background harmonized with /collection/ and /music/ (--bg-1) so the
@@ -131,7 +128,7 @@
     font: 500 13px/1.2 var(--font-ui);
     gap: 8px;
     text-align: left;
-    transition: all var(--nl-t-fast) var(--nl-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       border-color: var(--line-soft);
@@ -274,9 +271,9 @@
     gap: 8px;
     text-decoration: none;
     transition:
-      background var(--nl-t-fast) var(--nl-ease-out),
-      border-color var(--nl-t-fast) var(--nl-ease-out),
-      transform 80ms var(--nl-ease-out);
+      background var(--t-fast) var(--ease-out),
+      border-color var(--t-fast) var(--ease-out),
+      transform 80ms var(--ease-out);
 
     &:hover {
       border-color: var(--line);
@@ -444,7 +441,7 @@
     cursor: pointer;
     font: 500 12px/1 var(--font-ui);
     gap: 6px;
-    transition: all var(--nl-t-fast) var(--nl-ease-out);
+    transition: all var(--t-fast) var(--ease-out);
 
     &:hover {
       background: var(--bg-3);
@@ -551,7 +548,7 @@
     outline: none;
     text-align: center;
     text-decoration: none;
-    transition: box-shadow var(--nl-t-base) var(--nl-ease-out);
+    transition: box-shadow var(--t-base) var(--ease-out);
 
     &::before { content: none; } // drop the notes-landing global top rail
 

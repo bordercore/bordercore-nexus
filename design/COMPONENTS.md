@@ -13,24 +13,22 @@ Work down this list and stop at the first match:
 ## Rules
 
 - **The `.refined-*` primitives and `front-end/react/common/` are canonical.** Don't rename them.
-- **Reference pages win.** When a reference page's control differs from a shared primitive, the reference page is the target and the shared primitive is what changes. Do not fork a private copy to get the reference look. Use the primitive as it is today, and report the difference. Retuning a primitive changes many pages, so it needs the project owner's review.
+- **Reference pages win.** When a reference page's control differs from a shared primitive, the reference page is the target and the shared primitive is what changes. Do not fork a private copy to get the reference look. Use the primitive as it is, and report the difference. Retuning a primitive changes many pages, so it needs the project owner's review.
 - **When reference pages disagree with each other,** propose one version and ask. Don't pick silently.
 - **Promote to shared only at two consumers.** Build a one-off as page-private SCSS. When a second page needs it, move it to a shared file and switch both pages.
-- **Don't copy page-private controls** such as `.ex-btn`, `.qs-review-btn`, `.drill-btn-huge` or `.mag-*` into new pages.
+- **Don't copy page-private controls** such as `.qs-review-btn`, `.drill-btn-huge` or `.mag-*` into new pages.
 
 ### Known differences
 
-The shared button is the main case. `.ex-btn` on the fitness page is the target.
+The shared button, inputs, selects, badges and tags were retuned to the exercise detail page. Pages still differ from the primitives in a few places, which stay page-private on purpose:
 
-| Property | `.refined-btn` today | Target, from `.ex-btn` |
+| Control | Where | Why it stays |
 |---|---|---|
-| Font | 13px, weight 500 | 12px, weight 600 |
-| Radius | `--radius` (10px) | `--radius-md` (8px) |
-| Background | `--bg-2` | `--bg-3` |
-| Text | `--fg-0` | `--fg-1` |
-| Border | `--line` | `--line-soft` |
+| `.drill-btn-huge` | Drill home | Oversized call to action, a variant of the button |
+| `.qs-review-btn` | Quantified self | Awakenings review actions, restyled with the page's color work |
+| `.ex-btn-sm` | Exercise detail | Compact size on top of `.refined-btn`. The size is not shared yet |
 
-Some shared primitives also still use off-scale sizes such as 13.5px and 10.5px. They are in the baseline. Don't copy those numbers.
+Badges keep their leading dot and the `.is-*` color modifiers. Tags are small pills with no gradient.
 
 ## CSS primitives
 

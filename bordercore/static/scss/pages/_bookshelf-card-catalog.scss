@@ -16,10 +16,6 @@
 
 .bcc-shell {
   // --- Page-local tokens ---------------------------------------------------
-  --bcc-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
-  --bcc-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --bcc-t-base: 180ms;
-  --bcc-t-slow: 220ms;
 
   // Shell's right padding — exposed as a token so the Recent drawer can
   // extend its right anchor outward by exactly this much and sit flush
@@ -168,7 +164,7 @@
   .bcc-rail__title {
     margin: 0 0 18px;
     color: var(--fg-1);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
     letter-spacing: -0.005em;
@@ -249,7 +245,7 @@
     // --accent-bookmark so the bookshelf label color tracks every other
     // rail section header automatically.
     color: var(--rail-head);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 14px;
     font-weight: 600;
   }
@@ -284,9 +280,9 @@
     font-size: 11px;
     gap: 6px;
     text-decoration: none;
-    transition: background var(--bcc-t-base) var(--bcc-ease-out),
-                border-color var(--bcc-t-base) var(--bcc-ease-out),
-                color var(--bcc-t-base) var(--bcc-ease-out);
+    transition: background var(--t-base) var(--ease-out),
+                border-color var(--t-base) var(--ease-out),
+                color var(--t-base) var(--ease-out);
 
     &:hover {
       border-color: color-mix(in oklch, var(--cat-accent), transparent 50%);
@@ -349,7 +345,7 @@
   .bcc-selected__heading {
     margin: 0;
     color: var(--fg-1);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 22px;
     font-weight: 600;
     letter-spacing: -0.005em;
@@ -395,9 +391,9 @@
     gap: 12px;
     grid-template-columns: 58px 1fr auto;
     text-decoration: none;
-    transition: background var(--bcc-t-base) var(--bcc-ease-out),
-                border-color var(--bcc-t-base) var(--bcc-ease-out),
-                box-shadow var(--bcc-t-base) var(--bcc-ease-out);
+    transition: background var(--t-base) var(--ease-out),
+                border-color var(--t-base) var(--ease-out),
+                box-shadow var(--t-base) var(--ease-out);
 
     &:hover {
       border-color: color-mix(in oklch, var(--accent), transparent 50%);
@@ -424,7 +420,7 @@
   .bcc-card__title {
     overflow: hidden;
     color: var(--fg-1);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 14px;
     font-weight: 600;
     text-overflow: ellipsis;
@@ -503,7 +499,7 @@
         var(--accent-bookmark)
       );
     color: color-mix(in oklch, var(--bg-0), transparent 18%);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 9px;
     font-weight: 600;
     line-height: 1.1;
@@ -578,9 +574,9 @@
     // must come before rotate so the rotation pivots in place. Open state
     // overrides only the translate component.
     transform: translateX(0) rotate(180deg);
-    transition: transform var(--bcc-t-slow) var(--bcc-ease-out),
-                background var(--bcc-t-base) var(--bcc-ease-out),
-                color var(--bcc-t-base) var(--bcc-ease-out);
+    transition: transform var(--t-slow) var(--ease-out),
+                background var(--t-base) var(--ease-out),
+                color var(--t-base) var(--ease-out);
     writing-mode: vertical-rl;
 
     &:hover {
@@ -621,7 +617,7 @@
     // border + shadow instead of letting them peek into the right-padding
     // strip.
     transform: translateX(calc(100% + var(--bcc-offscreen-pad)));
-    transition: transform var(--bcc-t-slow) var(--bcc-ease-out);
+    transition: transform var(--t-slow) var(--ease-out);
   }
 
   .bcc-recent--open .bcc-recent__panel {
@@ -657,7 +653,7 @@
     font-family: var(--font-mono);
     font-size: 14px;
     line-height: 1;
-    transition: color var(--bcc-t-base) var(--bcc-ease-out);
+    transition: color var(--t-base) var(--ease-out);
 
     &:hover { color: var(--accent); }
 
@@ -671,7 +667,7 @@
   .bcc-recent__title {
     margin: 6px 0 0;
     color: var(--fg-1);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 20px;
     font-weight: 600;
   }
@@ -725,7 +721,7 @@
     gap: 12px;
     grid-template-columns: 24px 1fr 110px;
     text-decoration: none;
-    transition: background var(--bcc-t-base) var(--bcc-ease-out);
+    transition: background var(--t-base) var(--ease-out);
 
     &:hover {
       background: color-mix(in oklch, var(--accent), transparent 94%);
@@ -761,7 +757,7 @@
   .bcc-recent__row-title {
     overflow: hidden;
     color: var(--fg-1);
-    font-family: var(--bcc-font-display);
+    font-family: var(--font-display);
     font-size: 13px;
     font-weight: 600;
     text-overflow: ellipsis;

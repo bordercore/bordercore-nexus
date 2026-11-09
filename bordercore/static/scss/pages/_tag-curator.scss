@@ -14,7 +14,6 @@
   // ---- Page-local tokens (genuine page identity, not theme-controlled) ----
   --bc-radius-sm: 6px;
   --bc-radius-pill: 999px;
-  --bc-font-display: "Space Grotesk", "Inter", -apple-system, "Segoe UI", sans-serif;
 
   position: relative;
   min-height: calc(100vh - 56px); // accommodate site topbar
@@ -254,13 +253,13 @@
 
     &__hash {
       color: var(--accent);
-      font: 600 36px/0.9 var(--bc-font-display);
+      font: 600 36px/0.9 var(--font-display);
       text-shadow: 0 0 20px color-mix(in oklch, var(--accent) 70%, transparent);
     }
 
     &__name {
       color: var(--accent-fg);
-      font: 600 36px/1 var(--bc-font-display);
+      font: 600 36px/1 var(--font-display);
       letter-spacing: -0.01em;
       text-shadow: 0 0 16px rgb(255 255 255 / 18%);
     }
@@ -292,7 +291,7 @@
 
     &__title {
       margin: 0;
-      font: 600 16px/1.2 var(--bc-font-display);
+      font: 600 16px/1.2 var(--font-display);
     }
 
     &__meta {
@@ -371,7 +370,7 @@
     &__title {
       margin: 0;
       color: color-mix(in oklch, var(--accent-3), white 25%);
-      font: 600 16px/1.2 var(--bc-font-display);
+      font: 600 16px/1.2 var(--font-display);
     }
 
     &__desc {

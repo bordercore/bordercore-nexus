@@ -111,7 +111,7 @@ export function ActivityCard({
         {isActive && (
           <button
             type="button"
-            className="ex-btn ghost sm"
+            className="refined-btn ghost ex-btn-sm"
             onClick={() => setShowDeactivateModal(true)}
             disabled={pending}
             title="remove this exercise from your active schedule"

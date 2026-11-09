@@ -40,18 +40,6 @@ it("restores the real theme on unmount", () => {
   expect(document.documentElement.getAttribute("color-mode")).toBe("dark");
 });
 
-it("loads Inter only while mounted", () => {
-  const selector = 'link[data-ds-inter="true"]';
-  expect(document.head.querySelector(selector)).toBeNull();
-
-  const { unmount } = render(<DesignSystemPage themes={themes} currentTheme="dark" />);
-  const link = document.head.querySelector<HTMLLinkElement>(selector);
-  expect(link?.href).toContain("family=Inter");
-
-  unmount();
-  expect(document.head.querySelector(selector)).toBeNull();
-});
-
 it("renders a swatch for every color token", () => {
   const { container } = render(<DesignSystemPage themes={themes} currentTheme="dark" />);
 

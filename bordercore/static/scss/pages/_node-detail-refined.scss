@@ -25,16 +25,10 @@
   --nd-fg-4: var(--fg-3);
   --nd-border-1: var(--line-soft);
   --nd-hairline: var(--line-soft);
-  --nd-radius-md: var(--radius, 10px);
 
   // --nd-elev-1/2 retired — node-detail cards now use the shared
   // @mixin refined-card / refined-card-hover from _refined-components.scss.
   // --nd-elev-3 is still used for popovers / sticky chrome below.
-  --nd-font-sans: var(--font-ui, "Inter", -apple-system, blinkmacsystemfont, "Segoe UI", roboto, sans-serif);
-  --nd-font-display: var(--font-ui, "Inter", -apple-system, blinkmacsystemfont, "Segoe UI", sans-serif);
-  --nd-font-mono: var(--font-mono, "JetBrains Mono", ui-monospace, sfmono-regular, menlo, consolas, monospace);
-  --nd-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --nd-t-fast: 120ms;
 
   // --- Root surface (escape base layout padding; match .node-app pattern) ---
   // NOTE: We deliberately do NOT create a stacking context here (no z-index).
@@ -49,7 +43,7 @@
   margin: -1rem -0.75rem 0 0;
   background: radial-gradient(700px 500px at 50% 110%, color-mix(in oklab, var(--nd-accent-3) 8%, transparent), transparent 65%);
   color: var(--nd-fg-1);
-  font-family: var(--nd-font-sans);
+  font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.5;
 
@@ -118,7 +112,7 @@
       border-radius: 6px;
       margin-left: -8px;
       cursor: text;
-      transition: all var(--nd-t-fast) var(--nd-ease-out);
+      transition: all var(--t-fast) var(--ease-out);
 
       &:hover {
         border-color: var(--nd-border-1);
@@ -134,7 +128,7 @@
       background: var(--nd-bg-2);
       box-shadow: 0 0 0 2px var(--nd-accent-soft);
       color: var(--nd-fg-1);
-      font: 600 34px/1.2 var(--nd-font-display);
+      font: 600 34px/1.2 var(--font-ui);
       letter-spacing: -0.015em;
       outline: none;
     }
@@ -180,7 +174,7 @@
     border-radius: 999px;
     background: var(--nd-bg-2);
     color: var(--nd-fg-3);
-    font: 500 11px/1 var(--nd-font-mono);
+    font: 500 11px/1 var(--font-mono);
     gap: 6px;
 
     svg, i {
@@ -211,7 +205,7 @@
   .nd-meta-times {
     margin-left: auto;
     color: var(--nd-fg-4);
-    font-family: var(--nd-font-mono);
+    font-family: var(--font-mono);
     font-size: 11px;
   }
 
@@ -232,7 +226,7 @@
     // The hint column ("images, bookmarks, or notes" etc.) is unique to this
     // menu and pushes the surface wider than the 14rem default.
     min-width: 260px;
-    animation: nd-pop-in 140ms var(--nd-ease-out);
+    animation: nd-pop-in 140ms var(--ease-out);
 
     button {
       @extend %refined-menu-item;
@@ -291,9 +285,9 @@
       min-height: 120px;
       padding: 28px 12px;
       border: 1px dashed var(--nd-border-1);
-      border-radius: var(--nd-radius-md);
+      border-radius: var(--radius);
       color: var(--nd-fg-4);
-      font-family: var(--nd-font-mono);
+      font-family: var(--font-mono);
       font-size: 11px;
       letter-spacing: 0.02em;
       text-align: center;
@@ -319,7 +313,7 @@
       cursor: grab;
       font-size: 12px;
       opacity: 0;
-      transition: opacity var(--nd-t-fast);
+      transition: opacity var(--t-fast);
     }
 
     &:hover .nd-grip { opacity: 1; }
@@ -415,7 +409,7 @@
       align-items: center;
       margin: 0 0 12px;
       color: var(--nd-fg-1);
-      font: 500 13px/1.2 var(--nd-font-sans);
+      font: 500 13px/1.2 var(--font-ui);
       text-transform: none;
 
       .node-title,

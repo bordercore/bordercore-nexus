@@ -2,8 +2,6 @@
 
 Every shared token, what it means, when to use it, and its Tailwind utility. `bin/check_design.py` compares this file to `bordercore/static/scss/themes/*.scss`. A token declared there and missing here fails the check, and so does a token listed here and not declared there.
 
-**Status.** The type scale, the radius steps and the retuned primitives are proposals awaiting the project owner's review. Use them as written. Do not change the numbers on your own, and expect them to move.
-
 ## How to use tokens
 
 - In SCSS and CSS, write `var(--token)`.
@@ -120,9 +118,11 @@ Each has one meaning. Don't use them for anything else. See `EXCEPTIONS.md`.
 
 | Token | Value | Use it for | Tailwind |
 |---|---|---|---|
-| `--font-ui` | Inter | All interface text, the default | `font-sans` |
+| `--font-ui` | Inter, then the system sans-serif | All interface text, the default | `font-sans` |
 | `--font-mono` | JetBrains Mono | Data, numbers, units, hints, meta lines, breadcrumbs, legends | `font-mono` |
 | `--font-display` | Space Grotesk | Page titles, masthead, large stat values | `font-display` |
+
+Inter is named first in `--font-ui` but is not loaded anywhere except the login page. Pages render in the system fallback (`-apple-system`, `system-ui`, `sans-serif`), and that is the intended look. Do not add an Inter font import.
 
 ### Type scale
 
@@ -139,9 +139,10 @@ Whole pixels only. Never use half-pixel sizes such as 10.5px or 13.5px, and neve
 | `--text-xl` | 20px | Stat values, compact page titles | `text-ds-xl` |
 | `--text-2xl` | 26px | Large stat and gauge values | `text-ds-2xl` |
 | `--text-display-sm` | 36px | Large display numerals | `text-ds-display-sm` |
+| `--text-display-md` | 44px | Page title | `text-ds-display-md` |
 | `--text-display` | 64px | Homepage masthead | `text-ds-display` |
 
-The standard hero title is 44px and comes from `%bc-page-title` in `abstracts/_mixins.scss`, described in `COMPONENTS.md`. Extend the placeholder. Don't set that size yourself.
+The standard hero title uses `--text-display-md` through `%bc-page-title` in `abstracts/_mixins.scss`, described in `COMPONENTS.md`. Extend the placeholder. Don't set that size yourself.
 
 ## Radius
 
@@ -151,12 +152,12 @@ Write radii as tokens. Literal values off the scale fail the check.
 |---|---|---|---|
 | `--radius-2xs` | 2px | Swatches, thin markers | `rounded-2xs` |
 | `--radius-xs` | 4px | Keyboard hints, small range buttons | `rounded-xs` |
-| `--radius-sm` | 6px | Tags, icon buttons, tabs | `rounded-sm` |
-| `--radius-md` | 8px | Buttons, homepage sections | `rounded-md` |
-| `--radius` | 10px | Inputs, selects, stat strips | `rounded` |
+| `--radius-sm` | 6px | Icon buttons, tabs | `rounded-sm` |
+| `--radius-md` | 8px | Buttons, inputs, selects, homepage sections | `rounded-md` |
+| `--radius` | 10px | Stat strips, segmented toggles | `rounded` |
 | `--radius-lg` | 14px | Cards | `rounded-lg` |
 | `--radius-xl` | 18px | Large section panels | `rounded-xl` |
-| `--radius-pill` | 999px | Badges, status chips, count badges | `rounded-pill` |
+| `--radius-pill` | 999px | Tags, badges, status chips, count badges | `rounded-pill` |
 
 ## Shadow
 
