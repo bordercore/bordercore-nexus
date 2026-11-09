@@ -4,13 +4,7 @@
 // Scoped under .music-library-os to avoid bleed.
 
 .music-library-os {
-  --mlo-line-soft: var(--line-soft, #2a2e3d);
-  --mlo-hairline: color-mix(in oklch, var(--line-soft, #1e212d), transparent 40%);
-  --mlo-bg-2: var(--bg-2, #12141c);
-  --mlo-bg-3: var(--bg-3, #1a1d28);
-  --mlo-fg-3: var(--fg-3, #8a8fa0);
-  --mlo-fg-4: var(--fg-4, #5a5f72);
-  --mlo-accent: var(--accent);
+  --mlo-hairline: color-mix(in oklch, var(--line-soft), transparent 40%);
   --mlo-accent-2: color-mix(in oklch, var(--accent), white 15%);
 
   // Outer app shell — mirrors .todo-app / .cl-app: padding, ambient gradient,
@@ -22,7 +16,7 @@
   margin: -1rem -0.75rem 0 0;
   color: var(--fg-1);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--text-md);
   letter-spacing: -0.005em;
   line-height: 1.55;
 
@@ -84,7 +78,7 @@
     svg {
       flex-shrink: 0;
       color: var(--fg-3);
-      font-size: 13px;
+      font-size: var(--text-base);
     }
 
     input {
@@ -99,7 +93,7 @@
       box-shadow: none;
       color: var(--fg-1);
       font-family: var(--font-ui);
-      font-size: 13.5px;
+      font-size: var(--text-md);
       line-height: 1.55;
 
       &:focus {
@@ -122,9 +116,9 @@
   .mlo-stat-strip {
     display: grid;
     padding: 14px 18px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 10px;
-    background: var(--mlo-bg-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--bg-2);
     grid-template-columns: repeat(4, 1fr);
 
     .mlo-stat {
@@ -137,8 +131,8 @@
       }
 
       .mlo-stat-label {
-        color: var(--mlo-fg-4);
-        font: 500 10px/1.2 var(--font-mono);
+        color: var(--fg-4);
+        font: 500 var(--text-2xs) / 1.2 var(--font-mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
       }
@@ -146,13 +140,13 @@
       .mlo-stat-value {
         margin-top: 4px;
         color: var(--fg-1);
-        font: 600 18px/1.1 var(--font-display);
+        font: 600 var(--text-lg) / 1.1 var(--font-display);
       }
 
       .mlo-stat-hint {
         margin-top: 2px;
-        color: var(--mlo-fg-3);
-        font: 500 11px var(--font-mono);
+        color: var(--fg-3);
+        font: 500 var(--text-xs) var(--font-mono);
       }
     }
   }
@@ -166,7 +160,7 @@
     border-bottom: 1px solid var(--mlo-hairline);
     margin-bottom: 12px;
     color: var(--fg-1);
-    font: 600 15px var(--font-display);
+    font: 600 var(--text-lg) var(--font-display);
     gap: 10px;
   }
 
@@ -185,7 +179,7 @@
     .mlo-section-head {
       padding: 0 8px 6px;
       color: var(--rail-head);
-      font-size: 11px;
+      font-size: var(--text-xs);
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -208,7 +202,7 @@
       border: 1px solid transparent;
       border-radius: var(--radius);
       color: var(--fg-2);
-      font: 500 13px var(--font-ui);
+      font: 500 var(--text-base) var(--font-ui);
       gap: 10px;
       text-decoration: none;
 
@@ -216,7 +210,7 @@
         margin-left: auto;
         color: var(--fg-4);
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: var(--text-xs);
       }
 
       &:hover {
@@ -255,7 +249,7 @@
       background: transparent;
       color: var(--fg-2);
       cursor: pointer;
-      font: 500 13px var(--font-ui);
+      font: 500 var(--text-base) var(--font-ui);
       gap: 8px;
       grid-template-columns: 7px 1fr auto;
       text-align: left;
@@ -263,7 +257,7 @@
       .mlo-playlist-count {
         color: var(--fg-4);
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: var(--text-xs);
       }
 
       &.mlo-playlist-row-active {
@@ -285,7 +279,7 @@
         // Smart playlists include a query below the button, so the hover
         // surface belongs to the list item rather than just the button.
         // This matches the background of the Recent Plays card items.
-        background: var(--mlo-bg-2);
+        background: var(--bg-2);
 
         .mlo-playlist-row {
           color: var(--fg-1);
@@ -299,14 +293,14 @@
     .mlo-playlist-dot {
       width: 7px;
       height: 7px;
-      border-radius: 2px;
+      border-radius: var(--radius-2xs);
       background: var(--mlo-dot-color, var(--accent));
     }
 
     .mlo-playlist-query {
       padding: 0 10px 6px 25px;
       color: var(--mlo-accent-2);
-      font: 500 10px var(--font-mono);
+      font: 500 var(--text-2xs) var(--font-mono);
     }
   }
 
@@ -357,49 +351,19 @@
   }
 
   .mlo-pagehead-title-dim {
-    color: var(--mlo-fg-3);
+    color: var(--fg-3);
     font-weight: 500;
   }
 
   .mlo-pagehead-meta {
     margin: 4px 0 0;
-    color: var(--mlo-fg-3);
-    font: 500 12px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-sm) var(--font-mono);
   }
 
   .mlo-pagehead-actions {
     display: flex;
     gap: 10px;
-  }
-
-  .mlo-btn {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 6px;
-    background: var(--mlo-bg-3);
-    color: var(--fg-1);
-    cursor: pointer;
-    font: 500 12px var(--font-ui);
-    gap: 6px;
-  }
-
-  .mlo-btn-primary {
-    border: 0;
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--accent), white 5%),
-      var(--accent)
-    );
-    box-shadow:
-      0 0 0 1px color-mix(in oklch, var(--accent), transparent 70%),
-      0 0 16px -2px color-mix(in oklch, var(--accent), transparent 50%);
-    color: var(--accent-fg, #fff);
-  }
-
-  .mlo-btn-icon {
-    padding: 6px 10px;
   }
 
   .mlo-body {
@@ -420,15 +384,15 @@
 
   .mlo-section {
     padding: 16px 18px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
     margin-bottom: 16px;
-    background: var(--mlo-bg-2);
+    background: var(--bg-2);
   }
 
   .mlo-section-head-hint {
-    color: var(--mlo-fg-4);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 500 var(--text-2xs) var(--font-mono);
   }
 
   // Pager controls placed at the right edge of an .mlo-section-head row.
@@ -447,33 +411,33 @@
       height: 26px;
       align-items: center;
       justify-content: center;
-      border: 1px solid var(--mlo-line-soft);
-      border-radius: 6px;
-      background: var(--mlo-bg-3);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-sm);
+      background: var(--bg-3);
       color: var(--fg-1);
       cursor: pointer;
-      font-size: 11px;
+      font-size: var(--text-xs);
       transition: background 0.12s, color 0.12s, border-color 0.12s;
 
       &:disabled {
-        color: var(--mlo-fg-4);
+        color: var(--fg-4);
         cursor: not-allowed;
         opacity: 0.5;
       }
 
       // stylelint-disable-next-line no-descending-specificity
       &:hover:not(:disabled) {
-        border-color: color-mix(in oklch, var(--mlo-accent), transparent 50%);
-        background: color-mix(in oklch, var(--mlo-accent), transparent 88%);
-        color: var(--mlo-accent);
+        border-color: color-mix(in oklch, var(--accent), transparent 50%);
+        background: color-mix(in oklch, var(--accent), transparent 88%);
+        color: var(--accent);
       }
     }
   }
 
   .mlo-playlist-stats {
     margin: -6px 0 12px;
-    color: var(--mlo-fg-3);
-    font: 500 11px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-xs) var(--font-mono);
   }
 
   .mlo-playlist-link {
@@ -481,7 +445,7 @@
     text-decoration: none;
 
     &:hover {
-      color: var(--mlo-accent);
+      color: var(--accent);
     }
   }
 
@@ -494,17 +458,17 @@
     left: 0;
     overflow: hidden;
     max-height: 60vh;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 10px;
-    background: var(--mlo-bg-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--bg-2);
     box-shadow: 0 12px 40px -12px rgb(0 0 0 / 60%);
     overflow-y: auto;
   }
 
   .mlo-palette-status {
     padding: 16px;
-    color: var(--mlo-fg-3);
-    font: 500 12px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-sm) var(--font-mono);
     text-align: center;
   }
 
@@ -520,8 +484,8 @@
     display: flex;
     align-items: center;
     padding: 6px 12px;
-    color: var(--mlo-fg-4);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 500 var(--text-2xs) var(--font-mono);
     gap: 8px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -529,7 +493,7 @@
 
   .mlo-palette-group-count {
     margin-left: auto;
-    color: var(--mlo-fg-4);
+    color: var(--fg-4);
   }
 
   .mlo-palette-item {
@@ -541,7 +505,7 @@
     background: transparent;
     color: var(--fg-1);
     cursor: pointer;
-    font: 500 12px var(--font-ui);
+    font: 500 var(--text-sm) var(--font-ui);
     gap: 10px;
     grid-template-columns: 1.4fr 1fr auto;
     text-align: left;
@@ -555,13 +519,13 @@
   .mlo-palette-album-cover {
     width: 32px;
     height: 32px;
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     object-fit: cover;
   }
 
   .mlo-palette-item-active {
-    background: color-mix(in oklch, var(--mlo-accent), transparent 90%);
-    box-shadow: inset 2px 0 0 var(--mlo-accent);
+    background: color-mix(in oklch, var(--accent), transparent 90%);
+    box-shadow: inset 2px 0 0 var(--accent);
   }
 
   .mlo-palette-song-title {
@@ -579,8 +543,8 @@
   }
 
   .mlo-palette-song-meta {
-    color: var(--mlo-fg-3);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-2xs) var(--font-mono);
     white-space: nowrap;
   }
 
@@ -593,9 +557,9 @@
     border: 0;
     border-top: 1px dashed var(--mlo-hairline);
     background: transparent;
-    color: var(--mlo-accent);
+    color: var(--accent);
     cursor: pointer;
-    font: 500 11px var(--font-mono);
+    font: 500 var(--text-xs) var(--font-mono);
     gap: 8px;
     text-align: left;
   }
@@ -605,9 +569,9 @@
     border: 0;
     margin-right: 8px;
     background: transparent;
-    color: var(--mlo-fg-3);
+    color: var(--fg-3);
     cursor: pointer;
-    font: 500 11px var(--font-mono);
+    font: 500 var(--text-xs) var(--font-mono);
 
     &:hover {
       color: var(--fg-1);
@@ -622,8 +586,8 @@
   }
 
   .mlo-search-pager-info {
-    color: var(--mlo-fg-3);
-    font: 500 11px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-xs) var(--font-mono);
   }
 
   .mlo-album-grid {
@@ -647,14 +611,14 @@
       width: 38px;
       height: 38px;
       border: 0;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: linear-gradient(
         180deg,
-        color-mix(in oklch, var(--mlo-accent), white 5%),
-        var(--mlo-accent)
+        color-mix(in oklch, var(--accent), white 5%),
+        var(--accent)
       );
-      box-shadow: 0 0 14px -2px color-mix(in oklch, var(--mlo-accent), transparent 40%);
-      color: var(--accent-fg, #fff);
+      box-shadow: 0 0 14px -2px color-mix(in oklch, var(--accent), transparent 40%);
+      color: var(--accent-fg);
       cursor: pointer;
       opacity: 0;
       transition: opacity 0.12s;
@@ -664,7 +628,7 @@
       position: relative;
       overflow: hidden;
       width: 100%;
-      border-radius: 4px;
+      border-radius: var(--radius-xs);
       aspect-ratio: 1;
 
       .mlo-album-card-cover-link {
@@ -677,7 +641,7 @@
         display: block;
         width: 100%;
         height: 100%;
-        border-radius: 4px;
+        border-radius: var(--radius-xs);
         object-fit: cover;
         transition: transform 1s;
       }
@@ -700,7 +664,7 @@
       max-width: 100%;
       margin-top: 8px;
       color: var(--fg-1);
-      font: 600 13px var(--font-ui);
+      font: 600 var(--text-base) var(--font-ui);
       text-decoration: none;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -710,15 +674,15 @@
       display: block;
       margin-top: 2px;
       color: var(--mlo-accent-2);
-      font: 500 12px var(--font-ui);
+      font: 500 var(--text-sm) var(--font-ui);
       text-decoration: none;
     }
 
     .mlo-album-card-meta {
       display: flex;
       margin-top: 4px;
-      color: var(--mlo-fg-3);
-      font: 500 11px var(--font-mono);
+      color: var(--fg-3);
+      font: 500 var(--text-xs) var(--font-mono);
       gap: 6px;
     }
 
@@ -739,10 +703,10 @@
     align-items: center;
     padding: 1px 6px;
     border: 1px solid color-mix(in oklch, var(--mlo-accent-2), transparent 75%);
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
     background: color-mix(in oklch, var(--mlo-accent-2), transparent 90%);
     color: var(--mlo-accent-2);
-    font: 500 10px var(--font-mono);
+    font: 500 var(--text-2xs) var(--font-mono);
   }
 
   .mlo-song-table {
@@ -753,7 +717,7 @@
 
     .mlo-song-row-play-icon {
       display: none;
-      color: var(--mlo-accent);
+      color: var(--accent);
     }
 
     .mlo-song-row {
@@ -766,13 +730,13 @@
       background: transparent;
       color: var(--fg-2);
       cursor: pointer;
-      font: 500 12px var(--font-ui);
+      font: 500 var(--text-sm) var(--font-ui);
       gap: 12px;
       grid-template-columns: 32px 1.6fr 1.4fr 50px 60px;
       text-align: left;
 
       &:hover {
-        background: color-mix(in oklch, var(--mlo-accent), transparent 96%);
+        background: color-mix(in oklch, var(--accent), transparent 96%);
 
         .mlo-song-row-num-text {
           display: none;
@@ -785,9 +749,9 @@
     }
 
     .mlo-song-row-head {
-      color: var(--mlo-fg-4);
+      color: var(--fg-4);
       cursor: default;
-      font: 500 10px var(--font-mono);
+      font: 500 var(--text-2xs) var(--font-mono);
       letter-spacing: 0.1em;
       text-transform: uppercase;
 
@@ -797,11 +761,11 @@
     }
 
     .mlo-song-row-playing {
-      background: color-mix(in oklch, var(--mlo-accent), transparent 90%);
-      box-shadow: inset 2px 0 0 var(--mlo-accent);
+      background: color-mix(in oklch, var(--accent), transparent 90%);
+      box-shadow: inset 2px 0 0 var(--accent);
 
       .mlo-song-row-title {
-        color: var(--mlo-accent);
+        color: var(--accent);
       }
     }
 
@@ -809,8 +773,8 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      color: var(--mlo-fg-4);
-      font: 500 10px var(--font-mono);
+      color: var(--fg-4);
+      font: 500 var(--text-2xs) var(--font-mono);
     }
 
     .mlo-song-row-artist {
@@ -822,8 +786,8 @@
 
     .mlo-song-row-year,
     .mlo-song-row-length {
-      color: var(--mlo-fg-3);
-      font: 500 11px var(--font-mono);
+      color: var(--fg-3);
+      font: 500 var(--text-xs) var(--font-mono);
       text-align: left;
     }
 
@@ -831,16 +795,16 @@
 
   .mlo-featured {
     padding: 16px 18px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
     margin-bottom: 16px;
-    background: var(--mlo-bg-2);
+    background: var(--bg-2);
   }
 
   .mlo-featured-cover {
     width: 100%;
     max-width: 224px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     aspect-ratio: 1;
     object-fit: cover;
   }
@@ -849,7 +813,7 @@
     display: block;
     margin-top: 12px;
     color: var(--fg-1);
-    font: 600 16px var(--font-display);
+    font: 600 var(--text-lg) var(--font-display);
     text-decoration: none;
   }
 
@@ -857,15 +821,15 @@
     display: block;
     margin-top: 2px;
     color: var(--mlo-accent-2);
-    font: 500 13px var(--font-ui);
+    font: 500 var(--text-base) var(--font-ui);
     text-decoration: none;
   }
 
   .mlo-recent-plays {
     padding: 16px 18px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 10px;
-    background: var(--mlo-bg-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--bg-2);
   }
 
   .mlo-recent-plays-list {
@@ -885,18 +849,18 @@
   }
 
   .mlo-recent-plays-idx {
-    color: var(--mlo-fg-4);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 500 var(--text-2xs) var(--font-mono);
   }
 
   .mlo-recent-plays-title {
     color: var(--fg-1);
-    font: 500 13px var(--font-ui);
+    font: 500 var(--text-base) var(--font-ui);
   }
 
   .mlo-recent-plays-artist {
     color: var(--mlo-accent-2);
-    font: 500 12px var(--font-ui);
+    font: 500 var(--text-sm) var(--font-ui);
     text-decoration: none;
   }
 
@@ -912,7 +876,7 @@
       margin-bottom: 18px;
 
       .mlo-pagehead-meta-letter {
-        color: var(--mlo-accent);
+        color: var(--accent);
         font-weight: 600;
         text-transform: uppercase;
       }
@@ -922,10 +886,10 @@
       display: flex;
       flex-wrap: wrap;
       padding: 12px 14px;
-      border: 1px solid var(--mlo-line-soft);
-      border-radius: 10px;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
       margin-bottom: 24px;
-      background: var(--mlo-bg-2);
+      background: var(--bg-2);
       gap: 6px;
 
       // stylelint-disable-next-line no-descending-specificity
@@ -938,32 +902,32 @@
         align-items: center;
         justify-content: center;
         padding: 0 8px;
-        border-radius: 6px;
-        font: 600 12px var(--font-mono);
+        border-radius: var(--radius-sm);
+        font: 600 var(--text-sm) var(--font-mono);
         text-decoration: none;
         text-transform: uppercase;
       }
 
       // stylelint-disable-next-line no-descending-specificity
       a {
-        color: var(--mlo-fg-3);
+        color: var(--fg-3);
         transition: background 0.12s, color 0.12s;
 
         // stylelint-disable-next-line no-descending-specificity
         &:hover {
-          background: var(--mlo-bg-3);
+          background: var(--bg-3);
           color: var(--fg-1);
         }
       }
 
       .is-current {
-        background: var(--mlo-accent);
-        box-shadow: 0 0 14px -2px color-mix(in oklch, var(--mlo-accent), transparent 40%);
-        color: var(--accent-fg, #fff);
+        background: var(--accent);
+        box-shadow: 0 0 14px -2px color-mix(in oklch, var(--accent), transparent 40%);
+        color: var(--accent-fg);
       }
 
       .is-disabled {
-        color: var(--mlo-fg-4);
+        color: var(--fg-4);
         opacity: 0.55;
         pointer-events: none;
       }
@@ -977,11 +941,11 @@
 
     .mlo-list-empty {
       padding: 32px;
-      border: 1px dashed var(--mlo-line-soft);
-      border-radius: 10px;
-      background: var(--mlo-bg-2);
-      color: var(--mlo-fg-3);
-      font: 500 13px var(--font-ui);
+      border: 1px dashed var(--line-soft);
+      border-radius: var(--radius);
+      background: var(--bg-2);
+      color: var(--fg-3);
+      font: 500 var(--text-base) var(--font-ui);
       text-align: center;
 
       strong {
@@ -1005,9 +969,9 @@
       display: block;
       overflow: hidden;
       width: 100%;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       aspect-ratio: 1;
-      background: var(--mlo-bg-3);
+      background: var(--bg-3);
 
       // stylelint-disable-next-line no-descending-specificity
       img {
@@ -1032,7 +996,7 @@
       max-width: 100%;
       margin-top: 12px;
       color: var(--fg-1);
-      font: 600 14px var(--font-ui);
+      font: 600 var(--text-md) var(--font-ui);
       text-decoration: none;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -1043,8 +1007,8 @@
       align-items: center;
       justify-content: center;
       margin-top: 4px;
-      color: var(--mlo-fg-3);
-      font: 500 11px var(--font-mono);
+      color: var(--fg-3);
+      font: 500 var(--text-xs) var(--font-mono);
       gap: 6px;
 
       strong {
@@ -1075,10 +1039,10 @@
     display: grid;
     align-items: center;
     padding: 18px 22px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
     margin-bottom: 20px;
-    background: var(--mlo-bg-2);
+    background: var(--bg-2);
     gap: 22px;
     grid-template-columns: 96px 1fr;
   }
@@ -1093,7 +1057,7 @@
       overflow: hidden;
       width: 100%;
       height: 100%;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
     }
 
     // stylelint-disable-next-line no-descending-specificity
@@ -1106,9 +1070,9 @@
 
     .mlo-edit-hero-cover-empty {
       display: grid;
-      background: var(--mlo-bg-3);
-      color: var(--mlo-fg-4);
-      font-size: 28px;
+      background: var(--bg-3);
+      color: var(--fg-4);
+      font-size: var(--text-2xl);
       place-items: center;
     }
   }
@@ -1118,8 +1082,8 @@
   }
 
   .mlo-edit-hero-eyebrow {
-    color: var(--mlo-fg-4);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 500 var(--text-2xs) var(--font-mono);
     letter-spacing: 0.12em;
     text-transform: uppercase;
   }
@@ -1128,7 +1092,7 @@
     overflow: hidden;
     margin: 4px 0 6px;
     color: var(--fg-1);
-    font: 600 22px/1.15 var(--font-display);
+    font: 600 var(--text-xl) / 1.15 var(--font-display);
     letter-spacing: -0.01em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1137,8 +1101,8 @@
   .mlo-edit-hero-byline {
     display: flex;
     flex-wrap: wrap;
-    color: var(--mlo-fg-3);
-    font: 500 13px var(--font-ui);
+    color: var(--fg-3);
+    font: 500 var(--text-base) var(--font-ui);
     gap: 6px;
 
     // stylelint-disable-next-line no-descending-specificity
@@ -1147,7 +1111,7 @@
       text-decoration: none;
 
       // stylelint-disable-next-line no-descending-specificity
-      &:hover { color: var(--mlo-accent); }
+      &:hover { color: var(--accent); }
     }
   }
 
@@ -1165,15 +1129,15 @@
   }
 
   .mlo-edit-hero-stat-label {
-    color: var(--mlo-fg-4);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 500 var(--text-2xs) var(--font-mono);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .mlo-edit-hero-stat-value {
     color: var(--fg-1);
-    font: 600 13px var(--font-ui);
+    font: 600 var(--text-base) var(--font-ui);
   }
 
   .mlo-edit-sidebar {
@@ -1185,15 +1149,15 @@
 
   .mlo-edit-sidebar-card {
     padding: 14px 16px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 12px;
-    background: var(--mlo-bg-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
+    background: var(--bg-2);
   }
 
   .mlo-edit-sidebar-head {
     margin-bottom: 10px;
-    color: var(--mlo-fg-3);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-2xs) var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
@@ -1210,41 +1174,41 @@
 
   .mlo-edit-section {
     padding: 18px 22px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
     margin-bottom: 16px;
-    background: var(--mlo-bg-2);
+    background: var(--bg-2);
   }
 
   .mlo-edit-section-head {
     padding-bottom: 10px;
     border-bottom: 1px solid var(--mlo-hairline);
     margin-bottom: 16px;
-    color: var(--mlo-fg-3);
-    font: 500 10px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-2xs) var(--font-mono);
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
 
   .mlo-edit-form-error {
     padding: 10px 14px;
-    border: 1px solid color-mix(in oklch, var(--warn, #f0b840), transparent 60%);
-    border-radius: 8px;
+    border: 1px solid color-mix(in oklch, var(--warn), transparent 60%);
+    border-radius: var(--radius-md);
     margin-bottom: 16px;
-    background: color-mix(in oklch, var(--warn, #f0b840), transparent 88%);
-    color: var(--warn, #f0b840);
-    font: 500 12px var(--font-ui);
+    background: color-mix(in oklch, var(--warn), transparent 88%);
+    color: var(--warn);
+    font: 500 var(--text-sm) var(--font-ui);
   }
 
   .mlo-edit-field-error {
-    color: var(--warn, #f0b840);
-    font: 500 11px var(--font-mono);
+    color: var(--warn);
+    font: 500 var(--text-xs) var(--font-mono);
   }
 
   .mlo-edit-field-hint {
     margin-left: 8px;
-    color: var(--mlo-fg-4);
-    font: 400 10px var(--font-mono);
+    color: var(--fg-4);
+    font: 400 var(--text-2xs) var(--font-mono);
     letter-spacing: 0.04em;
     text-transform: none;
   }
@@ -1253,12 +1217,12 @@
     display: flex;
     flex-wrap: wrap;
     padding: 8px 12px;
-    border: 1px solid color-mix(in oklch, var(--warn, #f0b840), transparent 70%);
-    border-radius: 8px;
+    border: 1px solid color-mix(in oklch, var(--warn), transparent 70%);
+    border-radius: var(--radius-md);
     margin-top: 4px;
-    background: color-mix(in oklch, var(--warn, #f0b840), transparent 90%);
-    color: var(--warn, #f0b840);
-    font: 500 12px var(--font-ui);
+    background: color-mix(in oklch, var(--warn), transparent 90%);
+    color: var(--warn);
+    font: 500 var(--text-sm) var(--font-ui);
     gap: 8px;
 
     > svg {
@@ -1284,14 +1248,14 @@
 
       // stylelint-disable-next-line no-descending-specificity
       &:hover {
-        color: var(--mlo-accent);
+        color: var(--accent);
         text-decoration: underline;
       }
     }
 
     .mlo-edit-dupe-album {
-      color: var(--mlo-fg-3);
-      font-size: 11px;
+      color: var(--fg-3);
+      font-size: var(--text-xs);
     }
   }
 
@@ -1300,18 +1264,18 @@
     align-items: center;
     padding: 3px 10px;
     border: 1px solid color-mix(in oklch, var(--mlo-accent-2), transparent 75%);
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: color-mix(in oklch, var(--mlo-accent-2), transparent 92%);
     color: var(--mlo-accent-2);
     cursor: pointer;
-    font: 500 11px var(--font-mono);
+    font: 500 var(--text-xs) var(--font-mono);
     gap: 6px;
     transition: background 0.12s, color 0.12s, border-color 0.12s;
 
     &:hover {
-      border-color: color-mix(in oklch, var(--mlo-accent), transparent 50%);
-      background: color-mix(in oklch, var(--mlo-accent), transparent 80%);
-      color: var(--mlo-accent);
+      border-color: color-mix(in oklch, var(--accent), transparent 50%);
+      background: color-mix(in oklch, var(--accent), transparent 80%);
+      color: var(--accent);
     }
 
     // Count badge sits to the right of the tag name on the create page so
@@ -1319,10 +1283,10 @@
     // bare-text chip (used elsewhere) still renders cleanly.
     .mlo-edit-tag-chip-count {
       padding: 0 6px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: color-mix(in oklch, var(--mlo-accent-2), transparent 80%);
       color: var(--mlo-accent-2);
-      font-size: 10px;
+      font-size: var(--text-2xs);
       line-height: 1.4;
     }
   }
@@ -1337,14 +1301,14 @@
   .mlo-edit-rating-star {
     border: 0;
     background: transparent;
-    color: var(--mlo-fg-3);
+    color: var(--fg-3);
     cursor: pointer;
-    font-size: 18px;
+    font-size: var(--text-lg);
     line-height: 1;
     transition: color 0.15s ease;
 
     &.rating-star-selected {
-      color: var(--mlo-accent);
+      color: var(--accent);
     }
   }
 
@@ -1356,46 +1320,22 @@
     align-items: center;
     justify-content: flex-end;
     padding: 12px 18px;
-    border: 1px solid var(--mlo-line-soft);
-    border-radius: 12px;
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius);
     margin-top: 4px;
     backdrop-filter: blur(10px);
-    background: color-mix(in oklch, var(--mlo-bg-2), transparent 8%);
+    background: color-mix(in oklch, var(--bg-2), transparent 8%);
     box-shadow: 0 -8px 24px -12px rgb(0 0 0 / 50%);
     gap: 16px;
 
     .mlo-edit-cancel {
-      color: var(--mlo-fg-3);
-      font: 500 12px var(--font-ui);
+      color: var(--fg-3);
+      font: 500 var(--text-sm) var(--font-ui);
       text-decoration: none;
       transition: color 0.12s;
 
       &:hover { color: var(--fg-1); }
     }
-
-    .mlo-edit-save {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 16px;
-      border: 0;
-      border-radius: 6px;
-      background: linear-gradient(
-        180deg,
-        color-mix(in oklch, var(--mlo-accent), white 5%),
-        var(--mlo-accent)
-      );
-      box-shadow: 0 0 14px -4px color-mix(in oklch, var(--mlo-accent), transparent 50%);
-      color: var(--accent-fg, #fff);
-      cursor: pointer;
-      font: 600 12px var(--font-ui);
-      gap: 8px;
-
-      &:disabled {
-        cursor: not-allowed;
-        opacity: 0.6;
-      }
-    }
-
   }
 
   .mlo-edit-loading {
@@ -1405,8 +1345,8 @@
   }
 
   .mlo-edit-loading-spinner {
-    color: var(--mlo-fg-3);
-    font: 500 12px var(--font-mono);
+    color: var(--fg-3);
+    font: 500 var(--text-sm) var(--font-mono);
   }
 
   // ── Song create page ───────────────────────────────────────────
@@ -1449,7 +1389,7 @@
       display: flex;
       align-items: center;
       color: var(--mlo-card-title);
-      font: 600 13px/1.2 var(--font-display);
+      font: 600 var(--text-base) / 1.2 var(--font-display);
       gap: 8px;
       letter-spacing: -0.01em;
       text-transform: none;
@@ -1458,7 +1398,7 @@
         display: inline-block;
         width: 3px;
         height: 14px;
-        border-radius: 2px;
+        border-radius: var(--radius-2xs);
         background: var(--mlo-card-title);
         content: "";
       }
@@ -1475,15 +1415,15 @@
       align-items: center;
       padding: 0 14px;
       border: 0;
-      border-radius: 8px;
+      border-radius: var(--radius-md);
       background: linear-gradient(
         180deg,
-        color-mix(in oklch, var(--mlo-accent), white 5%),
-        var(--mlo-accent)
+        color-mix(in oklch, var(--accent), white 5%),
+        var(--accent)
       );
-      box-shadow: 0 0 14px -4px color-mix(in oklch, var(--mlo-accent), transparent 50%);
-      color: var(--accent-fg, #fff);
-      font: 600 12px var(--font-ui);
+      box-shadow: 0 0 14px -4px color-mix(in oklch, var(--accent), transparent 50%);
+      color: var(--accent-fg);
+      font: 600 var(--text-sm) var(--font-ui);
       letter-spacing: 0.02em;
       transition: filter 120ms, opacity 120ms;
 
@@ -1499,8 +1439,8 @@
 
     .mlo-create-hint {
       margin: 0 0 10px;
-      color: var(--mlo-fg-3);
-      font: 400 12px/1.5 var(--font-ui);
+      color: var(--fg-3);
+      font: 400 var(--text-sm) / 1.5 var(--font-ui);
 
       &:last-child { margin-bottom: 0; }
 
@@ -1514,7 +1454,7 @@
     // single-liner (Tag Suggestions, From this file).
     .mlo-create-hint-tight {
       margin-top: 0;
-      font-size: 11px;
+      font-size: var(--text-xs);
     }
 
     // Reused on the toggle row so the explanatory copy reads as a hint
@@ -1542,8 +1482,8 @@
       gap: 12px;
 
       dt {
-        color: var(--mlo-fg-4);
-        font: 500 10px var(--font-mono);
+        color: var(--fg-4);
+        font: 500 var(--text-2xs) var(--font-mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
       }
@@ -1551,7 +1491,7 @@
       dd {
         margin: 0;
         color: var(--fg-1);
-        font: 600 13px var(--font-ui);
+        font: 600 var(--text-base) var(--font-ui);
       }
     }
 
@@ -1559,9 +1499,9 @@
     // tinted with the warm accent to distinguish it from suggestions sourced
     // from the user's existing library.
     .mlo-edit-tag-chip-id3 {
-      border-color: color-mix(in oklch, var(--mlo-accent), transparent 55%);
-      background: color-mix(in oklch, var(--mlo-accent), transparent 85%);
-      color: var(--mlo-accent);
+      border-color: color-mix(in oklch, var(--accent), transparent 55%);
+      background: color-mix(in oklch, var(--accent), transparent 85%);
+      color: var(--accent);
     }
   }
 }
@@ -1575,7 +1515,7 @@
 
     .rating {
       cursor: pointer;
-      font-size: 18px;
+      font-size: var(--text-lg);
     }
   }
 

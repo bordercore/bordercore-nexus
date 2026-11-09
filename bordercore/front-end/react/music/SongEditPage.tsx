@@ -581,7 +581,7 @@ export function SongEditPage({
           <a href={cancelUrl} className="mlo-edit-cancel">
             Cancel
           </a>
-          <button type="submit" className="mlo-edit-save mlo-btn-primary" disabled={submitting}>
+          <button type="submit" className="refined-btn primary" disabled={submitting}>
             <FontAwesomeIcon icon={faCheck} className="refined-btn-icon" />
             {submitting ? "Saving…" : "Save"}
           </button>

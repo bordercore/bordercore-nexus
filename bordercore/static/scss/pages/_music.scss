@@ -118,7 +118,7 @@
     .dropzone-headline {
       color: var(--fg-0);
       font-family: var(--font-ui);
-      font-size: 18px;
+      font-size: var(--text-lg);
       font-weight: 600;
       letter-spacing: -0.01em;
     }
@@ -127,7 +127,7 @@
       margin-top: 8px;
       color: var(--fg-3);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: var(--text-sm);
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
@@ -150,7 +150,7 @@
       margin: 0 0 2px;
       color: var(--fg-3);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--text-xs);
       font-weight: 500;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -160,7 +160,7 @@
       margin: 0;
       color: var(--fg-0);
       font-family: var(--font-ui);
-      font-size: 14px;
+      font-size: var(--text-md);
       font-weight: 500;
       overflow-wrap: anywhere;
     }
@@ -178,7 +178,7 @@
       border-bottom: 1px solid var(--line);
       color: var(--fg-3);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--text-xs);
       font-weight: 600;
       letter-spacing: 0.08em;
       text-align: left;
@@ -201,7 +201,7 @@
     tbody td.artist {
       color: var(--fg-2);
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: var(--text-sm);
     }
 
     tbody td input[type="text"] {
@@ -228,13 +228,13 @@
     background: color-mix(in oklch, var(--warn), transparent 88%);
     color: var(--warn);
     font-family: var(--font-ui);
-    font-size: 13px;
+    font-size: var(--text-base);
     gap: 12px;
 
     .notice-label {
       color: var(--warn);
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--text-xs);
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -258,13 +258,13 @@
       justify-content: space-between;
       color: var(--fg-1);
       font-family: var(--font-ui);
-      font-size: 13px;
+      font-size: var(--text-base);
       gap: 12px;
 
       .count {
         color: var(--fg-3);
         font-family: var(--font-mono);
-        font-size: 11px;
+        font-size: var(--text-xs);
         font-variant-numeric: tabular-nums;
         letter-spacing: 0.04em;
       }
@@ -282,7 +282,7 @@
     .progress-track {
       overflow: hidden;
       height: 8px;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: color-mix(in oklch, var(--fg-3), transparent 80%);
     }
 

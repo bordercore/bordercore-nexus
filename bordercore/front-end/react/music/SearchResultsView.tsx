@@ -146,7 +146,7 @@ const SearchResultsView: React.FC<Props> = ({
         <div className="mlo-search-pager">
           <button
             type="button"
-            className="mlo-btn"
+            className="refined-btn"
             disabled={page === 0}
             onClick={() => setPage(p => Math.max(0, p - 1))}
           >
@@ -157,7 +157,7 @@ const SearchResultsView: React.FC<Props> = ({
           </span>
           <button
             type="button"
-            className="mlo-btn"
+            className="refined-btn"
             disabled={page >= totalPages - 1}
             onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
           >
