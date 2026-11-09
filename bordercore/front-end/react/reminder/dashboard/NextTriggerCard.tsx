@@ -82,7 +82,7 @@ export function NextTriggerCard({ reminder, now }: NextTriggerCardProps) {
         <span className={progressClass} />
       </div>
       <div className="rm-nextup-actions">
-        <a className="rm-ghost-btn" href={reminder.detail_url}>
+        <a className="refined-btn ghost" href={reminder.detail_url}>
           open
         </a>
       </div>

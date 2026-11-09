@@ -76,9 +76,7 @@
     "color-literal": 3
   },
   "bordercore/static/scss/pages/_bookmarks.scss": {
-    "color-literal": 4,
-    "off-scale-font-size": 2,
-    "off-scale-radius": 1
+    "color-literal": 4
   },
   "bordercore/static/scss/pages/_bookshelf-card-catalog.scss": {
     "color-literal": 3
@@ -141,18 +139,10 @@
     "off-scale-radius": 4,
     "private-alias": 4
   },
-  "bordercore/static/scss/pages/_reminders-dashboard.scss": {
-    "color-literal": 8,
-    "off-scale-font-size": 15,
-    "off-scale-radius": 1
-  },
   "bordercore/static/scss/pages/_tag-curator.scss": {
-    "color-literal": 6,
-    "off-scale-font-size": 1,
-    "private-alias": 2
+    "color-literal": 6
   },
   "bordercore/static/scss/pages/_todo-refined.scss": {
-    "color-literal": 4,
-    "off-scale-font-size": 4
+    "color-literal": 4
   }
 }

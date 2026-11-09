@@ -7,10 +7,10 @@
 // intentional pairing, not a theme choice.
 
 .rm-dashboard {
-  --rm-cyan: oklch(78% 0.15 230deg);
-  --rm-cyan-soft: oklch(78% 0.15 230deg / 18%);
-  --rm-cyan-glow: oklch(78% 0.15 230deg / 35%);
-  --rm-cyan-edge: oklch(78% 0.15 230deg / 40%);
+  --rm-cyan: var(--accent-cyan);
+  --rm-cyan-soft: color-mix(in oklch, var(--accent-cyan) 18%, transparent);
+  --rm-cyan-glow: color-mix(in oklch, var(--accent-cyan) 35%, transparent);
+  --rm-cyan-edge: color-mix(in oklch, var(--accent-cyan) 40%, transparent);
 
   display: grid;
   padding: 28px 36px 60px;
@@ -63,7 +63,7 @@
   h1 {
     margin: 0 0 4px;
     color: var(--fg-0);
-    font-size: 24px;
+    font-size: var(--text-2xl);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -211,7 +211,7 @@
   padding: 0 20px;
   color: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 
@@ -232,7 +232,7 @@
   padding: 0 4px;
   color: var(--fg-3);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--text-xs);
   gap: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -363,11 +363,11 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--line-soft);
-  border-radius: 3px;
+  border-radius: var(--radius-2xs);
   background: var(--bg-3);
   color: var(--fg-4);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: var(--text-2xs);
 
   &.is-lit {
     border-color: var(--rm-cyan-edge);
@@ -471,14 +471,14 @@
   .rm-rail-card-title {
     color: var(--rail-head);
     font-family: var(--font-ui);
-    font-size: 10.5px;
+    font-size: var(--text-xs);
     font-weight: 600;
   }
 
   .rm-rail-card-meta {
     color: var(--fg-4);
     font-family: var(--font-mono);
-    font-size: 10.5px;
+    font-size: var(--text-xs);
     text-transform: none;
   }
 }
@@ -526,7 +526,7 @@
   margin-top: -6px;
   color: var(--rm-cyan);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--text-sm);
 }
 
 .rm-nextup-countdown {
@@ -538,7 +538,7 @@
 
   .rm-nextup-num {
     color: var(--fg-0);
-    font-size: 32px;
+    font-size: var(--text-display-sm);
     font-weight: 600;
     letter-spacing: -0.02em;
     text-shadow: 0 0 16px var(--rm-cyan-glow);
@@ -560,13 +560,7 @@
   .rm-nextup-progress-bar {
     display: block;
     height: 100%;
-    background: linear-gradient(
-      90deg,
-      oklch(70% 0.24 310deg) 0%,
-      oklch(72% 0.26 350deg) 30%,
-      oklch(80% 0.18 35deg) 60%,
-      oklch(78% 0.15 230deg) 100%
-    );
+    background: linear-gradient(90deg, var(--accent), var(--accent-3), var(--accent-4));
     box-shadow: 0 0 12px var(--rm-cyan-glow);
     transition: width 0.5s ease;
   }
@@ -588,28 +582,6 @@
   color: var(--fg-3);
   font-family: var(--font-mono);
   font-size: 12px;
-}
-
-.rm-ghost-btn {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 12px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--fg-2);
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  text-decoration: none;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
-
-  &:hover {
-    border-color: var(--line);
-    background: var(--bg-3);
-    color: var(--fg-0);
-    text-decoration: none;
-  }
 }
 
 // Up-next card
@@ -640,7 +612,7 @@
     overflow: hidden;
     color: var(--fg-0);
     font-family: var(--font-ui);
-    font-size: 13.5px;
+    font-size: var(--text-md);
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -682,7 +654,7 @@
   .rm-stat-num {
     color: var(--fg-0);
     font-family: var(--font-ui);
-    font-size: 22px;
+    font-size: var(--text-xl);
     font-weight: 600;
     letter-spacing: -0.01em;
   }
@@ -690,7 +662,7 @@
   .rm-stat-label {
     color: var(--fg-3);
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: var(--text-2xs);
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
@@ -735,7 +707,7 @@
   background: var(--bg-3);
   color: var(--fg-0);
   font-family: var(--font-mono);
-  font-size: 12.5px;
+  font-size: var(--text-base);
 }
 
 .rm-modal-error {
@@ -752,7 +724,7 @@
 .rm-field-error {
   color: var(--danger);
   font-family: var(--font-ui);
-  font-size: 11.5px;
+  font-size: var(--text-sm);
 }
 
 .rm-modal-checks {
@@ -768,7 +740,7 @@
   color: var(--fg-1);
   cursor: pointer;
   font-family: var(--font-ui);
-  font-size: 12.5px;
+  font-size: var(--text-base);
   gap: 8px;
 }
 
@@ -816,7 +788,7 @@
   border: 1px dashed var(--line-soft);
   border-radius: var(--radius-lg);
   color: var(--fg-3);
-  font-size: 13.5px;
+  font-size: var(--text-md);
   text-align: center;
 
   h5 {

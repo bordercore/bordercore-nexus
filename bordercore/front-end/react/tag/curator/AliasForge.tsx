@@ -76,7 +76,12 @@ export function AliasForge({
             </option>
           ))}
         </select>
-        <button type="button" className="tg-action" onClick={submit} disabled={!forgeAlias.trim()}>
+        <button
+          type="button"
+          className="refined-btn ghost"
+          onClick={submit}
+          disabled={!forgeAlias.trim()}
+        >
           <FontAwesomeIcon icon={faPlus} /> forge
         </button>
       </div>

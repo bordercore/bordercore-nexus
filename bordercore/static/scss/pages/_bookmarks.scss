@@ -11,7 +11,7 @@
 }
 
 // Combined search bar with inline filter chips. Vertical metrics match the
-// /todo/ "Search tasks" input (.todo-search-input): 10px block padding + 13.5px
+// /todo/ "Search tasks" input (.todo-search-input): 10px block padding + 14px
 // text at the page's 1.55 line-height, so the bar stands the same height as the
 // todo search field rather than the shorter 32px /music/ track. `flex: 1` lets
 // the bar grow into the action row's remaining space.
@@ -93,7 +93,7 @@
         // surface and read as obscured behind the fg-3 placeholder.
         color: var(--fg-0);
         font-family: var(--font-ui);
-        font-size: 13.5px;
+        font-size: var(--text-md);
 
         // Inherit the page's 1.55 line-height (matching .todo-search-input) so
         // the input text and caret stand at the same height as the todo search
@@ -349,7 +349,7 @@
     width: 24px;
     height: 24px;
     flex: 0 0 auto;
-    border-radius: 3px;
+    border-radius: var(--radius-2xs);
 
     &.fallback {
       display: inline-flex;
@@ -976,7 +976,7 @@
       }
 
       svg {
-        font-size: 15px;
+        font-size: var(--text-lg);
       }
     }
 

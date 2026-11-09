@@ -191,7 +191,7 @@
 
   .todo-search-input {
     padding: 10px 36px 10px 38px;
-    font-size: 13.5px;
+    font-size: var(--text-md);
   }
 
   .todo-sort-wrap {
@@ -289,7 +289,7 @@
     flex-wrap: wrap;
     align-items: center;
     color: var(--fg-0);
-    font-size: 14.5px;
+    font-size: var(--text-md);
     font-weight: 600;
     gap: 8px;
     letter-spacing: -0.01em;
@@ -406,7 +406,7 @@
   .todo-empty {
     padding: 48px 20px;
     color: var(--fg-3);
-    font-size: 13.5px;
+    font-size: var(--text-md);
     text-align: center;
   }
 
@@ -514,7 +514,7 @@
       }
 
       svg {
-        font-size: 15px;
+        font-size: var(--text-lg);
       }
     }
 
