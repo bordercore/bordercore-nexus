@@ -96,6 +96,16 @@ def checked_response(response: requests.Response, service: str) -> Any:
         raise UserError(f"{service} returned an invalid JSON response.", 502)
 
 
+def output_limit_error(model: str, limit: int, accuracy_only: bool) -> UserError:
+    task = "the accuracy check" if accuracy_only else "the lesson"
+    return UserError(
+        f"{model} reached the {limit:,}-token output limit before finishing {task}, "
+        "so the partial result was discarded. The limit covers the model's reasoning "
+        "as well as its answer. Regenerate, or choose another model.",
+        502,
+    )
+
+
 def generate(
     source: dict[str, str], selected: dict[str, str], *, accuracy_only: bool = False
 ) -> str:
@@ -113,13 +123,16 @@ def generate(
     )
     prompt = "Source JSON:\n" + json.dumps(source, ensure_ascii=False)
     if provider == "anthropic":
+        # Reasoning counts against the limit, so lessons need room well beyond
+        # the length the prompt asks for.
+        limit = 4000 if accuracy_only else 32000
         result = checked_response(
             requests.post(
                 "https://api.anthropic.com/v1/messages",
                 auth=APIAuth({"x-api-key": key, "anthropic-version": "2023-06-01"}),
                 json={
                     "model": model,
-                    "max_tokens": 4000 if accuracy_only else 16000,
+                    "max_tokens": limit,
                     "system": system_prompt,
                     "messages": [{"role": "user", "content": prompt}],
                 },
@@ -129,10 +142,7 @@ def generate(
             "Anthropic",
         )
         if result.get("stop_reason") == "max_tokens":
-            raise UserError(
-                "The model ran out of output space. Try another model or regenerate.",
-                502,
-            )
+            raise output_limit_error(model, limit, accuracy_only)
         return "\n".join(
             b.get("text", "")
             for b in result.get("content", [])
@@ -150,9 +160,8 @@ def generate(
             {"role": "user", "content": prompt},
         ],
     }
-    payload["max_completion_tokens" if provider == "openai" else "max_tokens"] = (
-        4000 if accuracy_only else 20000
-    )
+    limit = 4000 if accuracy_only else 20000
+    payload["max_completion_tokens" if provider == "openai" else "max_tokens"] = limit
     if provider == "openai":
         payload["response_format"] = {"type": "json_object"}
     result = checked_response(
@@ -166,6 +175,8 @@ def generate(
         PROVIDERS[provider]["label"],
     )
     choices = result.get("choices", [])
+    if choices and choices[0].get("finish_reason") == "length":
+        raise output_limit_error(model, limit, accuracy_only)
     if not choices or choices[0].get("finish_reason") not in ("stop", None):
         raise UserError(
             "The model did not finish the lesson. Try another model or regenerate.", 502

@@ -359,6 +359,42 @@ def test_provider_requests(provider, monkeypatch):
     )
 
 
+@pytest.mark.parametrize(
+    "accuracy_only, limit, task",
+    [(False, "32,000", "the lesson"), (True, "4,000", "the accuracy check")],
+)
+def test_truncated_anthropic_output_is_explained(accuracy_only, limit, task, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    post = Mock(
+        return_value=Mock(ok=True, json=lambda: {"stop_reason": "max_tokens", "content": []})
+    )
+    monkeypatch.setattr(generation.requests, "post", post)
+    with pytest.raises(generation.UserError) as error:
+        generation.generate(
+            {"question": "q", "answer": "a"},
+            {"provider": "anthropic", "model": "test-model"},
+            accuracy_only=accuracy_only,
+        )
+    message = str(error.value)
+    assert "test-model" in message
+    assert f"{limit}-token output limit" in message
+    assert task in message
+    assert post.call_args.kwargs["json"]["max_tokens"] == int(limit.replace(",", ""))
+
+
+def test_truncated_openai_output_is_explained(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    result = {"choices": [{"finish_reason": "length", "message": {"content": "{"}}]}
+    monkeypatch.setattr(
+        generation.requests, "post", Mock(return_value=Mock(ok=True, json=lambda: result))
+    )
+    with pytest.raises(generation.UserError) as error:
+        generation.generate(
+            {"question": "q", "answer": "a"}, {"provider": "openai", "model": "test-model"}
+        )
+    assert "20,000-token output limit" in str(error.value)
+
+
 def test_catalog_failure(monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test")
     monkeypatch.setattr(
