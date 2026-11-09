@@ -7,6 +7,8 @@ from .base import *
 
 DEBUG = True
 
+LUMEN_ENVIRONMENT = "development"
+
 for t in TEMPLATES:
     t["OPTIONS"]["debug"] = True
 

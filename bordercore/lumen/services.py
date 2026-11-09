@@ -92,7 +92,9 @@ def enqueue(
     if not settings.LUMEN_GENERATION_ENABLED:
         raise UserError("Lesson generation is currently disabled.", 503)
     if (
-        GenerationJob.objects.filter(status__in=ACTIVE_STATUSES).count()
+        GenerationJob.objects.filter(
+            status__in=ACTIVE_STATUSES, environment=settings.LUMEN_ENVIRONMENT
+        ).count()
         >= settings.LUMEN_QUEUE_LIMIT
     ):
         raise UserError("The generation queue is full. Please try again later.", 429)
@@ -107,6 +109,7 @@ def enqueue(
         question_uuid=question.uuid,
         source={"question": question.question, "answer": question.answer},
         selected=selected,
+        environment=settings.LUMEN_ENVIRONMENT,
         review_lesson=review_lesson,
     )
 
@@ -118,7 +121,7 @@ def claim_job() -> GenerationJob | None:
         return None
     job = (
         GenerationJob.objects.select_for_update(skip_locked=True)
-        .filter(status="queued")
+        .filter(status="queued", environment=settings.LUMEN_ENVIRONMENT)
         .order_by("created_at")
         .first()
     )

@@ -43,6 +43,9 @@ class GenerationJob(models.Model):
     question_uuid = models.UUIDField()
     source = models.JSONField()
     selected = models.JSONField()
+    # Development and production share one database, so each worker only
+    # claims jobs queued by its own environment's web process.
+    environment = models.CharField(max_length=20, db_default="production")
     status = models.CharField(max_length=20, default="queued")
     message = models.TextField(default="Waiting to begin…")
     created_at = models.DateTimeField(default=timezone.now)

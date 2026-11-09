@@ -109,6 +109,20 @@ def test_queue_dedup_limit_and_claim(owner, question, settings):
     assert services.claim_job() is None
 
 
+def test_workers_only_claim_jobs_from_their_environment(owner, question, settings):
+    settings.LUMEN_ENVIRONMENT = "development"
+    job = services.enqueue(owner, str(question.uuid))
+    assert job.environment == "development"
+    settings.LUMEN_ENVIRONMENT = "production"
+    assert services.claim_job() is None
+    # Another environment's backlog must not fill this one's queue.
+    settings.LUMEN_QUEUE_LIMIT = 1
+    other = services.enqueue(owner, str(QuestionFactory(user=owner).uuid))
+    assert services.claim_job().id == other.id
+    settings.LUMEN_ENVIRONMENT = "development"
+    assert services.claim_job().id == job.id
+
+
 def test_expired_job_is_not_replayed(owner, question, monkeypatch):
     services.enqueue(owner, str(question.uuid))
     job = services.claim_job()

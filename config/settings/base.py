@@ -364,5 +364,7 @@ if SENTRY_DSN:
 
 # Lumen generation is opt-in; the library remains readable when disabled.
 LUMEN_GENERATION_ENABLED = os.environ.get("LUMEN_GENERATION_ENABLED", "false").lower() == "true"
+# Jobs are tagged with this value and only claimed by a worker that shares it.
+LUMEN_ENVIRONMENT = "production"
 LUMEN_QUEUE_LIMIT = 4
 LUMEN_JOB_TIMEOUT_SECONDS = 900
