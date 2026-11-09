@@ -358,7 +358,11 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
       {notice && (
         <div className="lumen-notice" role="alert">
           {notice}
-          <button onClick={() => setNotice("")} aria-label="Dismiss notice">
+          <button
+            className="refined-btn ghost"
+            onClick={() => setNotice("")}
+            aria-label="Dismiss notice"
+          >
             ×
           </button>
         </div>
@@ -412,13 +416,18 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
             <label>
               Custom model ID
               <input
+                className="refined-input"
                 value={model}
                 onChange={e => setModel(e.target.value)}
                 placeholder="Enter a model ID"
               />
             </label>
           )}
-          <button disabled={saving || !model || !preferencesDirty} onClick={saveProvider}>
+          <button
+            className="refined-btn primary"
+            disabled={saving || !model || !preferencesDirty}
+            onClick={saveProvider}
+          >
             {saving ? "Saving…" : "Save generation settings"}
           </button>
         </div>
@@ -457,6 +466,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                 />
                 <a href={`${lesson.html_url}?download=1`}>Download HTML ↓</a>
                 <button
+                  className="refined-btn"
                   disabled={!ready || busy || !lesson.can_regenerate || Boolean(preferencesDirty)}
                   onClick={() => generate(lesson.question_uuid)}
                 >
@@ -508,6 +518,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                         ) : (
                           <>
                             <button
+                              className="refined-btn primary"
                               disabled={
                                 accuracyBusy || !lesson.can_regenerate || lesson.source_changed
                               }
@@ -535,6 +546,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                       prepare a correction.
                     </p>
                     <button
+                      className="refined-btn"
                       disabled={
                         !ready ||
                         busy ||
@@ -579,6 +591,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
             <label htmlFor="lumen-uuid">Drill question UUID</label>
             <div className="lumen-controls">
               <input
+                className="refined-input"
                 id="lumen-uuid"
                 value={uuid}
                 onChange={e => setUuid(e.target.value)}
@@ -586,7 +599,10 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                 required
                 pattern="[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
               />
-              <button disabled={!ready || busy || Boolean(preferencesDirty)}>
+              <button
+                className="refined-btn primary"
+                disabled={!ready || busy || Boolean(preferencesDirty)}
+              >
                 Create lesson ↗
               </button>
             </div>
@@ -600,6 +616,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
               Your library <small>{library.count}</small>
             </h2>
             <input
+              className="refined-input"
               type="search"
               aria-label="Search lessons"
               placeholder="Search title, concept, or UUID"
@@ -630,11 +647,19 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
             </p>
           )}
           <nav className="lumen-controls" aria-label="Library pages">
-            <button disabled={page === 1} onClick={() => setPage(n => n - 1)}>
+            <button
+              className="refined-btn"
+              disabled={page === 1}
+              onClick={() => setPage(n => n - 1)}
+            >
               Previous
             </button>
             <span>Page {page}</span>
-            <button disabled={!library.has_next} onClick={() => setPage(n => n + 1)}>
+            <button
+              className="refined-btn"
+              disabled={!library.has_next}
+              onClick={() => setPage(n => n + 1)}
+            >
               Next
             </button>
           </nav>
