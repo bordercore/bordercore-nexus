@@ -79,6 +79,9 @@ Six distinct hues, tuned per theme. Use them for every chart except sleep stages
 | `--series-4` | `series-4` |
 | `--series-5` | `series-5` |
 | `--series-6` | `series-6` |
+| `--series-fg` | `series-fg` |
+
+`--series-fg` is not a series. It is the text or glyph color for anything drawn on a series fill, such as a call-to-action button or a checked box. It is `--bg-0`, so it is dark on the dark themes' bright fills and light on the light theme's darker fills.
 
 ### Domain palettes
 

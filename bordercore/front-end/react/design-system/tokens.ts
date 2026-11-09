@@ -85,6 +85,7 @@ export const colorGroups: TokenGroup[] = [
       { name: "--series-4", use: "Fourth series" },
       { name: "--series-5", use: "Fifth series" },
       { name: "--series-6", use: "Sixth series" },
+      { name: "--series-fg", use: "Text or glyph drawn on a series fill" },
     ],
   },
   {

@@ -89,6 +89,7 @@ const colors = {
     4: cssVar("series-4"),
     5: cssVar("series-5"),
     6: cssVar("series-6"),
+    fg: cssVar("series-fg"),
   },
 
   // Sleep-stage domain palette

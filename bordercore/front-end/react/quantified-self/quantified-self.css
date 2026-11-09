@@ -1048,13 +1048,13 @@
   border: 0;
   border-radius: 8px;
   background: linear-gradient(180deg, var(--qs-accent), color-mix(in oklch, var(--qs-accent), black 15%));
-  color: var(--accent-fg);
+  color: var(--series-fg);
   box-shadow: 0 0 16px -2px color-mix(in oklch, var(--qs-accent) 50%, transparent);
   font: 500 13px/1 var(--font-ui);
   transition: box-shadow 200ms var(--ease-out);
 }
 .qs-page .qs-ranges .qs-cta:hover {
-  color: var(--accent-fg);
+  color: var(--series-fg);
   box-shadow: 0 0 22px -2px color-mix(in oklch, var(--qs-accent) 70%, transparent);
 }
 /* Matches the site's refined select: themed surface, own chevron. */
@@ -1844,7 +1844,7 @@
   content: "✓";
   font-size: var(--text-2xs);
   line-height: 1;
-  color: var(--accent-fg);
+  color: var(--series-fg);
 }
 .qs-page .qs-night-check:disabled {
   opacity: 0.35;
@@ -2069,7 +2069,7 @@
 }
 .qs-sleep-trend {
   fill: none;
-  stroke: color-mix(in oklch, var(--series-6), white 55%);
+  stroke: color-mix(in oklch, var(--series-6), var(--fg-0) 45%);
   stroke-width: 2;
   stroke-dasharray: 5 3;
 }
@@ -2139,8 +2139,8 @@
   border-radius: 2px;
 }
 .qs-stage-awake {
-  fill: var(--series-4);
-  background: var(--series-4);
+  fill: var(--stage-awake);
+  background: var(--stage-awake);
 }
 .qs-stage-rem {
   fill: var(--stage-rem);
