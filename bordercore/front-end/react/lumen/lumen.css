@@ -62,10 +62,6 @@
 .lumen-app .refined-btn {
   max-width: 100%;
 }
-.lumen-app .refined-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 .lumen-app :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

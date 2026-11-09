@@ -161,7 +161,9 @@ a {
   text-decoration: none;
   transition: color 0.15s ease-in-out;
 
-  &:hover {
+  // :where keeps this rule's specificity unchanged. Links styled as buttons
+  // keep their button color on hover.
+  &:not(:where(.refined-btn)):hover {
     color: var(--link-hover-color);
     text-decoration: none;
   }

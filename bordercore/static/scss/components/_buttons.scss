@@ -5,8 +5,8 @@
 
 // Base .btn reset for elements with class="btn ..." — structural styling
 // only (display, padding, line-height, border-radius, text alignment,
-// link-decoration removal). The .btn-primary / .btn-secondary modifiers
-// below paint background/border/color on top. Listed first so source-order
+// link-decoration removal). The .btn-primary modifier below paints
+// background/border/color on top. Listed first so source-order
 // conflicts go to the modifiers. Consumers: 404/403/500 error pages and
 // music/index.html. React code uses refined-btn / namespaced button classes
 // instead.
