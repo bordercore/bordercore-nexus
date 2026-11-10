@@ -234,10 +234,11 @@
   padding: 0.45rem 0.6rem;
   border: 1px solid var(--line-soft);
   border-radius: 0.375rem;
-  appearance: auto;
   background: var(--bg-2);
   color: var(--accent);
   font-size: 0.85rem;
+
+  @include refined-select-chevron(10px, 30px);
 
   &:focus {
     border-color: var(--accent);

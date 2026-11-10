@@ -550,6 +550,19 @@
 }
 
 // ==== Select ====
+// The browser's own arrow hugs the right border and ignores padding. Any
+// select given a border or background must drop it and draw this chevron,
+// with $room of right padding reserved for it. bin/check_design.py enforces
+// this as native-select-arrow.
+@mixin refined-select-chevron($inset: 14px, $room: 36px) {
+  padding-right: $room;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238a8fa0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='1 1.5 6 6.5 11 1.5'/></svg>");
+  background-position: right $inset center;
+  background-repeat: no-repeat;
+  background-size: 12px 8px;
+}
+
 .refined-select-wrap {
   position: relative;
 

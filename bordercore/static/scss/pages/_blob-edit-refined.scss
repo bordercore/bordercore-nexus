@@ -1141,6 +1141,7 @@
 
   .be-template select {
     @extend %be-input-base;
+    @include refined-select-chevron(12px, 34px);
   }
 
   // ---- drill question edit — Recent Tags list (rendered inside .be-section

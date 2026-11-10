@@ -16,6 +16,8 @@ label {color:var(--lumen-muted)!important}
 button {background:var(--lumen-button)!important;color:#fff!important;border:0!important;border-radius:999px!important;padding:.5rem 1.1rem!important;cursor:pointer}
 button:hover {filter:brightness(1.12)}
 select,input:not([type=range]):not([type=checkbox]):not([type=radio]) {background:var(--lumen-inset)!important;color:var(--lumen-text)!important;border:1px solid var(--lumen-border)!important;border-radius:8px}
+/* The native arrow hugs the right border and ignores padding, so draw one with room around it. */
+select:not([multiple]):not([size]) {appearance:none!important;padding-right:2.25rem!important;background-image:linear-gradient(45deg,transparent 50%,var(--lumen-muted) 50%),linear-gradient(135deg,var(--lumen-muted) 50%,transparent 50%)!important;background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
 input {accent-color:var(--lumen-gold)!important}
 th,td {border-color:var(--lumen-border)!important}
 svg text {fill:var(--lumen-text)!important}

@@ -452,6 +452,74 @@ def _declaration_violations(prop: str, raw_value: str, scale: Scale) -> list[tup
     return results
 
 
+_SELECT_SUBJECT_RE = re.compile(r"(?:&\s*)?select(?![\w-])\S*|\S*\.(?:[\w-]+-)?select(?![\w-])\S*")
+_PSEUDO_RE = re.compile(r":{1,2}[\w-]+(?:\([^)]*\))?")
+_SELECT_SURFACE_RE = re.compile(
+    r"@extend\b|(?<![\w$-])(?:border|background|background-color)\s*:"
+    r"(?!\s*(?:none|0|transparent|inherit|initial|unset)\s*(?:!important\s*)?[;}])"
+)
+_SELECT_ARROW_RE = re.compile(r"(?<![\w$-])appearance\s*:\s*none\b|@include\s+refined-select-chevron\b")
+
+
+def _rule_blocks(clean: str) -> list[tuple[tuple[str, ...], str, int, str]]:
+    """Each rule block as (ancestor selectors, own selector, offset, own declarations)."""
+    blocks: list[tuple[tuple[str, ...], str, int, str]] = []
+    stack: list[tuple[str, int, list[str]]] = []
+    header_start = 0
+    index = 0
+    while index < len(clean):
+        char = clean[index]
+        if clean.startswith("#{", index):
+            index = clean.find("}", index) + 1 or len(clean)
+            continue
+        if char == "{":
+            header = " ".join(clean[header_start:index].split())
+            if stack:
+                stack[-1][2].append(clean[header_start:index])
+            stack.append((header, header_start, []))
+            header_start = index + 1
+        elif char == "}" and stack:
+            header, offset, own = stack.pop()
+            own.append(clean[header_start:index + 1])
+            ancestors = tuple(h for h, _, _ in stack if not h.startswith("@"))
+            blocks.append((ancestors, header, offset + len(clean[offset:]) - len(clean[offset:].lstrip()), "".join(own)))
+            header_start = index + 1
+        elif char == ";":
+            if stack:
+                stack[-1][2].append(clean[header_start:index + 1])
+            header_start = index + 1
+        index += 1
+    return blocks
+
+
+def _native_select_arrows(clean: str) -> list[tuple[int, str]]:
+    """Selects given a border or background that keep the browser's arrow.
+
+    The native arrow hugs the right border and ignores padding, so a restyled
+    select must remove it (appearance: none) and draw its own.
+    """
+    styled: dict[tuple[tuple[str, ...], str], int] = {}
+    replaced: set[tuple[tuple[str, ...], str]] = set()
+    for ancestors, header, offset, own in _rule_blocks(clean):
+        if header.startswith("@"):
+            continue
+        for part in _split_top_level(header, ","):
+            selector = " ".join(_PSEUDO_RE.sub("", part).split())
+            subject = re.split(r"[\s>+~]+", selector)[-1] if selector else ""
+            if "react-select" in subject or not _SELECT_SUBJECT_RE.fullmatch(subject):
+                continue
+            key = (ancestors, selector)
+            if _SELECT_ARROW_RE.search(own):
+                replaced.add(key)
+            if _SELECT_SURFACE_RE.search(own):
+                styled.setdefault(key, offset)
+    return [
+        (offset, f"{key[1]} restyles a select but keeps the browser's arrow")
+        for key, offset in styled.items()
+        if key not in replaced
+    ]
+
+
 def scan_css(path: str, text: str, scale: Scale) -> list[Violation]:
     """Find color/font literals, private aliases and off-scale sizes in SCSS or CSS."""
     clean = _blank_comments(text)
@@ -477,6 +545,8 @@ def scan_css(path: str, text: str, scale: Scale) -> list[Violation]:
     for match in _PROP_RE.finditer(declarations):
         for rule, detail in _declaration_violations(match.group(1), match.group(2), scale):
             add(match.start(1), rule, detail)
+    for offset, detail in _native_select_arrows(clean):
+        add(offset, "native-select-arrow", detail)
     return [v for _, v in sorted(found, key=lambda pair: pair[0])]
 
 

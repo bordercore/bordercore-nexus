@@ -424,6 +424,8 @@
     font: 400 12px/1 var(--font-mono);
     outline: none;
 
+    @include refined-select-chevron(8px, 26px);
+
     &:focus { border-color: var(--accent); }
   }
 

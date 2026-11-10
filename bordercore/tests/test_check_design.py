@@ -815,3 +815,41 @@ def test_compare_needs_a_ref_argument(repo):
 
 def test_staged_rejects_baseline_writes(repo):
     assert m.main(["--staged", "--update-baseline"], root=repo) == 2
+
+
+def _select_rules(text):
+    return [v.rule for v in m.scan_css("a.scss", text, SCALE) if v.rule == "native-select-arrow"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        ".x select {\n  border: 1px solid var(--line);\n}",
+        ".x-filter-select {\n  background: var(--bg-2);\n}",
+        ".x select {\n  appearance: auto;\n  background-color: var(--bg-2);\n}",
+        ".x select {\n  @extend %x-input-base;\n}",
+        # Removing the arrow for one parent says nothing about another.
+        ".a select {\n  border: 1px solid var(--line);\n}\n.b select {\n  appearance: none;\n}",
+    ],
+)
+def test_styled_select_keeping_native_arrow_is_flagged(text):
+    assert _select_rules(text) == ["native-select-arrow"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        ".x select {\n  border: 1px solid var(--line);\n  appearance: none;\n}",
+        ".x select {\n  background: var(--bg-2);\n  @include refined-select-chevron;\n}",
+        ".f {\n  input,\n  select {\n    border: 1px solid var(--line);\n  }\n\n"
+        "  select {\n    appearance: none;\n  }\n}",
+        ".x select {\n  color: inherit;\n  border: none;\n  background: transparent;\n}",
+        ".x select:focus {\n  border-color: var(--accent);\n}",
+        ".x-select-wrap {\n  border: 1px solid var(--line);\n}",
+        ".x select option {\n  background: var(--bg-2);\n}",
+        ".react-select__control {\n  border: 1px solid var(--line);\n}",
+        ".x input {\n  border: 1px solid var(--line);\n}",
+    ],
+)
+def test_select_with_own_arrow_or_no_surface_passes(text):
+    assert _select_rules(text) == []

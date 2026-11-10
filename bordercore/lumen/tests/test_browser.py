@@ -39,6 +39,7 @@ bits needed m ≈ −n·ln p / (ln 2)²</span>
         <pre><code id="program">const x = 2;</code></pre>
         <p id="money">Costs $5 and $10.</p>
         <button onclick="this.textContent='Working'">Try</button>
+        <select id="pick" style="padding:8px 12px"><option>noun</option></select>
         </body></html>''', "followups": [
             {"question": r"What is \(x^2\)?", "answer": r"\(x \times x\)"}
         ]},
@@ -59,6 +60,14 @@ bits needed m ≈ −n·ln p / (ln 2)²</span>
         "const s = getComputedStyle(document.querySelector('#display mjx-container svg'));"
         "return [s.backgroundColor, s.borderTopWidth, s.borderTopLeftRadius, s.paddingTop];"
     ) == ["rgba(0, 0, 0, 0)", "0px", "0px", "0px"]
+    # The native arrow hugs the border, so the theme draws its own with room.
+    appearance, padding_right, image = browser.execute_script(
+        "const s = getComputedStyle(document.getElementById('pick'));"
+        "return [s.appearance, parseFloat(s.paddingRight), s.backgroundImage];"
+    )
+    assert appearance == "none"
+    assert padding_right >= 32
+    assert "gradient" in image
     assert browser.find_element(By.ID, "program").text == "const x = 2;"
     assert browser.find_element(By.ID, "money").text == "Costs $5 and $10."
     assert not browser.find_elements(By.CSS_SELECTOR, "[data-mjx-error]")

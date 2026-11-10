@@ -52,6 +52,7 @@ Enforced by `bin/check_design.py`, across SCSS, CSS, `.tsx`, `.ts`, `.jsx` and `
 - No private custom property that renames a shared font, easing, duration or radius.
 - No `font-size` or `border-radius` off the scale, in `px`, `rem` or `em` at 16px per rem. `calc()`, `clamp()`, `min()` and `max()` must contain a token.
 - No inline `style={...}` and no `<style>` element in React. See `design/PATTERNS.md` for the one escape, which covers `style={...}` only.
+- No restyled `select` that keeps the browser's arrow. A rule that gives a select a border or background must also remove the arrow and draw the shared chevron.
 
 Enforced by `bordercore/tests/test_general.py::test_html`:
 

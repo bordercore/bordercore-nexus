@@ -260,6 +260,17 @@
   min-width: 0;
   color-scheme: dark light;
 }
+/* The browser's arrow hugs the right border and ignores padding, so every
+   select draws the site chevron. Rules below only adjust its spacing. */
+.qs-page select,
+.qs-dialog select {
+  padding-right: 32px;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%238a8fa0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><polyline points='1 1.5 6 6.5 11 1.5'/></svg>");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 12px 8px;
+}
 .qs-toolbar input,
 .qs-toolbar select,
 .qs-import-fields > label > input,

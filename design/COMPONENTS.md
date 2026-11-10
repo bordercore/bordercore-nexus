@@ -63,6 +63,7 @@ Sources: `components/_refined-components.scss`, `components/_refined-modal.scss`
 | `@mixin refined-input-surface` | Input surface for a custom input. Owns border, background, focus ring and placeholder |
 | `@mixin refined-search-input($width: 240px)` | Page-header search: wrapper with icon and input |
 | `.refined-select-wrap` containing `.refined-select` | Select. The wrapper draws the chevron |
+| `@mixin refined-select-chevron($inset: 14px, $room: 36px)` | Chevron for a select styled outside `.refined-select`. Removes the browser's arrow, draws the chevron `$inset` from the right edge and reserves `$room` of right padding |
 | `.refined-seg` containing `button` and `button.active` | Segmented toggle |
 | `.refined-field` containing `label` and a control | Label and control stack, on pages and in modals. Use `.optional` inside the label |
 | `.refined-row-2` | Two fields side by side |

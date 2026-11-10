@@ -72,6 +72,7 @@ The commit hook runs `bin/check_design.py --staged`, which checks the staged con
 | `off-scale-radius` | A `px`, `rem` or `em` radius not in the scale, or a size function with no token | Use a `--radius*` token |
 | `inline-style` | `style={...}` in React | Use a class. See `PATTERNS.md` for the `// must remain inline` escape |
 | `style-tag` | A `<style>` element in React | Move the rules to a stylesheet |
+| `native-select-arrow` | A rule gives a `select` a border or background but keeps the browser's arrow, which hugs the right border and ignores padding | Use `.refined-select`, or `@include refined-select-chevron` in the same rule. In plain CSS, set `appearance: none` and draw the chevron there |
 
 Other messages:
 
