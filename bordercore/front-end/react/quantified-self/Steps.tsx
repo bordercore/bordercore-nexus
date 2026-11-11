@@ -75,6 +75,7 @@ export default function Steps(props: Props) {
   const { root, start, end, revision, onRange, onAdd, onImport } = props;
   const [source, setSource] = useState("");
   const [data, setData] = useState<StepsData | null>(null);
+  const [loading, setLoading] = useState(true);
   const [sources, setSources] = useState<StepsData["sources"]>([]);
   const [page, setPage] = useState(0);
   const [error, setError] = useState("");
@@ -84,7 +85,7 @@ export default function Steps(props: Props) {
   const query = new URLSearchParams({ start, end, source }).toString();
   useEffect(() => {
     let active = true;
-    setData(null);
+    setLoading(true);
     setError("");
     api<StepsData>(`${root}steps/summary/?${query}`)
       .then(result => {
@@ -94,7 +95,13 @@ export default function Steps(props: Props) {
         }
       })
       .catch(err => {
-        if (active) setError(errorText(err));
+        if (active) {
+          setError(errorText(err));
+          setData(null);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
     return () => {
       active = false;
@@ -128,7 +135,7 @@ export default function Steps(props: Props) {
           <div>
             range{" "}
             <b>
-              {start} → {end}
+              {days[0]?.date ?? start} → {days[days.length - 1]?.date ?? end}
             </b>{" "}
             · {summary?.days ?? "…"} recorded days · daily step totals
           </div>
@@ -173,14 +180,13 @@ export default function Steps(props: Props) {
           </button>
         </p>
       )}
-      {!data && !error && <Spinner />}
-      <div className="qs-kpis qs-kpis-4" aria-busy={!data && !error}>
+      <div className="qs-kpis qs-kpis-4" aria-busy={loading}>
         <Kpi
           lead
           label="latest day"
           value={number(latest?.steps)}
           unit="steps"
-          meta={latest?.date ?? "no readings in this range"}
+          meta={latest?.date ?? (loading ? "Loading…" : "no readings in this range")}
         />
         <Kpi
           label="daily average"
@@ -201,10 +207,13 @@ export default function Steps(props: Props) {
           meta={`${summary?.days ?? 0} recorded days`}
         />
       </div>
-      <section className="qs-panel qs-bp-chart">
+      <section className="qs-panel qs-bp-chart" aria-busy={loading}>
         <div className="qs-panel-head qs-ruled">
           <h2 className="qs-panel-title">Daily steps</h2>
-          <span className="qs-muted">bars · daily total / line · 7-day trend</span>
+          <div className="qs-muted">
+            bars · daily total / line · 7-day trend
+            <div className="qs-steps-loading-slot">{loading && <Spinner size="sm" />}</div>
+          </div>
         </div>
         <div ref={ref}>
           <svg
@@ -280,7 +289,7 @@ export default function Steps(props: Props) {
         </div>
         <div className="qs-panel-foot">
           Samples are summed within each source.{" "}
-          {source
+          {(data?.source ?? source)
             ? "Showing only the selected source."
             : "Each day uses its highest source total; devices are never added together."}{" "}
           This may differ from Apple Health’s source priorities. Each sample belongs to its start

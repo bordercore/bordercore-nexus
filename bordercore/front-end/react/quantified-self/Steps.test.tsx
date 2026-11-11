@@ -1,6 +1,6 @@
 import React from "react";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Steps from "./Steps";
 import ReadingForm from "./ReadingForm";
@@ -48,11 +48,13 @@ function setup() {
     onChanged: vi.fn(),
     onImport: vi.fn(),
   };
-  render(<Steps {...props} />);
-  return props;
+  const view = render(<Steps {...props} />);
+  return { ...props, view };
 }
 it("shows daily totals, preserves zero and gaps, and fetches the selected source", async () => {
-  vi.mocked(api).mockResolvedValue(data);
+  vi.mocked(api)
+    .mockResolvedValueOnce(data)
+    .mockResolvedValue({ ...data, source: "2" });
   setup();
   expect(
     await screen.findByRole("button", { name: "2025-01-10: 0 steps; show samples" })
@@ -125,4 +127,75 @@ it("saves a zero-step manual entry with count units", async () => {
     "POST",
     expect.objectContaining({ value: "0", unit: "count" })
   );
+});
+
+it("keeps the existing results and page rows in place while a new range loads", async () => {
+  let resolve!: (value: StepsData) => void;
+  vi.mocked(api)
+    .mockResolvedValueOnce(data)
+    .mockImplementationOnce(
+      () =>
+        new Promise(done => {
+          resolve = done;
+        })
+    );
+  const { view, ...props } = setup();
+  const bar = await screen.findByRole("button", { name: "2025-01-08: 1,200 steps; show samples" });
+  const card = screen.getByText("daily average").parentElement!;
+  const rowCount = view.container.children.length;
+  view.rerender(<Steps {...props} start="2024-12-01" />);
+  expect(card).toHaveTextContent("600steps");
+  expect(bar).toBeInTheDocument();
+  expect(card.parentElement).toHaveAttribute("aria-busy", "true");
+  expect(view.container.children).toHaveLength(rowCount);
+  expect(screen.getByRole("status", { name: "Loading" }).closest(".qs-panel-head")).not.toBeNull();
+  const updated = {
+    ...data,
+    days: [{ ...days[0], steps: 2400 }],
+    summary: { ...data.summary, mean: 2400 },
+  };
+  await act(async () => resolve(updated));
+  expect(card).toHaveTextContent("2,400steps");
+  expect(card.parentElement).toHaveAttribute("aria-busy", "false");
+  expect(view.container.children).toHaveLength(rowCount);
+  expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+});
+
+it("ignores an older range response while the latest request is pending", async () => {
+  let resolveOld!: (value: StepsData) => void;
+  let resolveNew!: (value: StepsData) => void;
+  vi.mocked(api)
+    .mockResolvedValueOnce(data)
+    .mockImplementationOnce(
+      () =>
+        new Promise(done => {
+          resolveOld = done;
+        })
+    )
+    .mockImplementationOnce(
+      () =>
+        new Promise(done => {
+          resolveNew = done;
+        })
+    );
+  const { view, ...props } = setup();
+  await screen.findByRole("button", { name: "2025-01-08: 1,200 steps; show samples" });
+  view.rerender(<Steps {...props} start="2024-12-01" />);
+  view.rerender(<Steps {...props} start="2024-11-01" />);
+  await act(async () => resolveOld({ ...data, summary: { ...data.summary, mean: 999 } }));
+  expect(screen.getByText("daily average").parentElement).toHaveTextContent("600steps");
+  expect(screen.getByRole("status", { name: "Loading" })).toBeInTheDocument();
+  await act(async () => resolveNew({ ...data, summary: { ...data.summary, mean: 3000 } }));
+  expect(screen.getByText("daily average").parentElement).toHaveTextContent("3,000steps");
+  expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
+});
+
+it("clears stale results and ends loading when a range refresh fails", async () => {
+  vi.mocked(api).mockResolvedValueOnce(data).mockRejectedValueOnce(new Error("offline"));
+  const { view, ...props } = setup();
+  await screen.findByRole("button", { name: "2025-01-08: 1,200 steps; show samples" });
+  view.rerender(<Steps {...props} start="2024-12-01" />);
+  expect(await screen.findByRole("alert")).toHaveTextContent("offline");
+  expect(screen.getByText("daily average").parentElement).toHaveTextContent("—");
+  expect(screen.queryByRole("status", { name: "Loading" })).not.toBeInTheDocument();
 });
