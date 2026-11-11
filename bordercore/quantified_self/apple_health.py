@@ -23,9 +23,9 @@ from .services import CARDIAC_UNITS, KINDS, LB_KG, ZONE, fail, lock_user, normal
 
 MAX_ZIP_BYTES = 512 * 1024 * 1024
 MAX_XML_BYTES = 4 * 1024 * 1024 * 1024
-MAX_READINGS = 100000
+MAX_READINGS = 500000
 IMPORT_MODELS = {**KINDS, "sleep": SleepInterval}
-HEALTH_KINDS = ("weight", "blood-pressure", "resting-heart-rate", "hrv", "sleep")
+HEALTH_KINDS = ("weight", "blood-pressure", "resting-heart-rate", "hrv", "sleep", "steps")
 SLEEP_STAGES = {
     "HKCategoryValueSleepAnalysisInBed": "in_bed",
     "HKCategoryValueSleepAnalysisAwake": "awake",
@@ -36,6 +36,7 @@ SLEEP_STAGES = {
     "HKCategoryValueSleepAnalysisAsleepREM": "rem",
 }
 TYPES = {
+    "HKQuantityTypeIdentifierStepCount": "steps",
     "HKCategoryTypeIdentifierSleepAnalysis": "sleep",
     "HKQuantityTypeIdentifierRestingHeartRate": "resting-heart-rate",
     "HKQuantityTypeIdentifierHeartRateVariabilitySDNN": "hrv",
@@ -108,7 +109,7 @@ class HealthParser:
     def record(self, record: dict[str, str]) -> None:
         self.selected_records += 1
         if self.selected_records > MAX_READINGS * 10:
-            fail("This export contains too many supported measurement entries (limit 1,000,000).")
+            fail("This export contains too many supported measurement entries (limit 5,000,000).")
         kind = TYPES[record["type"]]
         start = timestamp(record.get("startDate", ""))
         end = timestamp(record.get("endDate", record.get("startDate", "")))
@@ -133,9 +134,14 @@ class HealthParser:
             return
         try:
             value = Decimal(record.get("value", ""))
-            if not value.is_finite() or not 0 < value < 1000000:
+            if not value.is_finite() or not 0 <= value < 1000000 or (kind != "steps" and value == 0):
                 raise ValueError
-            if kind == "weight":
+            if kind == "steps":
+                if record.get("unit") != "count" or value != value.to_integral_value():
+                    fail("Apple Health steps must be whole numbers in count units.")
+                data.update(value=str(int(value)), unit="count", end=end.isoformat())
+                self.add(kind, data, [kind, source, start.isoformat(), end.isoformat(), int(value)])
+            elif kind == "weight":
                 unit = record.get("unit")
                 if unit == "g":
                     value /= 1000
@@ -162,7 +168,7 @@ class HealthParser:
                     self.repeated += 1
                 pair[kind].add(int(value))
                 if len(self.pressure) > MAX_READINGS:
-                    fail("Import at most 100,000 distinct readings at a time.")
+                    fail("Import at most 500,000 distinct readings at a time.")
         except (InvalidOperation, ValueError):
             fail("An Apple Health measurement has an invalid value.")
 
@@ -175,11 +181,11 @@ class HealthParser:
         else:
             self.rows[external_id] = {"kind": kind, "data": data}
         if len(self.rows) > MAX_READINGS:
-            fail("Import at most 100,000 distinct readings at a time.")
+            fail("Import at most 500,000 distinct readings at a time.")
 
     def counts(self) -> dict[str, int]:
         return {kind.replace("-", "_"): sum(row["kind"] == kind for row in self.rows.values())
-                for kind in ("weight", "resting-heart-rate", "hrv", "sleep")}
+                for kind in ("weight", "resting-heart-rate", "hrv", "sleep", "steps")}
 
     def finish(self) -> tuple[list[dict[str, Any]], dict[str, Any]]:
         incomplete = ambiguous = 0

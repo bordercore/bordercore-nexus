@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from .models import (AwakeningEvent, BloodPressureReading, DataSource,
                      HeartRateVariabilityReading, ImportBatch, RestingHeartRateReading,
-                     SleepNight, WeightReading)
+                     SleepNight, StepReading, WeightReading)
 
 ZONE = "America/New_York"
 CARDIAC_MODELS: dict[str, type[RestingHeartRateReading] | type[HeartRateVariabilityReading]] = {
@@ -28,9 +28,10 @@ CARDIAC_MODELS: dict[str, type[RestingHeartRateReading] | type[HeartRateVariabil
 }
 CARDIAC_UNITS = {"resting-heart-rate": "bpm", "hrv": "ms"}
 KINDS: dict[str, type[AwakeningEvent] | type[WeightReading] | type[BloodPressureReading]
-            | type[RestingHeartRateReading] | type[HeartRateVariabilityReading]] = {
+            | type[RestingHeartRateReading] | type[HeartRateVariabilityReading] | type[StepReading]] = {
     "awakenings": AwakeningEvent,
     "weight": WeightReading,
+    "steps": StepReading,
     "blood-pressure": BloodPressureReading,
     **CARDIAC_MODELS,
 }
@@ -157,6 +158,18 @@ def normalize(kind: str, data: dict[str, Any]) -> dict[str, Any]:
         if unit not in ("lb", "kg"):
             fail("Weight unit must be lb or kg.")
         values.update(value=value, unit=unit, kilograms=(value * (LB_KG if unit == "lb" else 1)).quantize(Decimal("0.000001")))
+    elif kind == "steps":
+        raw = str(data.get("value", ""))
+        if not re.fullmatch(r"[0-9]{1,6}", raw):
+            fail("Steps must be a whole number from 0 to 999,999.")
+        if data.get("unit", "count") != "count":
+            fail("Step unit must be count.")
+        ended_at = parse_timestamp(data["end"]) if data.get("end") else None
+        if ended_at and (occurred_at is None or ended_at < occurred_at):
+            fail("A step interval requires a start time and cannot end before it starts.")
+        if ended_at and ended_at > timezone.now() + timedelta(minutes=5):
+            fail("A step interval cannot end in the future.")
+        values.update(value=int(raw), ended_at=ended_at)
     elif kind in CARDIAC_UNITS:
         unit = CARDIAC_UNITS[kind]
         if data.get("unit", unit) != unit:
@@ -262,6 +275,8 @@ def serialize(kind: str, row: Any) -> dict[str, Any]:
                       utc_offset=row.occurred_at.astimezone(ZoneInfo(row.timezone)).strftime("%z") if row.occurred_at else "")
         if kind == "weight":
             result.update(value=str(row.value), unit=row.unit, kilograms=float(row.kilograms))
+        elif kind == "steps":
+            result.update(value=str(row.value), unit="count", end=row.ended_at.isoformat() if row.ended_at else "")
         elif kind in CARDIAC_UNITS:
             result.update(value=str(row.value), unit=CARDIAC_UNITS[kind])
         else:

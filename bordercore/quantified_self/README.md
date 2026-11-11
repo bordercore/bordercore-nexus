@@ -1,6 +1,6 @@
 # Quantified Self
 
-Bordercore's `/quantified-self/` app records weight, blood pressure, resting heart rate, HRV, and timestamped
+Bordercore's `/quantified-self/` app records weight, blood pressure, resting heart rate, HRV, steps, and timestamped
 sleep awakenings. It includes a dashboard, tracker detail views, editable history,
 night completeness review, CSV preview/import, and CSV export. The Wumpus listener
 is intentionally not included.
@@ -109,7 +109,7 @@ format marker to third-party files unless using the same encoding.
 
 Select **Apple Health ZIP** in Imports and upload the iPhone's Export All Health
 Data archive. Preview shows totals for weight, blood pressure, resting heart rate,
-HRV (SDNN), and sleep intervals, with new/existing counts,
+HRV (SDNN), steps, and sleep intervals, with new/existing counts,
 sources, date ranges, pairing warnings, and up to 50 recent readings. The preview
 shows counts for each tracker/source pair, with opt-in checkboxes and a selected
 new/existing total. For example, choose only Google Health for sleep while choosing
@@ -153,7 +153,7 @@ button presses and do not mark an awakening night complete.
 
 The importer streams only `apple_health_export/export.xml` (or root `export.xml`)
 without extracting the archive. Limits: 512 MB ZIP, 4 GB XML, 10,000 archive entries,
-1,000,000 relevant XML records, and 100,000 distinct readings. Parsing happens before
+5,000,000 relevant XML records, and 500,000 distinct readings. Parsing happens before
 acquiring the account write lock. Only selected measurements are saved in the
 preview batch; the original ZIP and unrelated health data are not retained.
 
@@ -208,3 +208,34 @@ database, with the repository's normal Elasticsearch mocking enabled. Never assu
 host. In `bordercore/`, run `npm test -- front-end/react/quantified-self`,
 `npm run typecheck`, and the production Vite build. Browser smoke tests should use
 sandbox with synthetic data and the intended code revision.
+
+## Steps
+
+The Steps view shows daily totals, recorded-day averages, a seven-calendar-day
+trend, source selection, and the original samples for a selected day. Missing days
+are unknown; an explicit zero remains zero. Samples can be added manually, edited,
+excluded, deleted, exported, and imported through the usual account-scoped records
+and CSV endpoints. The step unit is `count`, with whole values from 0 to 999,999.
+An optional `end` timestamp preserves the end of an imported interval.
+
+Apple Health `HKQuantityTypeIdentifierStepCount` records are imported individually.
+The identity includes source, start, end, and count, so overlapping exports skip
+existing samples and preserve corrections and exclusions. ZIP previews now allow
+500,000 distinct supported readings to accommodate years of step samples.
+
+Daily totals sum included samples **within each source**. By default each day uses
+the highest source total, with source-name order breaking ties. A source selector
+restricts the view to one source. This avoids adding phone and watch copies together;
+it does not reproduce Apple's source priorities or merge disjoint device coverage.
+The table names the source used for every day. Intervals crossing midnight belong
+entirely to their start date in the record's timezone (`HKTimeZone` when present,
+otherwise America/New_York), matching other measurement date handling.
+
+`GET /quantified-self/steps/summary/?start=YYYY-MM-DD&end=YYYY-MM-DD&source=<id>`
+returns daily totals, trends, sources, and range statistics. Omit `source` for the
+highest-source-per-day policy. Aggregation happens in the database so the browser
+loads daily totals, then samples for a single day on demand.
+
+Apply migration `0004_stepreading` before serving the updated app. No historical
+data is imported by the migration; use Imports → Apple Health and select the step
+sources after reviewing the preview.

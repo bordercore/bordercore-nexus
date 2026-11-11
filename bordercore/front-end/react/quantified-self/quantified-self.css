@@ -2224,3 +2224,23 @@
     padding: 16px;
   }
 }
+
+.qs-page .qs-tone-steps {
+  --qs-tone: var(--series-1);
+}
+.qs-page .qs-steps-bar {
+  fill: var(--series-1);
+  cursor: pointer;
+}
+.qs-page .qs-steps-bar:hover,
+.qs-page .qs-steps-bar:focus-visible,
+.qs-page .qs-steps-bar[aria-pressed="true"] {
+  stroke: var(--fg-1);
+  stroke-width: 2;
+}
+.qs-page .qs-steps-trend {
+  fill: none;
+  stroke: var(--series-2);
+  stroke-width: 2;
+  pointer-events: none;
+}

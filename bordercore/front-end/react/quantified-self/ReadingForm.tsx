@@ -31,7 +31,16 @@ export default function ReadingForm({
     timezone: row?.timezone || "America/New_York",
     utc_offset: timestamp ? timestamp.slice(-6) : row?.utc_offset || "",
     value: row?.value || "",
-    unit: row?.unit || (kind === "hrv" ? "ms" : kind === "resting-heart-rate" ? "bpm" : unit),
+    end: row?.end || "",
+    unit:
+      row?.unit ||
+      (kind === "steps"
+        ? "count"
+        : kind === "hrv"
+          ? "ms"
+          : kind === "resting-heart-rate"
+            ? "bpm"
+            : unit),
     systolic: String(row?.systolic || ""),
     diastolic: String(row?.diastolic || ""),
     pulse: String(row?.pulse || ""),
@@ -52,22 +61,26 @@ export default function ReadingForm({
         step={
           type === "number"
             ? name === "value"
-              ? kind === "weight"
-                ? "0.001"
-                : "0.000001"
+              ? kind === "steps"
+                ? "1"
+                : kind === "weight"
+                  ? "0.001"
+                  : "0.000001"
               : "1"
             : type === "time"
               ? "1"
               : undefined
         }
         min={
-          type === "number"
-            ? name === "value"
-              ? kind === "weight"
-                ? "0.001"
-                : "0.000001"
-              : "1"
-            : undefined
+          kind === "steps" && name === "value"
+            ? "0"
+            : type === "number"
+              ? name === "value"
+                ? kind === "weight"
+                  ? "0.001"
+                  : "0.000001"
+                : "1"
+              : undefined
         }
         onChange={e =>
           setValues({
@@ -135,6 +148,10 @@ export default function ReadingForm({
               "time",
               kind === "awakenings"
             )}
+            {kind === "steps" && field("value", "Steps", "number", true)}
+            {kind === "steps" &&
+              row?.end &&
+              field("end", "Interval end (with UTC offset)", "text", true)}
             {kind === "weight" && (
               <>
                 {field("value", "Weight", "number", true)}

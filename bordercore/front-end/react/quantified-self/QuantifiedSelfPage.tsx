@@ -11,11 +11,13 @@ import Awakenings from "./Awakenings";
 import BloodPressure from "./BloodPressure";
 import Cardiac from "./Cardiac";
 import Sleep from "./Sleep";
+import Steps from "./Steps";
 import Weight from "./Weight";
 import "./quantified-self.css";
 
 const accents: Record<TrackerView, string> = {
   sleep: "blue",
+  steps: "cyan",
   "resting-heart-rate": "orange",
   hrv: "green",
   awakenings: "purple",
@@ -24,6 +26,7 @@ const accents: Record<TrackerView, string> = {
 };
 const tabs: Tab[] = [
   "overview",
+  "steps",
   "sleep",
   "awakenings",
   "weight",
@@ -239,7 +242,19 @@ export default function QuantifiedSelfPage({ root }: { root: string }) {
             {error} <button onClick={refresh}>Retry</button>
           </p>
         )}
-        {view.tab === "sleep" ? (
+        {view.tab === "steps" ? (
+          <Steps
+            root={root}
+            start={view.start}
+            end={view.end}
+            revision={revision}
+            onRange={(start, end) => setView({ ...view, start, end })}
+            onAdd={() => setForm({ kind: "steps" })}
+            onEdit={row => setForm({ kind: "steps", row })}
+            onChanged={refresh}
+            onImport={() => setView({ ...view, tab: "imports" })}
+          />
+        ) : view.tab === "sleep" ? (
           <Sleep
             root={root}
             start={view.start}

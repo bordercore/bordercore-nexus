@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth.models import User
 
-from . import sleep
+from . import sleep, steps
 from .models import (AwakeningEvent, BloodPressureReading, SleepNight,
                      WeightReading)
 from .services import CARDIAC_MODELS, LB_KG, ZONE, serialize
@@ -91,7 +91,7 @@ def dashboard(user: User, start: date, end: date, unit: str) -> dict[str, Any]:
         cardiac_summary.update({f"{key}_days": len(in_range), f"{key}_readings": sum(len(rows) for rows in in_range),
             f"mean_{key}": average([mean([float(r.value) for r in rows]) for rows in in_range]),
             f"latest_{key}": serialize(kind, latest) if latest else None})
-    return {"days": days, "timezone": ZONE, "unit": unit, "sleep": sleep.dashboard(user, start, end),
+    return {"days": days, "timezone": ZONE, "unit": unit, "sleep": sleep.dashboard(user, start, end), "steps": steps.dashboard(user, start, end),
         "summary": {**cardiac_summary, "completed_nights": len(reviewed), "total_nights": len(days), "mean_awakenings": average(reviewed),
                     "recorded_awakenings": len(events), "weight_days": sum(bool(weight_days[d]) for d in weight_days if d >= start),
                     "pressure_readings": len(in_range_pressure), "pressure_days": len({r.date for r in in_range_pressure}),

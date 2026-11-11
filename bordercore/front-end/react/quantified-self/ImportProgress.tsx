@@ -13,6 +13,7 @@ interface Progress {
   resting_heart_rate?: number;
   hrv?: number;
   sleep?: number;
+  steps?: number;
   duplicates?: number;
   kind?: string;
 }
@@ -164,6 +165,7 @@ export default function ImportProgress({
           {progress.resting_heart_rate !== undefined &&
             ` · ${progress.resting_heart_rate.toLocaleString()} resting heart rate readings`}
           {progress.hrv !== undefined && ` · ${progress.hrv.toLocaleString()} HRV readings`}
+          {progress.steps !== undefined && ` · ${progress.steps.toLocaleString()} step samples`}
           {progress.sleep !== undefined && ` · ${progress.sleep.toLocaleString()} sleep intervals`}
           {progress.duplicates !== undefined
             ? ` · ${progress.duplicates.toLocaleString()} repeated entries detected`

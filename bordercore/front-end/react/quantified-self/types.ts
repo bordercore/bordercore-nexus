@@ -1,4 +1,10 @@
-export type Kind = "awakenings" | "weight" | "blood-pressure" | "resting-heart-rate" | "hrv";
+export type Kind =
+  | "awakenings"
+  | "weight"
+  | "blood-pressure"
+  | "resting-heart-rate"
+  | "hrv"
+  | "steps";
 export type TrackerView = Kind | "sleep";
 export type Tab = "overview" | TrackerView | "imports";
 export type Status = "unreviewed" | "complete" | "incomplete";
@@ -13,6 +19,7 @@ export interface Reading {
   timezone?: string;
   utc_offset?: string;
   timestamp?: string;
+  end?: string;
   value?: string;
   unit?: string;
   kilograms?: number;
@@ -58,6 +65,7 @@ export interface Day {
 }
 export interface Dashboard {
   sleep?: SleepData;
+  steps?: StepsData;
   days: Day[];
   unit: string;
   timezone: string;
@@ -86,6 +94,7 @@ export interface Dashboard {
   };
 }
 export const labels: Record<Kind, string> = {
+  steps: "Steps",
   "resting-heart-rate": "Resting heart rate",
   hrv: "HRV",
   awakenings: "Awakenings",
@@ -119,4 +128,19 @@ export interface SleepData {
   sources: { id: number; name: string; latest: string }[];
   summary: { nights: number; mean_seconds: number | null; latest: SleepDay | null };
   events?: { uuid: string; timestamp: string; source: string }[];
+}
+
+export interface StepsDay {
+  date: string;
+  steps: number | null;
+  trend: number | null;
+  source: string | null;
+  samples: number;
+}
+export interface StepsData {
+  days: StepsDay[];
+  sources: { id: number; name: string }[];
+  source: string;
+  timezone: string;
+  summary: { days: number; total: number; mean: number | null; latest: StepsDay | null };
 }

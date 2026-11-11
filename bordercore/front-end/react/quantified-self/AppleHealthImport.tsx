@@ -4,7 +4,7 @@ import { labels } from "./types";
 import ImportFilePicker from "./ImportFilePicker";
 import ImportProgress, { useImportProgress } from "./ImportProgress";
 
-type HealthKind = "weight" | "blood-pressure" | "resting-heart-rate" | "hrv" | "sleep";
+type HealthKind = "weight" | "blood-pressure" | "resting-heart-rate" | "hrv" | "sleep" | "steps";
 const importLabels = { ...labels, sleep: "Sleep intervals" };
 interface Summary {
   kind: HealthKind;
@@ -115,9 +115,9 @@ export default function AppleHealthImport({
     <div aria-busy={busy}>
       <p>
         Upload the ZIP from Apple Health’s “Export All Health Data”. Preview and import weight,
-        blood pressure, resting heart rate, HRV (SDNN), and sleep intervals. Choose which trackers
-        and sources to save after previewing. Sources and measurement times are preserved; other
-        health data is ignored.
+        blood pressure, resting heart rate, HRV (SDNN), steps, and sleep intervals. Choose which
+        trackers and sources to save after previewing. Sources and measurement times are preserved;
+        other health data is ignored.
       </p>
       <form onSubmit={upload}>
         <fieldset disabled={busy}>
@@ -141,7 +141,7 @@ export default function AppleHealthImport({
         </fieldset>
       </form>
       <p className="qs-muted">
-        Up to 512 MB compressed / 100,000 readings. Large exports may take a minute or more to
+        Up to 512 MB compressed / 500,000 readings. Large exports may take a minute or more to
         process. Repeated and overlapping exports skip existing readings and preserve your
         corrections.
       </p>

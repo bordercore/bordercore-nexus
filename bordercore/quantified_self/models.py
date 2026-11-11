@@ -155,3 +155,16 @@ class SleepInterval(Observation):
             models.CheckConstraint(condition=Q(ended_at__gt=models.F("started_at")), name="qs_sleep_interval_order"),
             models.CheckConstraint(condition=Q(stage__in=["awake", "light", "deep", "rem", "asleep", "restless", "in_bed"]), name="qs_sleep_stage"),
         ]
+
+
+class StepReading(Measurement):
+    """An additive step sample; date is the start date in the recorded timezone."""
+    value = models.PositiveIntegerField()
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta(Measurement.Meta):
+        constraints = Observation.Meta.constraints + [
+            models.CheckConstraint(condition=Q(value__gte=0) & Q(value__lt=1000000), name="qs_steps_value"),
+            models.CheckConstraint(condition=Q(ended_at__isnull=True) | (
+                Q(occurred_at__isnull=False) & Q(ended_at__gte=models.F("occurred_at"))), name="qs_steps_order"),
+        ]

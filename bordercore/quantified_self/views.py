@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from . import analytics, apple_health, import_progress, imports, sleep
+from . import analytics, apple_health, import_progress, imports, sleep, steps
 from .models import ImportBatch, SleepNight
 from .services import (KINDS, ZONE, delete_record, fail, lock_user, normalize, parse_date,
                        save_record, serialize, set_excluded)
@@ -65,6 +65,12 @@ def summary(request: Request) -> Response:
     if unit not in ("lb", "kg"):
         fail("Unit must be lb or kg.")
     return Response(analytics.dashboard(request.user, start, end, unit))
+
+
+@api_view(["GET"])
+def steps_summary(request: Request) -> Response:
+    start, end = date_range(request)
+    return Response(steps.dashboard(request.user, start, end, request.GET.get("source", "")))
 
 
 @api_view(["GET"])

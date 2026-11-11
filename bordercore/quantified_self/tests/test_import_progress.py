@@ -40,7 +40,7 @@ def test_large_xml_reports_bytes_and_counts_before_finishing(monkeypatch):
     ticks = iter(range(100))
     monkeypatch.setattr(apple_health, "monotonic", lambda: next(ticks))
     xml = b'<HealthData><Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Scale" value="180" unit="lb" startDate="2025-01-10 08:00:00 -0500"/>'
-    xml += b'<Record type="HKQuantityTypeIdentifierStepCount" value="1"/>' * 50000
+    xml += b'<Record type="HKQuantityTypeIdentifierDistanceWalkingRunning" value="1"/>' * 50000
     xml += b'</HealthData>'
     rows, _ = apple_health.parse_zip(zipped(xml), lambda stage, **values: events.append({"stage": stage, **values}))
     scanning = [event for event in events if event["stage"] == "scanning"]

@@ -5,6 +5,7 @@ from . import views
 app_name = "quantified_self"
 urlpatterns = [
     path("", views.index, name="index"),
+    path("steps/summary/", views.steps_summary, name="steps_summary"),
     path("sleep/summary/", views.sleep_summary, name="sleep_summary"),
     path("sleep/night/", views.sleep_night, name="sleep_night"),
     path("summary/", views.summary, name="summary"),

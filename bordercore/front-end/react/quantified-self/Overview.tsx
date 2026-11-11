@@ -155,6 +155,24 @@ function Gauges({
           ? `${pressure.pulse ? `pulse ${pressure.pulse} · ` : ""}${pressure.date}`
           : "no readings yet"}
       </Gauge>
+      <Gauge
+        tone="steps"
+        count={data?.steps?.summary.days ?? null}
+        total={days}
+        totalLabel="days"
+        label="steps"
+        value={data?.steps?.summary.latest?.steps?.toLocaleString() ?? blank}
+        unit="steps"
+        onClick={() => onExplore("steps")}
+      >
+        mean{" "}
+        {data?.steps?.summary.mean == null
+          ? "—"
+          : Math.round(data.steps.summary.mean).toLocaleString()}{" "}
+        · highest source per day
+        <br />
+        {data?.steps?.summary.latest?.date ?? "no readings yet"}
+      </Gauge>
       {(["resting-heart-rate", "hrv"] as CardiacKind[]).map(kind => {
         const metric = cardiacMetrics[kind];
         const latest = summary?.[`latest_${metric.key}`];
