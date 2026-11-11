@@ -325,3 +325,76 @@ it("previews resting heart rate and HRV with the correct units", async () => {
   expect(screen.getByText("58.25 bpm")).toBeVisible();
   expect(screen.getByText("43.123457 ms")).toBeVisible();
 });
+
+it("restores exact tracker/source choices and lets the user change them before importing", async () => {
+  const remembered = [
+    { kind: "weight", source: "Apple Health · Scale" },
+    { kind: "sleep", source: "Apple Health · Absent watch" },
+  ];
+  const groups = [...preview.groups, { ...preview.groups[0], kind: "sleep" }];
+  vi.mocked(api).mockImplementation(async (url, method) => {
+    if (method !== "POST") return [];
+    return url.endsWith("/commit/")
+      ? { imported: 1, skipped: 0 }
+      : { ...preview, groups, selection: remembered };
+  });
+  render(<Imports root="/quantified-self/" onSaved={vi.fn()} />);
+  const user = await chooseZip();
+  const weight = await screen.findByLabelText("Import Weight from Apple Health · Scale");
+  const pressure = screen.getByLabelText("Import Blood pressure from Apple Health · OMRON");
+  expect(weight).toBeChecked();
+  expect(pressure).not.toBeChecked();
+  expect(
+    screen.getByLabelText("Import Sleep intervals from Apple Health · Scale")
+  ).not.toBeChecked();
+  await user.click(weight);
+  await user.click(pressure);
+  await user.click(screen.getByRole("button", { name: "Confirm Apple Health import" }));
+  await waitFor(() =>
+    expect(api).toHaveBeenCalledWith("/quantified-self/imports/batch-one/commit/", "POST", {
+      progress_id: expect.any(String),
+      selection: [{ kind: "blood-pressure", source: "Apple Health · OMRON" }],
+    })
+  );
+});
+
+it("keeps remembered existing-only sources checked without enabling a redundant import", async () => {
+  const groups = [{ ...preview.groups[0], new: 0, existing: 3 }];
+  vi.mocked(api).mockImplementation(async (_, method) =>
+    method === "POST"
+      ? {
+          ...preview,
+          groups,
+          selection: [{ kind: "weight", source: "Apple Health · Scale" }],
+        }
+      : []
+  );
+  render(<Imports root="/quantified-self/" onSaved={vi.fn()} />);
+  const user = await chooseZip();
+  const weight = await screen.findByLabelText("Import Weight from Apple Health · Scale");
+  expect(weight).toBeChecked();
+  expect(weight).toBeDisabled();
+  await user.click(screen.getByRole("button", { name: "Select all new readings" }));
+  expect(weight).toBeChecked();
+  expect(screen.getByRole("button", { name: "Confirm Apple Health import" })).toBeDisabled();
+});
+
+it("initializes each preview from saved choices rather than the previous preview's edits", async () => {
+  vi.mocked(api).mockImplementation(async (_, method) =>
+    method === "POST"
+      ? {
+          ...preview,
+          selection: [{ kind: "weight", source: "Apple Health · Scale" }],
+        }
+      : []
+  );
+  render(<Imports root="/quantified-self/" onSaved={vi.fn()} />);
+  const user = await chooseZip();
+  expect(await screen.findByLabelText("Import Weight from Apple Health · Scale")).toBeChecked();
+  await user.click(screen.getByRole("button", { name: "Clear selection" }));
+  expect(screen.getByRole("button", { name: "Confirm Apple Health import" })).toBeDisabled();
+  fireEvent.submit(
+    screen.getByRole("button", { name: "Preview Apple Health import" }).closest("form")!
+  );
+  expect(await screen.findByLabelText("Import Weight from Apple Health · Scale")).toBeChecked();
+});

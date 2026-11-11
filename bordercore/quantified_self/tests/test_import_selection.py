@@ -117,3 +117,59 @@ def test_google_copies_are_rechecked_when_committing(owner):
     assert (result["imported"], result["skipped"]) == (0, 1)
     assert not SleepInterval.objects.filter(source__name="Apple Health · Google Health").exists()
     assert not WeightReading.objects.exists()
+
+
+def test_remembers_tracker_source_pairs_on_successful_import(owner):
+    readings = [sleep_record(), sleep_record("Oura"), record(source="Google Health"), record()]
+    initial, batch = preview_batch(owner, readings)
+    assert initial["selection"] == []
+    selected = [select(), select("weight", "Scale")]
+    apple_health.commit(owner, batch, selection=selected)
+    next_preview, _ = preview_batch(owner, [*readings, sleep_record("New watch")])
+    assert next_preview["selection"] == apple_health.selection_data({(s["kind"], s["source"]) for s in selected})
+    assert select("weight", "Google Health") not in next_preview["selection"]
+    assert select(source="New watch") not in next_preview["selection"]
+    other = User.objects.create_user(username="preference-other")
+    assert apple_health.preview(other, export(readings))["selection"] == []
+
+
+def test_deselections_replace_defaults_but_absent_pairs_are_retained(owner):
+    _, first = preview_batch(owner, [sleep_record(), record()])
+    apple_health.commit(owner, first, selection=[select(), select("weight", "Scale")])
+    # This export has no weight data: retain that preference while changing sleep.
+    _, second = preview_batch(owner, [sleep_record(), sleep_record("Oura")])
+    apple_health.commit(owner, second, selection=[select(source="Oura")])
+    result, _ = preview_batch(owner, [sleep_record(), sleep_record("Oura"), record()])
+    assert result["selection"] == apple_health.selection_data({
+        ("sleep", apple_health.source_name("Oura")), ("weight", apple_health.source_name("Scale")),
+    })
+    # Replaying an old receipt cannot roll preferences back to an older choice.
+    apple_health.commit(owner, first, selection=[select(), select("weight", "Scale")])
+    assert apple_health.remembered_selection(owner) == {
+        (s["kind"], s["source"]) for s in result["selection"]}
+
+
+def test_preview_and_failed_commit_do_not_change_remembered_choices(owner):
+    from rest_framework.exceptions import ValidationError
+    _, first = preview_batch(owner, [sleep_record(), record()])
+    apple_health.commit(owner, first, selection=[select()])
+    _, second = preview_batch(owner, [record(value="181")])
+    expected = {("sleep", apple_health.source_name("Google Health"))}
+    assert apple_health.remembered_selection(owner) == expected
+    second.rows[0]["data"]["value"] = "invalid"
+    second.save(update_fields=["rows"])
+    with pytest.raises(ValidationError):
+        apple_health.commit(owner, second, selection=[select("weight", "Scale")])
+    assert apple_health.remembered_selection(owner) == expected
+    second.refresh_from_db()
+    assert second.committed_at is None and "selection" not in second.result
+
+
+def test_legacy_receipts_supply_initial_defaults_and_ignore_newer_previews(owner):
+    _, first = preview_batch(owner, [sleep_record(), record()])
+    apple_health.commit(owner, first, selection=[select()])
+    receipt = ImportBatch.objects.get(committed_at__isnull=False)
+    receipt.result.pop("selection")
+    receipt.save(update_fields=["result"])
+    next_preview, _ = preview_batch(owner, [record(value="181"), sleep_record(), sleep_record("Oura")])
+    assert next_preview["selection"] == [select()]

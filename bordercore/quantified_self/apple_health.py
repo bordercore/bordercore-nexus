@@ -298,6 +298,23 @@ def source_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             for (kind, source), readings in sorted(groups.items(), key=lambda item: (HEALTH_KINDS.index(item[0][0]), item[0][1]))]
 
 
+def remembered_selection(user: User) -> set[tuple[str, str]]:
+    """Account defaults live with the most recent successful import receipt."""
+    latest = (ImportBatch.objects.filter(user=user, kind="apple-health", committed_at__isnull=False)
+              .order_by("-committed_at", "-pk").only("result").first())
+    if latest is None:
+        return set()
+    if "selection" in latest.result:
+        return {(item["kind"], item["source"]) for item in latest.result["selection"]}
+    # Existing receipts predate remembered choices, but still identify exactly
+    # which tracker/source pairs the user last imported.
+    return {(row["kind"], row["data"]["source"]) for row in latest.rows}
+
+
+def selection_data(pairs: set[tuple[str, str]]) -> list[dict[str, str]]:
+    return [{"kind": kind, "source": source} for kind, source in sorted(pairs)]
+
+
 def preview(user: User, upload: BinaryIO, progress: Progress | None = None) -> dict[str, Any]:
     rows, warnings = parse_zip(upload, progress)
     if progress:
@@ -311,6 +328,7 @@ def preview(user: User, upload: BinaryIO, progress: Progress | None = None) -> d
         classified = classified_rows(user, rows)
         return {"uuid": str(batch.uuid), "committed": batch.committed_at is not None, "result": batch.result,
                 "summary": summary(classified), "groups": source_summary(classified), "warnings": warnings,
+                "selection": selection_data(remembered_selection(user)),
                 "rows": sorted(classified, key=lambda r: (r["data"]["date"], r["data"]["time"]), reverse=True)[:50]}
 
 
@@ -335,6 +353,7 @@ def commit(user: User, batch: ImportBatch, progress: Progress | None = None, sel
         progress("checking")
     lock_user(user)
     batch.refresh_from_db()
+    available = {(row["kind"], row["data"]["source"]) for row in batch.rows}
     if selection is not None:
         chosen = selected_rows(batch.rows, selection)
         if len(chosen) != len(batch.rows):
@@ -345,6 +364,10 @@ def commit(user: User, batch: ImportBatch, progress: Progress | None = None, sel
                 defaults={"rows": chosen, "result": {"warnings": batch.result.get("warnings", {})}})
     if batch.committed_at:
         return batch.result
+    # Preserve defaults for pairs absent from this export. For pairs present,
+    # both checked and unchecked choices replace the previous defaults.
+    preferences = remembered_selection(user) - available
+    preferences.update((row["kind"], row["data"]["source"]) for row in batch.rows)
     rows = classified_rows(user, batch.rows)
     sources = {name: source_for(user, name) for name in {row["data"]["source"] for row in rows if row["status"] == "new"}}
     pending: dict[str, list[Any]] = defaultdict(list)
@@ -365,7 +388,7 @@ def commit(user: User, batch: ImportBatch, progress: Progress | None = None, sel
             written += len(chunk)
     imported = sum(len(records) for records in pending.values())
     batch.result = {"imported": imported, "skipped": len(rows) - imported, "summary": summary(rows),
-                    "warnings": batch.result.get("warnings", {})}
+                    "warnings": batch.result.get("warnings", {}), "selection": selection_data(preferences)}
     batch.committed_at = timezone.now()
     batch.save(update_fields=["result", "committed_at"])
     if progress:

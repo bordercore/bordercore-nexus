@@ -111,8 +111,14 @@ Select **Apple Health ZIP** in Imports and upload the iPhone's Export All Health
 Data archive. Preview shows totals for weight, blood pressure, resting heart rate,
 HRV (SDNN), steps, and sleep intervals, with new/existing counts,
 sources, date ranges, pairing warnings, and up to 50 recent readings. The preview
-shows counts for each tracker/source pair, with opt-in checkboxes and a selected
-new/existing total. For example, choose only Google Health for sleep while choosing
+shows counts for each tracker/source pair, with checkboxes and a selected
+new/existing total. Choices from the last successful Apple Health import are
+preselected for the same account, including across browsers. New pairs start
+unchecked; selections remain editable before confirmation. Successful imports
+remember both selections and deselections, while retaining defaults for pairs
+absent from the current export. Failed imports and previews do not change defaults.
+Existing import receipts supply initial defaults from the last imported pairs;
+no schema migration is needed. For example, choose only Google Health for sleep while choosing
 other sources for weight. Confirm saves only the selected pairs atomically.
 Partial selections receive their own repeat-safe import batch; omitted sources
 remain available on a later upload. The commit API accepts `selection` as a list

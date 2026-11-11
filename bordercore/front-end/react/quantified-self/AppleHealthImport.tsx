@@ -21,6 +21,7 @@ interface Preview {
   result: { imported?: number; skipped?: number };
   summary: Summary[];
   groups: (Summary & { source: string })[];
+  selection?: { kind: HealthKind; source: string }[];
   warnings: { repeated_entries: number; incomplete_pressure: number; ambiguous_pressure: number };
   rows: { kind: HealthKind; data: Record<string, string>; status: string }[];
 }
@@ -72,10 +73,19 @@ export default function AppleHealthImport({
     body.set("file", file);
     body.set("progress_id", progressId);
     try {
-      setPreview(
-        await api<Preview>(`${root}apple-health/import/`, "POST", body, {
-          onUploadProgress: progress.uploaded,
-        })
+      const result = await api<Preview>(`${root}apple-health/import/`, "POST", body, {
+        onUploadProgress: progress.uploaded,
+      });
+      const remembered = new Set(
+        (result.selection ?? []).map(item => groupKey(item.kind, item.source))
+      );
+      setPreview(result);
+      setSelected(
+        new Set(
+          result.groups
+            .filter(group => remembered.has(groupKey(group.kind, group.source)))
+            .map(group => groupKey(group.kind, group.source))
+        )
       );
       onHistoryChanged();
     } catch (err) {
@@ -176,18 +186,21 @@ export default function AppleHealthImport({
           {!preview.committed && (
             <>
               <p>
-                Choose the sources to import for each tracker. Nothing is selected automatically.
+                Your last successful import’s choices are preselected where available. New sources
+                start unchecked. Change any available choice before confirming; a successful import
+                remembers your updated selection.
               </p>
               <div className="qs-actions">
                 <button
                   disabled={busy}
                   onClick={() =>
                     setSelected(
-                      new Set(
-                        preview.groups
+                      new Set([
+                        ...selected,
+                        ...preview.groups
                           .filter(group => group.new > 0)
-                          .map(group => groupKey(group.kind, group.source))
-                      )
+                          .map(group => groupKey(group.kind, group.source)),
+                      ])
                     )
                   }
                 >
