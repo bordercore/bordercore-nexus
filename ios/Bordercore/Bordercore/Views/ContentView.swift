@@ -128,9 +128,7 @@ struct SplashView: View {
                     .shadow(color: Color.pink.opacity(0.45), radius: 16, x: 0, y: 0)
                     .padding(.top, 40)
 
-                Image("BordercoreLogo")
-                    .resizable()
-                    .scaledToFit()
+                AnimatedBordercoreLogo()
                     .frame(maxWidth: 280)
 
                 VStack(spacing: 14) {
