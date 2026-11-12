@@ -71,6 +71,7 @@ private enum SplashDestination {
     case todo
     case reminders
     case fitness
+    case quantifiedSelf
 }
 
 struct SplashView: View {
@@ -97,6 +98,8 @@ struct SplashView: View {
                 FitnessMainView {
                     destination = nil
                 }
+            case .quantifiedSelf:
+                QuantifiedSelfMainView { destination = nil }
             case nil:
                 splashContent
             }
@@ -110,73 +113,83 @@ struct SplashView: View {
     }
 
     private var splashContent: some View {
-        VStack(spacing: 24) {
-            Text("Bordercore")
-                .font(.system(size: 38, weight: .black))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Color.green, Color.cyan, Color.pink],
-                        startPoint: .leading,
-                        endPoint: .trailing
+        ScrollView {
+            VStack(spacing: 24) {
+                Text("Bordercore")
+                    .font(.system(size: 38, weight: .black))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [Color.green, Color.cyan, Color.pink],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
                     )
-                )
-                .shadow(color: Color.cyan.opacity(0.6), radius: 10, x: 0, y: 0)
-                .shadow(color: Color.pink.opacity(0.45), radius: 16, x: 0, y: 0)
-                .padding(.top, 40)
+                    .shadow(color: Color.cyan.opacity(0.6), radius: 10, x: 0, y: 0)
+                    .shadow(color: Color.pink.opacity(0.45), radius: 16, x: 0, y: 0)
+                    .padding(.top, 40)
 
-            Image("BordercoreLogo")
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 280)
+                Image("BordercoreLogo")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: 280)
 
-            VStack(spacing: 14) {
-                SplashLinkButton(
-                    title: "Bookmarks",
-                    subtitle: "Open your links",
-                    gradient: [Color.blue, Color.cyan]
-                ) {
-                    destination = .bookmarks
+                VStack(spacing: 14) {
+                    SplashLinkButton(
+                        title: "Bookmarks",
+                        subtitle: "Open your links",
+                        gradient: [Color.blue, Color.cyan]
+                    ) {
+                        destination = .bookmarks
+                    }
+
+                    SplashLinkButton(
+                        title: "Todo",
+                        subtitle: "Track your tasks",
+                        gradient: [Color.orange, Color.pink]
+                    ) {
+                        destination = .todo
+                    }
+
+                    SplashLinkButton(
+                        title: "Reminders",
+                        subtitle: "See upcoming triggers",
+                        gradient: [Color.indigo, Color.blue]
+                    ) {
+                        destination = .reminders
+                    }
+
+                    SplashLinkButton(
+                        title: "Fitness",
+                        subtitle: "Review workouts",
+                        gradient: [Color.green, Color.teal]
+                    ) {
+                        destination = .fitness
+                    }
+
+                    SplashLinkButton(
+                        title: "Quantified Self",
+                        subtitle: "Manage your health data",
+                        gradient: [Color.pink, Color.purple]
+                    ) {
+                        destination = .quantifiedSelf
+                    }
                 }
+                .padding(.top, 8)
 
-                SplashLinkButton(
-                    title: "Todo",
-                    subtitle: "Track your tasks",
-                    gradient: [Color.orange, Color.pink]
-                ) {
-                    destination = .todo
+                Button("Logout") {
+                    AuthManager.shared.logout()
                 }
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityLabel("Log out of Bordercore")
+                .buttonStyle(.plain)
+                .padding(.top, 4)
+                .frame(maxWidth: .infinity, alignment: .center)
 
-                SplashLinkButton(
-                    title: "Reminders",
-                    subtitle: "See upcoming triggers",
-                    gradient: [Color.indigo, Color.blue]
-                ) {
-                    destination = .reminders
-                }
-
-                SplashLinkButton(
-                    title: "Fitness",
-                    subtitle: "Review workouts",
-                    gradient: [Color.green, Color.teal]
-                ) {
-                    destination = .fitness
-                }
+                Spacer()
             }
-            .padding(.top, 8)
-
-            Button("Logout") {
-                AuthManager.shared.logout()
-            }
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .accessibilityLabel("Log out of Bordercore")
-            .buttonStyle(.plain)
-            .padding(.top, 4)
-            .frame(maxWidth: .infinity, alignment: .center)
-
-            Spacer()
+            .padding(.horizontal, 24)
         }
-        .padding(.horizontal, 24)
     }
 
     private func applyPendingRoute() {

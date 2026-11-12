@@ -253,8 +253,13 @@ def classified_rows(user: User, rows: list[dict[str, Any]]) -> list[dict[str, An
     existing: dict[str, set[tuple[str, str | None]]] = {}
     for kind in HEALTH_KINDS:
         sources = {row["data"]["source"] for row in rows if row["kind"] == kind}
-        existing[kind] = set(IMPORT_MODELS[kind].objects.filter(user=user, source__name__in=sources)
-                             .values_list("source__name", "external_id"))
+        identities = {row["data"]["external_id"] for row in rows if row["kind"] == kind}
+        query = IMPORT_MODELS[kind].objects.filter(user=user, source__name__in=sources)
+        # Small phone pages should not reload a source's entire history. Full
+        # ZIPs retain the source query to avoid database parameter-count limits.
+        if len(identities) <= 500:
+            query = query.filter(external_id__in=identities)
+        existing[kind] = set(query.values_list("source__name", "external_id"))
     # Google Health can write copies of its own records to Apple Health. Only
     # this known source pair is equivalent; other devices remain independent.
     google_copies = [row for row in rows if row["kind"] == "sleep"

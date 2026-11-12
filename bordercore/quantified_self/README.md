@@ -245,3 +245,50 @@ loads daily totals, then samples for a single day on demand.
 Apply migration `0004_stepreading` before serving the updated app. No historical
 data is imported by the migration; use Imports → Apple Health and select the step
 sources after reviewing the preview.
+
+## Direct iOS Apple Health import
+
+Open **Quantified Self → Import Apple Health** from the native app's home screen.
+The import screen requests read-only HealthKit
+access, discovers sources, and offers individual tracker/source switches plus
+tracker-wide toggles. It supports weight, blood-pressure correlations, resting
+heart rate, SDNN HRV, sleep stages, and steps. New sources start unchecked.
+No measurements are uploaded until **Sync now** is pressed.
+
+`GET /quantified-self/apple-health/device/` returns the same account-level
+`selection` used by the web ZIP preview. `POST` accepts a UUID `session_id`,
+`selection` and `available` lists of `{kind, source}`, up to 500 export-shaped
+`records`, and a boolean `complete`. Sources use the ZIP importer's canonical
+`Apple Health · …` name. Record fields are `type`, `sourceName`, `startDate`,
+`endDate`, `value`, `unit`, and optional `timezone`. Blood pressure's two halves
+must be sent in one request. Token and session authentication use the existing
+DRF configuration; all reads and writes remain account-scoped.
+
+Uploads reuse the ZIP parser, fingerprinting, validation, duplicate checks and
+account lock. Quantities use kg, mmHg, count/min, ms and count. Dates use UTC at
+export.xml's whole-second precision. Existing readings, edits, exclusions and
+known Google Health sleep copies are preserved. A session/content key makes
+retries safe. Committed upload chunks use `apple-health-device` receipts; they do
+not change remembered choices. Once every selected source finishes, an empty
+`complete: true` request records the final choices in an `apple-health` receipt,
+which the next web or iOS import reads. Present unchecked pairs replace old
+choices; absent pairs retain their defaults. Even an import with no new records
+can remember changed choices, and replaying an old completion cannot roll them
+back. Partial imports keep their successfully saved records without changing
+source preferences.
+
+The phone stores a HealthKit query anchor per account/server and source group,
+only after acknowledging a page. Initial imports read all available history;
+later imports query new samples. **Recheck all available history** ignores the
+saved anchor, for permission changes or records deleted in Bordercore. This is
+an additive manual import: HealthKit deletions do not delete Bordercore records.
+Keep the app in the foreground; there is no background delivery entitlement.
+Apple does not reveal whether read access was denied, so empty sources are not
+reported as proof of authorization.
+
+Deploy the backend endpoint and install a new iOS build. The app target includes
+the HealthKit entitlement and `NSHealthShareUsageDescription`; the signing
+profile/App ID must support HealthKit (refresh automatic signing in Xcode if
+needed). No database migration is required. Do not enable HealthKit for the share
+extension. Validate authorization and real-device source discovery on an iPhone;
+a simulator/unit test cannot establish real Health permission behavior.

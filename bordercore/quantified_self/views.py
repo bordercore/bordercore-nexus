@@ -19,7 +19,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from . import analytics, apple_health, import_progress, imports, sleep, steps
+from . import analytics, apple_health, healthkit, import_progress, imports, sleep, steps
 from .models import ImportBatch, SleepNight
 from .services import (KINDS, ZONE, delete_record, fail, lock_user, normalize, parse_date,
                        save_record, serialize, set_excluded)
@@ -163,6 +163,16 @@ def import_preview(request: Request, kind: str) -> Response:
     if upload.size > 2 * 1024 * 1024:
         fail("CSV files must be no larger than 2 MB.")
     return Response(imports.preview(request.user, kind, request.data.get("source", "CSV"), upload.read()))
+
+
+@api_view(["GET", "POST"])
+def healthkit_import(request: Request) -> Response:
+    if request.method == "GET":
+        response = Response({"selection": apple_health.selection_data(apple_health.remembered_selection(request.user))})
+    else:
+        response = Response(healthkit.upload(request.user, request.data))
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @api_view(["POST"])
