@@ -13,6 +13,26 @@ protocol HealthImportProviding {
 
 extension HealthImportService: HealthImportProviding {}
 
+struct HealthImportProgress {
+    enum Phase { case importing, savingChoices, complete, stopped }
+    var phase: Phase = .importing
+    var tracker = ""
+    var source = ""
+    var sourceNumber = 0
+    var sourceCount: Int
+    var imported = 0
+    var skipped = 0
+
+    var title: String {
+        switch phase {
+        case .importing: return tracker.isEmpty ? "Preparing import" : "Importing \(tracker)"
+        case .savingChoices: return "Saving your choices"
+        case .complete: return "Import complete"
+        case .stopped: return "Import stopped"
+        }
+    }
+}
+
 @MainActor
 protocol HealthImportAPIProviding {
     func preferences(token: String) async throws -> HealthImportPreferences
@@ -36,6 +56,7 @@ final class HealthImportViewModel: ObservableObject {
     @Published private(set) var hasLoaded = false
     @Published private(set) var status = "Connect to choose the trackers and sources to import."
     @Published private(set) var errorMessage: String?
+    @Published private(set) var importProgress: HealthImportProgress?
     @Published var importAllHistory = false
 
     private let health: any HealthImportProviding
@@ -55,6 +76,7 @@ final class HealthImportViewModel: ObservableObject {
         guard !isBusy else { return }
         isBusy = true
         errorMessage = nil
+        importProgress = nil
         defer { isBusy = false }
         do {
             guard let token = tokenProvider() else { throw APIError.unauthorized }
@@ -84,24 +106,25 @@ final class HealthImportViewModel: ObservableObject {
         let available = groups.map(\.selection)
         let selection = chosen.map(\.selection)
         let sessionID = UUID().uuidString
-        var imported = 0
-        var skipped = 0
+        importProgress = HealthImportProgress(sourceCount: chosen.count)
         do {
             guard let token = tokenProvider(), loadedToken == token else { throw APIError.unauthorized }
-            for group in chosen {
+            for (index, group) in chosen.enumerated() {
+                importProgress?.tracker = group.tracker.title
+                importProgress?.source = group.title
+                importProgress?.sourceNumber = index + 1
                 let key = health.anchorKey(group: group, token: token)
                 var anchor = importAllHistory ? nil : health.savedAnchor(key: key)
                 while true {
                     try Task.checkCancellation()
                     guard tokenProvider() == token else { throw APIError.unauthorized }
-                    status = "Importing \(group.tracker.title) from \(group.title)… \(imported) added, \(skipped) already imported."
                     let page = try await health.readPage(group: group, anchor: anchor)
                     guard tokenProvider() == token else { throw APIError.unauthorized }
                     if !page.records.isEmpty {
                         let result = try await api.upload(HealthUpload(session_id: sessionID, selection: selection,
                             available: available, records: page.records, complete: false), token: token)
-                        imported += result.imported
-                        skipped += result.skipped
+                        importProgress?.imported += result.imported
+                        importProgress?.skipped += result.skipped
                     }
                     // Advance only after the server acknowledged this page.
                     // Retrying a failed upload is safe, including after app exit.
@@ -111,13 +134,16 @@ final class HealthImportViewModel: ObservableObject {
                 }
             }
             guard tokenProvider() == token else { throw APIError.unauthorized }
+            importProgress?.phase = .savingChoices
             _ = try await api.upload(HealthUpload(session_id: sessionID, selection: selection,
                 available: available, records: [], complete: true), token: token)
             importAllHistory = false
-            status = "Import complete: \(imported) added, \(skipped) already imported. Your choices are saved for iOS and web imports."
+            importProgress?.phase = .complete
+            status = "Import complete"
         } catch {
             errorMessage = error.localizedDescription
-            status = "Import stopped: \(imported) added so far. Retry to continue safely. Your saved choices have not been changed."
+            importProgress?.phase = .stopped
+            status = "Import stopped"
         }
     }
 

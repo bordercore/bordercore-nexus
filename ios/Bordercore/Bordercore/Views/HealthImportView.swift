@@ -61,11 +61,8 @@ struct HealthImportView: View {
                 }
 
                 Section("Import status") {
-                    if model.isBusy { ProgressView() }
-                    Text(model.status)
-                    if let error = model.errorMessage {
-                        Text(error).foregroundStyle(.red)
-                    }
+                    HealthImportStatusCard(progress: model.importProgress, isBusy: model.isBusy,
+                        status: model.status, error: model.errorMessage)
                 }
                 if model.hasLoaded {
                     Section {
@@ -81,5 +78,79 @@ struct HealthImportView: View {
                 }
             }
         }
+    }
+}
+
+struct HealthImportStatusCard: View {
+    let progress: HealthImportProgress?
+    let isBusy: Bool
+    let status: String
+    let error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .center, spacing: 10) {
+                if isBusy {
+                    ProgressView().controlSize(.small)
+                } else if progress?.phase == .complete {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                } else if error != nil {
+                    Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
+                }
+                Text(progress?.title ?? status)
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if let progress {
+                if !progress.source.isEmpty && (progress.phase == .importing || progress.phase == .stopped) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Source").font(.caption).foregroundStyle(.secondary)
+                        Text(progress.source).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Divider()
+                HStack(alignment: .top, spacing: 16) {
+                    count(progress.imported, label: "Added")
+                    count(progress.skipped, label: "Already imported")
+                }
+
+                if progress.phase == .complete {
+                    Text("Your source choices are saved.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else if progress.phase == .savingChoices {
+                    Text("All selected sources checked. Saving choices for next time…")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else if progress.sourceNumber > 0 {
+                    Text("Source \(progress.sourceNumber) of \(progress.sourceCount)")
+                        .font(.footnote).monospacedDigit().foregroundStyle(.secondary)
+                }
+
+                if progress.phase == .stopped {
+                    Text("Readings already added are safe. Retry to continue; your saved source choices are unchanged.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+
+            if let error {
+                Text(error).font(.footnote).foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func count(_ value: Int, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(value, format: .number)
+                .font(.title2.weight(.semibold))
+                .monospacedDigit()
+                .minimumScaleFactor(0.75)
+                .lineLimit(1)
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }

@@ -36,6 +36,11 @@ final class HealthImportTests: XCTestCase {
         XCTAssertEqual(api.payloads[1].selection, [scale])
         XCTAssertEqual(health.savedAnchors, 1)
         XCTAssertTrue(model.status.contains("Import complete"))
+        XCTAssertEqual(model.importProgress?.phase, .complete)
+        XCTAssertEqual(model.importProgress?.imported, 1)
+        XCTAssertEqual(model.importProgress?.skipped, 0)
+        XCTAssertEqual(model.importProgress?.sourceNumber, 1)
+        XCTAssertEqual(model.importProgress?.sourceCount, 1)
     }
 
     func testFailedUploadDoesNotAdvanceAnchorOrRememberChoices() async {
@@ -51,6 +56,8 @@ final class HealthImportTests: XCTestCase {
         XCTAssertEqual(api.payloads.count, 1)
         XCTAssertFalse(api.payloads[0].complete)
         XCTAssertNotNil(model.errorMessage)
+        XCTAssertEqual(model.importProgress?.phase, .stopped)
+        XCTAssertEqual(model.importProgress?.imported, 0)
         api.failUpload = false
         await model.sync()
         XCTAssertEqual(health.savedAnchors, 1)
