@@ -6,11 +6,14 @@ from urllib.parse import quote
 
 import pytest
 from faker import Factory as FakerFactory
+from lxml.etree import ParserError
+from requests import Timeout
 
 from django import urls
 
 from bookmark.models import Bookmark
 from bookmark.tests.factories import BookmarkFactory
+from lib.util import UnsafeURLError
 from tag.models import TagBookmark
 from tag.tests.factories import TagFactory
 
@@ -159,6 +162,63 @@ def test_create_bookmark_api_duplicate_url(monkeypatch_bookmark, authenticated_c
 
     assert resp.status_code == 400
     assert "detail" in resp.json()
+
+
+@pytest.mark.parametrize("title, expected", [
+    ("  A page\n title  ", "A page title"),
+    ("No title", "example.com"),
+    ("  ", "example.com"),
+    (None, "example.com"),
+])
+def test_create_shared_bookmark_title(monkeypatch_bookmark, authenticated_client, title, expected):
+    user, client = authenticated_client()
+    shared_url = "https://example.com/article"
+    with patch("bookmark.views.parse_title_from_url", return_value=(shared_url, title)) as lookup:
+        response = client.post(urls.reverse("bookmark:api-create"), {
+            "url": shared_url, "name": "example.com", "fetch_title": "true",
+        })
+
+    assert response.status_code == 200
+    lookup.assert_called_once_with(shared_url)
+    created = Bookmark.objects.get(uuid=response.json()["uuid"])
+    assert created.name == response.json()["name"] == expected
+    assert created.url == shared_url
+    assert created.user == user
+
+
+@pytest.mark.parametrize("error", [Timeout(), UnsafeURLError("Private address"), ParserError("Empty page")])
+def test_create_shared_bookmark_title_failure(monkeypatch_bookmark, authenticated_client, error):
+    _, client = authenticated_client()
+    with patch("bookmark.views.parse_title_from_url", side_effect=error):
+        response = client.post(urls.reverse("bookmark:api-create"), {
+            "url": "https://example.com/article", "name": "Shared title", "fetch_title": "true",
+        })
+
+    assert response.status_code == 200
+    assert Bookmark.objects.get(uuid=response.json()["uuid"]).name == "Shared title"
+
+
+def test_create_bookmark_title_lookup_is_opt_in(monkeypatch_bookmark, authenticated_client):
+    _, client = authenticated_client()
+    with patch("bookmark.views.parse_title_from_url") as lookup:
+        response = client.post(urls.reverse("bookmark:api-create"), {
+            "url": "https://example.com/article", "name": "Custom title",
+        })
+
+    assert response.status_code == 200
+    lookup.assert_not_called()
+    assert Bookmark.objects.get(uuid=response.json()["uuid"]).name == "Custom title"
+
+
+def test_create_shared_bookmark_validates_before_fetching(monkeypatch_bookmark, authenticated_client):
+    _, client = authenticated_client()
+    with patch("bookmark.views.parse_title_from_url") as lookup:
+        response = client.post(urls.reverse("bookmark:api-create"), {
+            "url": "invalid", "name": "Shared title", "fetch_title": "true",
+        })
+
+    assert response.status_code == 400
+    lookup.assert_not_called()
 
 
 def test_bookmark_delete(monkeypatch_bookmark, authenticated_client, bookmark):

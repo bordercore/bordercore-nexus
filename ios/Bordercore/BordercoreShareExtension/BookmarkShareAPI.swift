@@ -53,6 +53,7 @@ struct BookmarkShareAPI {
         request.httpBody = formBody([
             "url": url.absoluteString,
             "name": name,
+            "fetch_title": "true",
             "note": "",
             "tags": "",
             "importance": "false",

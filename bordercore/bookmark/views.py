@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import unquote, urlparse
 
 import pytz
+from lxml.etree import ParserError
+from requests import RequestException
 
 from rest_framework import status
 from rest_framework.decorators import api_view
@@ -246,6 +248,7 @@ def create_bookmark(request: HttpRequest) -> Response:
     POST fields:
         - url: bookmark URL
         - name: title
+        - fetch_title: "true" to retrieve the page title, keeping name as fallback
         - note: optional notes
         - tags: comma-separated tag names
         - importance: "true" or "false"
@@ -274,6 +277,16 @@ def create_bookmark(request: HttpRequest) -> Response:
 
     bookmark = form.save(commit=False)
     bookmark.user = user
+    if data.get("fetch_title") == "true":
+        try:
+            _, title = parse_title_from_url(bookmark.url)
+        except (UnsafeURLError, RequestException, ParserError, ValueError):
+            # A failed lookup must not prevent saving a shared bookmark.
+            pass
+        else:
+            title = " ".join((title or "").split())
+            if title and title != "No title":
+                bookmark.name = title
     save_bookmark_with_tags(bookmark, form.cleaned_data["tags"])
 
     return Response({
