@@ -28,6 +28,11 @@
     radial-gradient(800px 400px at 0% 0%, color-mix(in oklch, var(--series-1) 14%, transparent), transparent 60%),
     radial-gradient(600px 400px at 100% 100%, color-mix(in oklch, var(--series-2) 8%, transparent), transparent 60%);
 }
+/* Reserve the scrollbar's width so a page that is briefly short while its
+   data loads does not widen and then narrow again. */
+html:has(.qs-page) {
+  scrollbar-gutter: stable;
+}
 .qs-shell {
   max-width: 1500px;
   margin: 0 auto;
@@ -70,7 +75,9 @@
   gap: 18px;
 }
 .qs-header {
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
@@ -139,7 +146,7 @@
 .qs-tabs {
   display: flex;
   gap: 4px;
-  overflow: auto;
+  overflow-x: auto;
 }
 .qs-page .qs-tabs button {
   font: 12px/1 var(--font-mono);
@@ -168,12 +175,32 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px 16px;
+  /* Tall enough for the largest control any page puts here, so the content
+     below starts at the same height on every page. */
+  min-height: 36px;
   font: 12px/1.6 var(--font-mono);
   color: var(--fg-2);
 }
 .qs-statusline b {
   font-weight: 400;
   color: var(--fg-0);
+}
+/* The summary text grows once data loads. Keep it to one line beside the
+   range controls so its arrival cannot push the page down. */
+@media (min-width: 901px) {
+  .qs-statusline {
+    flex-wrap: nowrap;
+  }
+  .qs-statusline > :first-child {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .qs-statusline > .qs-ranges {
+    flex: none;
+  }
 }
 .qs-dim {
   color: var(--fg-3);
@@ -450,10 +477,6 @@
   padding: 16px 0;
 }
 @media (max-width: 900px) {
-  .qs-header {
-    align-items: start;
-    flex-direction: column;
-  }
   .qs-page {
     padding: 20px 12px;
   }
@@ -2035,10 +2058,6 @@
 .qs-cardiac-individual {
   opacity: 0.3;
 }
-.qs-tabs {
-  flex-wrap: wrap;
-}
-
 .qs-ledger-resting-heart-rate .qs-ledger-row,
 .qs-ledger-hrv .qs-ledger-row {
   grid-template-columns: 120px 80px 100px minmax(120px, 1fr) minmax(100px, 2fr) 80px;
@@ -2243,6 +2262,9 @@
   stroke: var(--series-2);
   stroke-width: 2;
   pointer-events: none;
+}
+.qs-page .qs-steps-totals {
+  padding: 20px 24px;
 }
 
 .qs-page .qs-steps-loading-slot {

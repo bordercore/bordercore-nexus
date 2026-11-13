@@ -298,7 +298,7 @@ export default function Steps(props: Props) {
         </div>
       </section>
       {selected && <Samples key={selected} {...props} date={selected} />}
-      <section className="qs-panel">
+      <section className="qs-panel qs-steps-totals">
         <div className="qs-panel-head">
           <h2 className="qs-panel-title">Daily totals</h2>
         </div>
