@@ -71,6 +71,42 @@ def test_stale_edit_cannot_overwrite_content_or_create_tags(document, author):
     assert document.revisions.count() == 2
 
 
+@pytest.mark.parametrize("data", [None, {"cover_version": "new-cover", "other": "retained"}])
+def test_pdf_cover_page_cannot_overwrite_newer_document(
+    document, author, data, django_capture_on_commit_callbacks,
+):
+    stale = Blob.objects.get(pk=document.pk)
+    updated = edit(document, author, {"content": "* AI edit", "content_format": "org", "name": "New title"})
+    Blob.objects.filter(pk=document.pk).update(data=data, file="new-file.pdf")
+    with patch("blob.services.invoke_create_thumbnail") as thumbnail, \
+            patch.object(Blob, "save", side_effect=AssertionError("Must not save a stale document")), \
+            django_capture_on_commit_callbacks(execute=True):
+        stale.update_page_number(3)
+        thumbnail.assert_not_called()
+    document.refresh_from_db()
+    assert (document.content, document.content_format, document.name) == ("* AI edit", "org", "New title")
+    assert document.revision == updated.revision == 2
+    assert document.modified == updated.modified
+    assert document.revisions.count() == 2
+    assert document.revisions.get(revision=2).snapshot["content"] == document.content
+    assert document.data == {**(data or {}), "pdf_page_number": 3}
+    assert thumbnail.call_args.args[1:] == (str(document.uuid), "new-file.pdf", 3)
+    thumbnail.assert_called_once()
+
+
+def test_pdf_cover_page_rollback_does_not_schedule_thumbnail(document, django_capture_on_commit_callbacks):
+    with patch("blob.services.invoke_create_thumbnail") as thumbnail, \
+            django_capture_on_commit_callbacks(execute=True), pytest.raises(RuntimeError):
+        with transaction.atomic():
+            document.update_page_number(3)
+            raise RuntimeError("Roll back cover change")
+    document.refresh_from_db()
+    assert not document.data or "pdf_page_number" not in document.data
+    assert document.revision == 1
+    assert not document.revisions.exists()
+    thumbnail.assert_not_called()
+
+
 def test_tags_and_format_are_snapshotted_together(document, author):
     updated = edit(document, author, {"tags": ["new", "new"], "content_format": "org", "content": "* Heading"})
     snapshot = updated.revisions.get(revision=2).snapshot

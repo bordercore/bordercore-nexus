@@ -974,19 +974,22 @@ class Blob(TimeStampedModel):
         Args:
             page_number: Page number to set and generate thumbnail for.
         """
-        if self.data is None:
-            self.data = {"pdf_page_number": page_number}
-        else:
-            self.data["pdf_page_number"] = page_number
-        self.save()
-
         from blob.services import invoke_create_thumbnail
-        invoke_create_thumbnail(
-            settings.AWS_STORAGE_BUCKET_NAME,
-            str(self.uuid),
-            str(self.file),
-            page_number,
-        )
+
+        # This instance may predate a document edit. Updating a cover setting
+        # must never save its stale source/revision or replace newer data keys.
+        with transaction.atomic():
+            current = Blob.objects.select_for_update().get(pk=self.pk)
+            self.data = {**(current.data or {}), "pdf_page_number": page_number}
+            Blob.objects.filter(pk=current.pk).update(data=self.data)
+            transaction.on_commit(lambda: invoke_create_thumbnail(
+                settings.AWS_STORAGE_BUCKET_NAME,
+                str(current.uuid),
+                str(current.file),
+                page_number,
+            ), robust=True)
+        cache.delete(f"recent_blobs_{self.user_id}_10")
+        cache.delete(f"recently_viewed_{self.user_id}")
 
     def rename_file(self, filename: str) -> None:
         """Rename a file, making the appropriate changes in the database and in S3.
