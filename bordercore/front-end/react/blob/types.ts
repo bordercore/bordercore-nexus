@@ -58,6 +58,10 @@ export interface BookshelfPageProps {
 
 export interface BlobDetail {
   uuid: string;
+  revision?: number;
+  contentFormat?: "markdown" | "org";
+  renderedHtml?: string;
+  renderError?: string;
   name: string;
   editionString?: string;
   subtitle?: string;

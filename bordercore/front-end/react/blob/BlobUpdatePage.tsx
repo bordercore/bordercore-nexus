@@ -1,3 +1,5 @@
+import { DocumentPreview } from "./update/DocumentPreview";
+import { RevisionConflictPanel, type CurrentDocument } from "./update/RevisionConflictPanel";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -55,6 +57,8 @@ function doctypeFromMime(mime?: string): DocType {
 }
 
 interface BlobUpdatePageProps {
+  initialContentFormat?: "markdown" | "org";
+  initialRevision?: number;
   initialName: string;
   initialDate: string;
   initialDateFormat: "standard" | "year";
@@ -92,6 +96,8 @@ interface BlobUpdatePageProps {
   // URLs
   urls: {
     submit: string;
+    document?: string;
+    preview?: string;
     tagSearch: string;
     metadataNameSearch: string;
     getTemplate: string;
@@ -108,6 +114,8 @@ interface BlobUpdatePageProps {
 }
 
 export function BlobUpdatePage({
+  initialContentFormat = "markdown",
+  initialRevision,
   initialName,
   initialDate,
   initialDateFormat,
@@ -139,6 +147,7 @@ export function BlobUpdatePage({
 }: BlobUpdatePageProps) {
   const mode: "edit" | "create" = blobUuid ? "edit" : "create";
 
+  const [contentFormat, setContentFormat] = useState(initialContentFormat);
   const [name, setName] = useState(initialName);
   const [date, setDate] = useState(initialDate);
   const [dateFormat, setDateFormat] = useState<"standard" | "year">(initialDateFormat);
@@ -158,6 +167,26 @@ export function BlobUpdatePage({
   const [contentExpanded, setContentExpanded] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [expectedRevision, setExpectedRevision] = useState(initialRevision);
+  const [hasConflict, setHasConflict] = useState(false);
+  const [currentDocument, setCurrentDocument] = useState<CurrentDocument | null>(null);
+  const [loadingComparison, setLoadingComparison] = useState(false);
+  const loadComparison = useCallback(async () => {
+    setLoadingComparison(true);
+    setCurrentDocument(null);
+    try {
+      if (!urls.document) throw new Error("Document URL is unavailable");
+      const response = await axios.get<CurrentDocument>(urls.document);
+      setCurrentDocument(response.data);
+    } catch (error) {
+      EventBus.$emit("toast", {
+        body: "Could not load the current version. Your draft is preserved.",
+        variant: "danger",
+      });
+    } finally {
+      setLoadingComparison(false);
+    }
+  }, [urls.document]);
 
   const [flags, setFlags] = useState<FlagsState>({
     importance: initialImportance,
@@ -177,13 +206,18 @@ export function BlobUpdatePage({
 
   // ⌘S / Ctrl-S submit
   const handleSubmit = useCallback(() => {
+    if (submitting || hasConflict) return;
+    const source = mdEditorRef.current?.getValue() || "";
     setSubmitting(true);
 
     // axios automatically injects X-CSRFToken from the csrftoken cookie.
     const formData = new FormData();
     formData.append("name", name);
     formData.append("date", date);
-    formData.append("content", mdEditorRef.current?.getValue() || "");
+    formData.append("content", source);
+    formData.append("content_format", contentFormat);
+    if (blobUuid && expectedRevision !== undefined)
+      formData.append("expected_revision", String(expectedRevision));
     formData.append("note", note);
     formData.append("tags", tags.join(","));
     formData.append("importance", flags.importance ? "on" : "");
@@ -206,13 +240,25 @@ export function BlobUpdatePage({
         headers: { "Content-Type": "multipart/form-data" },
       })
       .then(response => {
+        if (blobUuid && (mdEditorRef.current?.getValue() || "") !== source) {
+          setExpectedRevision(response.data.revision);
+          setSubmitting(false);
+          EventBus.$emit("toast", {
+            body: "Saved the submitted version. Your newer edits are still unsaved.",
+          });
+          return;
+        }
         window.location.href = urls.blobDetail.replace(
           "00000000-0000-0000-0000-000000000000",
           response.data.uuid
         );
       })
       .catch(error => {
-        setTimeout(() => setSubmitting(false), 500);
+        setSubmitting(false);
+        if (error.response?.status === 409) {
+          setHasConflict(true);
+          void loadComparison();
+        }
         EventBus.$emit("toast", {
           body: error.response?.data?.detail || error.message,
           variant: "danger",
@@ -220,6 +266,12 @@ export function BlobUpdatePage({
         });
       });
   }, [
+    submitting,
+    hasConflict,
+    blobUuid,
+    expectedRevision,
+    contentFormat,
+    loadComparison,
     name,
     date,
     note,
@@ -467,6 +519,7 @@ export function BlobUpdatePage({
             selectedFileUrl={previewObjectUrl}
             durationLabel={durationLabel}
             noteContentPreview={noteContentPreview}
+            contentFormat={contentFormat}
             videoUrl={urls.download}
             videoRef={videoRef}
             onVideoReadyChange={setVideoReady}
@@ -487,6 +540,25 @@ export function BlobUpdatePage({
               onFileReplace={handleFileReplace}
             />
           )}
+          <section className="be-section">
+            <label className="refined-field">
+              <span>Source format</span>
+              <select
+                className="refined-select"
+                value={contentFormat}
+                onChange={e => {
+                  mdEditorRef.current?.getValue();
+                  setContentFormat(e.target.value as "markdown" | "org");
+                }}
+              >
+                <option value="markdown">Markdown</option>
+                <option value="org">Org</option>
+              </select>
+            </label>
+            <p>
+              Changing format changes how the source is displayed; it does not convert the text.
+            </p>
+          </section>
           <FlagsCard flags={flags} onChange={handleSetFlag} />
           <QuickActionsCard
             onCaptureFrame={mode === "edit" && doctype === "video" ? handleCaptureFrame : undefined}
@@ -500,11 +572,13 @@ export function BlobUpdatePage({
           {mode === "edit" && <CollectionsCard collections={collections} backrefs={backrefs} />}
           {mode === "create" && (
             <>
-              <TemplateSelector
-                templates={templateList}
-                value={selectedTemplate}
-                onChange={handleTemplateChange}
-              />
+              {contentFormat === "markdown" && (
+                <TemplateSelector
+                  templates={templateList}
+                  value={selectedTemplate}
+                  onChange={handleTemplateChange}
+                />
+              )}
               <LinkedBannerCard
                 linkedBlob={linkedBlob}
                 linkedCollection={linkedCollection}
@@ -562,6 +636,19 @@ export function BlobUpdatePage({
             </div>
           </div>
 
+          {hasConflict && (
+            <RevisionConflictPanel
+              current={currentDocument}
+              loading={loadingComparison}
+              onReload={() => void loadComparison()}
+              onReconciled={() => {
+                if (!currentDocument) return;
+                setExpectedRevision(currentDocument.revision);
+                setHasConflict(false);
+              }}
+            />
+          )}
+
           <div>
             <div className="be-label">
               content
@@ -580,9 +667,17 @@ export function BlobUpdatePage({
               <div className="be-content-backdrop" onClick={() => setContentExpanded(false)} />
             )}
             <div className={`be-content-card ${contentExpanded ? "expanded" : ""}`}>
-              <MarkdownEditor ref={mdEditorRef} initialContent="" />
+              <MarkdownEditor ref={mdEditorRef} initialContent="" contentFormat={contentFormat} />
             </div>
           </div>
+
+          {contentFormat === "org" && urls.preview && (
+            <DocumentPreview
+              url={urls.preview}
+              contentFormat={contentFormat}
+              getSource={() => mdEditorRef.current?.getValue() || ""}
+            />
+          )}
 
           <MetadataCard
             metadata={metadata}
@@ -614,7 +709,12 @@ export function BlobUpdatePage({
             >
               cancel
             </a>
-            <button type="button" className="refined-btn primary" onClick={handleSubmit}>
+            <button
+              type="button"
+              className="refined-btn primary"
+              disabled={submitting || hasConflict}
+              onClick={handleSubmit}
+            >
               <FontAwesomeIcon icon={faCheck} className="refined-btn-icon" />
               save
             </button>

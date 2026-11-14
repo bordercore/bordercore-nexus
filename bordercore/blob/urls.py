@@ -9,6 +9,7 @@ from . import views
 app_name = "blob"
 
 urlpatterns = [
+    path("preview/", views.preview_document, name="preview_document"),
     path(
         route="list",
         view=views.BlobListView.as_view(),

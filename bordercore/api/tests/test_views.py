@@ -133,7 +133,7 @@ def test_blob_update_tags_by_name(authenticated_client):
     url = urls.reverse("blob-detail", kwargs={"uuid": blob.uuid})
     resp = client.patch(
         url,
-        {"tags": ["tdd-existing", "tdd-brandnew"]},
+        {"expected_revision": blob.revision, "tags": ["tdd-existing", "tdd-brandnew"]},
         content_type="application/json",
     )
 

@@ -113,6 +113,7 @@ export function FullscreenReader({ blob, renderedContent, onClose }: FullscreenR
             )}
           </header>
 
+          {blob.renderError && <p role="alert">{blob.renderError} The source is shown below.</p>}
           {renderedContent ? (
             <article
               className="bd-content bd-fullscreen-content"

@@ -10,8 +10,12 @@ from typing import Any
 from feed.models import Feed, FeedItem
 from rest_framework import serializers
 
+from django.db import transaction
+from django.core.exceptions import ValidationError as DjangoValidationError
+
 from accounts.models import User
 from blob.models import Blob
+from blob.document_revisions import document_edit, parse_expected_revision, record_initial_revision
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question
@@ -99,13 +103,34 @@ class BlobUserSerializer(serializers.ModelSerializer):
         fields = ["id"]
 
 
-class BlobSerializer(serializers.ModelSerializer):
+class RevisionedBlobSerializerMixin(serializers.ModelSerializer):
+    """Require the editor's base revision even for partial or field-filtered writes."""
+
+    def get_search_text(self, obj: Blob) -> str:
+        from blob.document_rendering import document_text
+        return document_text(obj)
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if self.instance is not None:
+            try:
+                attrs["expected_revision"] = parse_expected_revision(attrs.get("expected_revision"))
+            except DjangoValidationError as exc:
+                raise serializers.ValidationError({"expected_revision": exc.messages}) from exc
+        else:
+            attrs.pop("expected_revision", None)
+        return super().validate(attrs)
+
+
+class BlobSerializer(RevisionedBlobSerializerMixin):
     """Full serializer for the Blob model with dynamic field selection.
 
     Supports an optional ``fields`` query parameter to restrict which fields
     are returned in the response.
     """
 
+    content = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+    search_text = serializers.SerializerMethodField()
+    expected_revision = serializers.JSONField(write_only=True, required=False)
     user = BlobUserSerializer(read_only=True, default=serializers.CurrentUserDefault())
     uuid = serializers.UUIDField(read_only=True)
     file = BlobFileField(read_only=True)
@@ -115,9 +140,10 @@ class BlobSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Blob
-        fields = ["created", "content", "date", "file", "id", "importance",
-                  "is_note", "metadata", "modified", "name",
+        fields = ["expected_revision", "search_text", "created", "content", "content_format", "revision", "date", "file", "id", "importance",
+                  "is_note", "math_support", "metadata", "modified", "name",
                   "note", "sha1sum", "tags", "user", "uuid"]
+        read_only_fields = ["revision"]
         # Drop the auto-generated UniqueTogetherValidator for the
         # (sha1sum, user) constraint. It forces sha1sum to be required on
         # write, which blocks creating notes (they have no file/sha1sum). The
@@ -136,7 +162,7 @@ class BlobSerializer(serializers.ModelSerializer):
         """
         super(BlobSerializer, self).__init__(*args, **kwargs)
 
-        if "request" in self.context:
+        if "request" in self.context and self.context["request"].method in ("GET", "HEAD"):
             fields = self.context["request"].query_params.get("fields")
             if fields:
                 fields = fields.split(",")
@@ -174,10 +200,13 @@ class BlobSerializer(serializers.ModelSerializer):
             The updated Blob instance.
         """
         tags = validated_data.pop("tags", None)
-        instance = super().update(instance, validated_data)
-        if tags is not None:
-            instance.tags.set(self._tags_from_names(tags, instance.user))
-        return instance
+        with document_edit(instance, expected_revision=validated_data.pop("expected_revision"),
+                           author=self.context["request"].user, client="rest-api", schedule_index=False) as current:
+            current = super().update(current, validated_data)
+            if tags is not None:
+                current.tags.set(self._tags_from_names(tags, current.user))
+        transaction.on_commit(current.index_blob, robust=True)
+        return current
 
     def create(self, validated_data: dict[str, Any]) -> Blob:
         """Create a blob owned by the requesting user, resolving tags by name.
@@ -193,24 +222,50 @@ class BlobSerializer(serializers.ModelSerializer):
         """
         tags = validated_data.pop("tags", None)
         validated_data["user"] = self.context["request"].user
-        instance = super().create(validated_data)
-        if tags is not None:
-            instance.tags.set(self._tags_from_names(tags, instance.user))
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=validated_data["user"].pk)
+            instance = super().create(validated_data)
+            if tags is not None:
+                instance.tags.set(self._tags_from_names(tags, instance.user))
+            record_initial_revision(instance, author=instance.user, client="rest-api")
+            transaction.on_commit(instance.index_blob, robust=True)
         return instance
 
 
-class BlobSha1sumSerializer(serializers.ModelSerializer):
+class BlobSha1sumSerializer(RevisionedBlobSerializerMixin):
     """Blob serializer that uses sha1sum as the lookup field."""
 
+    user = serializers.PrimaryKeyRelatedField(read_only=True)
+    content = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
+    search_text = serializers.SerializerMethodField()
+    expected_revision = serializers.JSONField(write_only=True, required=False)
     file = BlobFileField(read_only=True)
     metadata = BlobMetaDataField(many=True, read_only=True)
     tags = BlobTagsField(many=True, read_only=True)
 
     class Meta:
         model = Blob
-        fields = ["created", "content", "date", "file", "id", "importance",
-                  "is_note", "metadata", "modified",
+        fields = ["expected_revision", "search_text", "created", "content", "content_format", "revision", "date", "file", "id", "importance",
+                  "is_note", "math_support", "metadata", "modified",
                   "name", "note", "sha1sum", "tags", "user", "uuid"]
+        read_only_fields = ["revision"]
+
+    def update(self, instance: Blob, validated_data: dict[str, Any]) -> Blob:
+        """Track edits through the alternate SHA-1 lookup route as well."""
+        with document_edit(instance, expected_revision=validated_data.pop("expected_revision"),
+                           author=self.context["request"].user, client="rest-api-sha1", schedule_index=False) as current:
+            current = super().update(current, validated_data)
+        transaction.on_commit(current.index_blob, robust=True)
+        return current
+
+    def create(self, validated_data: dict[str, Any]) -> Blob:
+        validated_data["user"] = self.context["request"].user
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=validated_data["user"].pk)
+            instance = super().create(validated_data)
+            record_initial_revision(instance, author=self.context["request"].user, client="rest-api-sha1")
+            transaction.on_commit(instance.index_blob, robust=True)
+        return instance
 
 
 class BookmarkSerializer(serializers.ModelSerializer):
@@ -356,6 +411,15 @@ class TagSerializer(serializers.ModelSerializer):
     class Meta:
         model = Tag
         fields = ["id", "is_meta", "name", "url", "user"]
+
+    def update(self, instance: Tag, validated_data: dict[str, Any]) -> Tag:
+        for name, value in validated_data.items():
+            setattr(instance, name, value)
+        try:
+            instance.save(update_fields=list(validated_data), revision_author=self.context["request"].user)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"detail": exc.messages}) from exc
+        return instance
 
 
 class CollectionSerializer(serializers.ModelSerializer):

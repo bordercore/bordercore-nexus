@@ -335,7 +335,7 @@ def set_meta(request: HttpRequest) -> HttpResponse:
 
     tag = get_user_object_or_404(user, Tag, name=tag_name)
     tag.is_meta = value
-    tag.save()
+    tag.save(update_fields=["is_meta"])
     cache.delete(f"meta_tags_{user.id}")  # invalidate Tag.get_meta_tags cache
     return HttpResponse(status=200)
 

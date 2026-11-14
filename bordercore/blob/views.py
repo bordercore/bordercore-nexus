@@ -8,6 +8,7 @@ import json
 import logging
 import threading
 from collections import Counter
+from contextlib import nullcontext
 from http import HTTPStatus
 from typing import Any, Generator, cast
 
@@ -23,6 +24,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.db.models import Q
@@ -38,7 +40,11 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, ModelFormMixin, UpdateView
 from django.views.generic.list import ListView
 
+from blob.document_rendering import render_blob, render_document, document_text, MAX_SOURCE_BYTES
 from blob.forms import BlobForm
+from blob.document_revisions import (
+    RevisionConflict, document_edit, parse_expected_revision, record_initial_revision, update_document,
+)
 from blob.models import (Blob, BlobTemplate, BlobToObject, MetaData,
                          RecentlyViewedBlob)
 from blob.services import add_related_object as add_related_object_service
@@ -63,6 +69,7 @@ _EMPTY_FORM_DATA: dict[str, Any] = {
     "name": "",
     "date": "",
     "content": "",
+    "content_format": "markdown",
     "note": "",
     "filename": "",
     "importance": False,
@@ -79,8 +86,10 @@ def _build_form_data_for_json(form: BaseModelForm | None) -> dict[str, Any]:
         "name": str(form["name"].value() or ""),
         "date": str(form["date"].value() or ""),
         "content": str(form["content"].value() or ""),
+        "content_format": str(form["content_format"].value() or "markdown"),
         "note": str(form["note"].value() or ""),
         "filename": str(form["filename"].value() or ""),
+        "revision": form.instance.revision if form.instance.pk else None,
         "importance": form["importance"].value() == 10,
         "is_note": bool(form["is_note"].value()),
         "math_support": bool(form["math_support"].value()),
@@ -98,6 +107,15 @@ class FormValidMixin(ModelFormMixin):
     request: HttpRequest  # Provided by View
 
     def form_valid(self, form: BaseModelForm) -> JsonResponse:
+        """Keep a racing form submission from overwriting a committed edit."""
+        try:
+            return self._save_form(form)
+        except RevisionConflict as exc:
+            return JsonResponse({"detail": str(exc), "revision": exc.current_revision}, status=409)
+        except ValidationError as exc:
+            return JsonResponse({"detail": " ".join(exc.messages)}, status=400)
+
+    def _save_form(self, form: BaseModelForm) -> JsonResponse:
         """Handle a valid form submission.
 
         Saves the blob, handles file renaming, metadata, linked objects,
@@ -115,7 +133,12 @@ class FormValidMixin(ModelFormMixin):
 
         user = cast(User, self.request.user)
 
-        with transaction.atomic():
+        revision_context = nullcontext() if new_object else document_edit(
+            blob, expected_revision=parse_expected_revision(self.request.POST.get("expected_revision")),
+            author=user, client="browser", schedule_index=False
+        )
+        with transaction.atomic(), revision_context:
+            User.objects.select_for_update().get(pk=user.pk)
             # Only rename a blob's file if the file itself hasn't changed
             # rename_file sets file.name and calls save(), so it needs to be in the transaction
             if "file" not in form.changed_data and form.cleaned_data["filename"] != blob.file.name:
@@ -144,50 +167,35 @@ class FormValidMixin(ModelFormMixin):
                     collection = get_user_object_or_404(user, Collection, uuid=self.request.POST["collection_uuid"])
                     collection.add_object(blob)
 
+                record_initial_revision(blob, author=user, client="browser")
+
         if blob.is_note and blob.content and (
             new_object or "content" in form.changed_data or "name" in form.changed_data
         ):
-            threading.Thread(
+            transaction.on_commit(lambda: threading.Thread(
                 target=generate_note_thumbnail,
-                args=(str(blob.uuid), blob.name, blob.content[:4096]),
+                args=(str(blob.uuid), blob.name, document_text(blob)[:4096]),
                 daemon=True,
-            ).start()
+            ).start(), robust=True)
 
-        # Call index_blob outside the transaction since it's an external service call
-        # If indexing fails, we still want the blob to be saved
-        try:
-            blob.index_blob()
-        except (ClientError, BotoCoreError) as e:
-            log.error(
-                "Failed to trigger Elasticsearch indexing for blob %s: %s",
-                blob.uuid,
-                e,
-                exc_info=True
-            )
-            messages.add_message(
-                self.request,
-                messages.WARNING,
-                "Blob saved successfully, but indexing may be delayed. "
-                "The blob will be indexed automatically when available."
-            )
-        except Exception as e:
-            log.error(
-                "Unexpected error triggering Elasticsearch indexing for blob %s: %s",
-                blob.uuid,
-                e,
-                exc_info=True
-            )
-            messages.add_message(
-                self.request,
-                messages.WARNING,
-                "Blob saved successfully, but indexing may be delayed. "
-                "The blob will be indexed automatically when available."
-            )
+        def index_after_commit() -> None:
+            try:
+                blob.index_blob()
+            except Exception:
+                log.exception("Failed to trigger Elasticsearch indexing for blob %s", blob.uuid)
+                messages.add_message(
+                    self.request, messages.WARNING,
+                    "Blob saved successfully, but indexing may be delayed. "
+                    "The blob will be indexed automatically when available."
+                )
+
+        # Covers file and arbitrary metadata edits as well as document changes.
+        transaction.on_commit(index_after_commit, robust=True)
 
         message = "Blob created" if new_object else "Blob updated"
         messages.add_message(self.request, messages.INFO, message)
 
-        return JsonResponse({"uuid": blob.uuid})
+        return JsonResponse({"uuid": blob.uuid, "revision": blob.revision})
 
     def form_invalid(self, form: BaseModelForm) -> JsonResponse:
         """Handle an invalid form submission.
@@ -491,7 +499,8 @@ class BlobDetailView(LoginRequiredMixin, UserScopedQuerysetMixin, DetailView):
         context["node_list"] = self.object.get_nodes()
         context["title"] = str(self.object)
 
-        tree_nodes, annotated_content = self.object.get_tree()
+        rendered = render_blob(self.object) if self.object.content_format == "org" else None
+        tree_nodes, annotated_content = (rendered["outline"], self.object.content) if rendered else self.object.get_tree()
         context["tree"] = {
             "label": "Root",
             "nodes": tree_nodes,
@@ -512,6 +521,10 @@ class BlobDetailView(LoginRequiredMixin, UserScopedQuerysetMixin, DetailView):
             cover_url += ("&" if "?" in cover_url else "?") + "nodefault=1"
         context["blob_json"] = {
             "uuid": str(self.object.uuid),
+            "revision": self.object.revision,
+            "contentFormat": self.object.content_format,
+            "renderedHtml": rendered["html"] if rendered else None,
+            "renderError": rendered["error"] if rendered else None,
             "name": self.object.name,
             "editionString": self.object.edition_string or "",
             "subtitle": context["metadata"].get("Subtitle", ""),
@@ -628,15 +641,15 @@ def rename_blob(request: Request, uuid: str) -> Response:
     if not new_name:
         return Response({"detail": "name is required"}, status=status.HTTP_400_BAD_REQUEST)
 
-    blob.name = new_name
-    blob.save()
-
     try:
-        blob.index_blob(file_changed=False, new_blob=False)
-    except (ClientError, BotoCoreError) as e:
-        log.warning("Failed to reindex blob %s after rename: %s", blob.uuid, e)
+        blob = update_document(blob, expected_revision=parse_expected_revision(request.data.get("expected_revision")),
+                               changes={"name": new_name}, author=user, client="browser-rename")
+    except RevisionConflict as exc:
+        return Response({"detail": str(exc), "revision": exc.current_revision}, status=409)
+    except ValidationError as exc:
+        return Response({"detail": " ".join(exc.messages)}, status=400)
 
-    return Response({"name": blob.name})
+    return Response({"name": blob.name, "revision": blob.revision})
 
 
 class BlobUpdateView(LoginRequiredMixin, UserScopedQuerysetMixin, FormRequestMixin, UpdateView, FormValidMixin):
@@ -651,6 +664,24 @@ class BlobUpdateView(LoginRequiredMixin, UserScopedQuerysetMixin, FormRequestMix
     slug_url_kwarg = "uuid"
     template_name = "blob/update.html"
     form_class = BlobForm
+
+    def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
+        """Check the editor's token before validation can create tags or upload files."""
+        blob = self.get_object()
+        try:
+            expected = parse_expected_revision(request.POST.get("expected_revision"))
+        except ValidationError as exc:
+            return JsonResponse({"detail": " ".join(exc.messages)}, status=400)
+        with transaction.atomic():
+            User.objects.select_for_update().get(pk=blob.user_id)
+            current = Blob.objects.select_for_update().get(pk=blob.pk)
+            if current.revision != expected:
+                return JsonResponse({"detail": str(RevisionConflict(current.revision)),
+                                     "revision": current.revision}, status=409)
+            response = super().post(request, *args, **kwargs)
+            if response.status_code >= 400:
+                transaction.set_rollback(True)
+            return response
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         """Get context data for the blob edit form.
@@ -1430,3 +1461,21 @@ def recently_viewed_api(request: HttpRequest) -> Response:
     return Response({
         "blobList": get_recently_viewed(user),
     })
+
+
+@login_required
+@require_POST
+def preview_document(request: HttpRequest) -> JsonResponse:
+    """Render an unsaved draft without modifying a document or its history."""
+    if len(request.body) > MAX_SOURCE_BYTES * 6 + 1024:
+        return JsonResponse({"detail": "Preview request is too large."}, status=413)
+    try:
+        payload = json.loads(request.body)
+        source = payload["content"]
+        content_format = payload["content_format"]
+        if not isinstance(source, str) or content_format not in ("markdown", "org"):
+            raise ValueError
+    except (ValueError, TypeError, KeyError):
+        return JsonResponse({"detail": "Supply content and a supported content_format."}, status=400)
+    result = render_document(source, content_format, identity=f"preview-{request.user.pk}")
+    return JsonResponse(result, status=422 if result["error"] else 200)

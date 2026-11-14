@@ -12,6 +12,7 @@ type PreviewMode = "video" | "book" | "image" | "note" | "create";
 
 interface PreviewHeroProps {
   mode: PreviewMode;
+  contentFormat?: "markdown" | "org";
   coverUrl?: string;
   durationLabel?: string;
   noteContentPreview?: string;
@@ -35,6 +36,7 @@ export function PreviewHero({
   coverUrl,
   durationLabel,
   noteContentPreview,
+  contentFormat = "markdown",
   videoUrl,
   videoRef,
   onVideoReadyChange,
@@ -158,7 +160,7 @@ export function PreviewHero({
     return (
       <div className="be-preview">
         <div className="be-preview-note">
-          <span className="corner">note · markdown</span>
+          <span className="corner">note · {contentFormat}</span>
           {noteContentPreview || "# Notes …"}
         </div>
       </div>

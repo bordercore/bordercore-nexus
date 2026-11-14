@@ -12,12 +12,13 @@ from feed.models import Feed, FeedItem
 from typing import cast
 
 from rest_framework.request import Request
-from rest_framework import status, viewsets
+from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Count, OuterRef, Subquery
 from django.db.models import QuerySet
@@ -28,6 +29,7 @@ log = logging.getLogger(__name__)
 from accounts.models import UserFeed
 from lib.mixins import UserScopedQuerysetMixin
 from blob.models import Blob
+from blob.document_revisions import RevisionConflict, parse_expected_revision, restore_document_revision
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question
@@ -76,10 +78,56 @@ class AlbumViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
         instance.delete()
 
 
-class BlobViewSet(viewsets.ModelViewSet):
+class DocumentHistoryMixin(viewsets.GenericViewSet):
+    """History is always scoped through the owning viewset's get_object()."""
+
+    @action(detail=True, methods=["get"], url_path="render")
+    def rendered_document(self, request: Request, **kwargs: object) -> Response:
+        from blob.document_rendering import render_blob
+        result = render_blob(self.get_object())
+        return Response(result, status=422 if result["error"] else 200)
+
+    @action(detail=True, methods=["get"], url_path="revisions")
+    def revisions(self, request: Request, **kwargs: object) -> Response:
+        blob = self.get_object()
+        rows = blob.revisions.values("revision", "created", "author_id", "client", "summary")
+        page = self.paginate_queryset(rows)
+        if page is not None:
+            return self.get_paginated_response(page)
+        return Response(list(rows))
+
+    @action(detail=True, methods=["get"], url_path=r"revisions/(?P<revision_number>[0-9]{1,19})")
+    def revision_detail(self, request: Request, revision_number: str, **kwargs: object) -> Response:
+        historical = get_object_or_404(self.get_object().revisions, revision=int(revision_number))
+        return Response({
+            "revision": historical.revision, "created": historical.created,
+            "author_id": historical.author_id, "client": historical.client,
+            "summary": historical.summary, "snapshot": historical.snapshot,
+        })
+
+    @action(detail=True, methods=["post"], url_path=r"revisions/(?P<revision_number>[0-9]{1,19})/restore")
+    def restore_revision(self, request: Request, revision_number: str, **kwargs: object) -> Response:
+        blob = self.get_object()
+        get_object_or_404(blob.revisions, revision=int(revision_number))
+        try:
+            expected = parse_expected_revision(request.data.get("expected_revision"))
+            restored = restore_document_revision(
+                blob, revision=int(revision_number), expected_revision=expected,
+                author=request.user, client="rest-api-restore",
+            )
+        except DjangoValidationError as exc:
+            return Response({"detail": " ".join(exc.messages)}, status=400)
+        except RevisionConflict as exc:
+            return Response({"detail": str(exc), "revision": exc.current_revision}, status=409)
+        return Response(self.get_serializer(restored).data)
+
+
+class BlobViewSet(DocumentHistoryMixin, viewsets.ModelViewSet):
     """CRUD viewset for blobs with Elasticsearch indexing on create/update."""
 
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.OrderingFilter, filters.SearchFilter]
+    search_fields = ["name"]
     serializer_class = BlobSerializer
     lookup_field = "uuid"
 
@@ -113,8 +161,7 @@ class BlobViewSet(viewsets.ModelViewSet):
         """
         serializer = self.serializer_class(data=request.data, context=self.get_serializer_context())
         if serializer.is_valid():
-            instance = serializer.save()
-            instance.index_blob()
+            serializer.save()
             return Response(serializer.data, status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
@@ -132,11 +179,17 @@ class BlobViewSet(viewsets.ModelViewSet):
         Args:
             serializer: The validated BlobSerializer.
         """
-        instance = serializer.save()
-        instance.index_blob()
+        serializer.save()
+
+    def update(self, request: Request, *args: object, **kwargs: object) -> Response:
+        """Return a conflict if another request wins the service's row lock."""
+        try:
+            return super().update(request, *args, **kwargs)
+        except RevisionConflict as exc:
+            return Response({"detail": str(exc), "revision": exc.current_revision}, status=409)
 
 
-class BlobSha1sumViewSet(viewsets.ModelViewSet):
+class BlobSha1sumViewSet(DocumentHistoryMixin, viewsets.ModelViewSet):
     """Blob viewset that uses sha1sum as the lookup field."""
 
     permission_classes = [IsAuthenticated]
@@ -167,8 +220,13 @@ class BlobSha1sumViewSet(viewsets.ModelViewSet):
         Args:
             serializer: The validated BlobSha1sumSerializer.
         """
-        instance = serializer.save()
-        instance.index_blob()
+        serializer.save()
+
+    def update(self, request: Request, *args: object, **kwargs: object) -> Response:
+        try:
+            return super().update(request, *args, **kwargs)
+        except RevisionConflict as exc:
+            return Response({"detail": str(exc), "revision": exc.current_revision}, status=409)
 
 
 class BookmarkViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
@@ -466,7 +524,14 @@ class PlaylistItemViewSet(viewsets.ModelViewSet):
         return PlaylistItem.objects.filter(playlist__user=self.request.user)
 
 
-class TagViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
+class TagRevisionMixin:
+    request: Request
+
+    def perform_destroy(self, instance: Tag) -> None:
+        instance.delete(revision_author=self.request.user)
+
+
+class TagViewSet(TagRevisionMixin, UserScopedQuerysetMixin, viewsets.ModelViewSet):
     """CRUD viewset for tags with a pinned-tags action."""
 
     permission_classes = [IsAuthenticated]
@@ -483,7 +548,7 @@ class TagViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
         return Response(serializer.data)
 
 
-class TagNameViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
+class TagNameViewSet(TagRevisionMixin, UserScopedQuerysetMixin, viewsets.ModelViewSet):
     """Tag viewset that uses the tag name as the lookup field."""
 
     permission_classes = [IsAuthenticated]

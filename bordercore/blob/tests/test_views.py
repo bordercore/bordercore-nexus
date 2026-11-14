@@ -223,6 +223,7 @@ def test_blob_update(monkeypatch_blob, authenticated_client, blob_text_factory, 
     file_upload = SimpleUploadedFile(file.data["filename"], bytes(file.data["content"], "utf-8"))
     url = urls.reverse("blob:update", kwargs={"uuid": blob_text_factory[0].uuid})
     resp = client.post(url, {
+        "expected_revision": Blob.objects.get(pk=blob_text_factory[0].pk).revision,
         "file": file_upload,
         "filename": blob_pdf_factory[0].file.name,
         "importance": 1,
@@ -239,6 +240,7 @@ def test_blob_update(monkeypatch_blob, authenticated_client, blob_text_factory, 
     file_upload = SimpleUploadedFile(file_path.name, file_blob)
     url = urls.reverse("blob:update", kwargs={"uuid": blob_text_factory[0].uuid})
     resp = client.post(url, {
+        "expected_revision": Blob.objects.get(pk=blob_text_factory[0].pk).revision,
         "file": file_upload,
         "filename": file_path.name,
         "importance": 1,
@@ -262,6 +264,7 @@ def test_blob_update(monkeypatch_blob, authenticated_client, blob_text_factory, 
     url = urls.reverse("blob:update", kwargs={"uuid": blob_text_factory[0].uuid})
     filename_new = faker.file_name(extension="jpg")
     resp = client.post(url, {
+        "expected_revision": Blob.objects.get(pk=blob_text_factory[0].pk).revision,
         "filename": filename_new,
         "tags": ""
     })

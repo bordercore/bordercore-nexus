@@ -17,7 +17,7 @@ from django.apps import apps
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from django.db.models import Count, Model, Q
 from django.db.models.functions import Lower
 from django.db.models.query import QuerySet
@@ -32,6 +32,26 @@ if TYPE_CHECKING:
     from todo.models import Todo
 
 
+class TagQuerySet(models.QuerySet):
+    """Identity changes must take the document revision path."""
+
+    def update(self, **kwargs: Any) -> int:
+        if {"name", "user", "user_id"}.intersection(kwargs):
+            raise ValidationError("Rename tags with Tag.save() so document revisions are recorded.")
+        return super().update(**kwargs)
+
+    def delete(self) -> tuple[int, dict[str, int]]:
+        total = 0
+        counts: dict[str, int] = {}
+        with transaction.atomic():
+            for tag in self.order_by("user_id", "pk"):
+                deleted, per_model = tag.delete()
+                total += deleted
+                for model, count in per_model.items():
+                    counts[model] = counts.get(model, 0) + count
+        return total, counts
+
+
 class Tag(models.Model):
     """
     A tag is a user-defined label that can be assigned to bookmarks, todos,
@@ -41,6 +61,7 @@ class Tag(models.Model):
     is_meta = models.BooleanField(default=False)
     user = models.ForeignKey(User, on_delete=models.PROTECT)
     created = models.DateTimeField(auto_now_add=True)
+    objects = TagQuerySet.as_manager()
 
     bookmarks: models.ManyToManyField["Bookmark", "TagBookmark"] = models.ManyToManyField(
         "bookmark.Bookmark", through="TagBookmark"
@@ -75,9 +96,36 @@ class Tag(models.Model):
         """
         Validates that no TagAlias exists with the same name for this user before saving.
         """
+        actor = kwargs.pop("revision_author", None)
         if TagAlias.objects.filter(name=self.name, user=self.user).exists():
             raise ValidationError(f"An alias with this same name already exists: {self}")
-        super().save(*args, **kwargs)
+        if self._state.adding:
+            super().save(*args, **kwargs)
+            return
+        from blob.document_revisions import tag_document_edits
+
+        with transaction.atomic():
+            previous = Tag.objects.get(pk=self.pk)
+            if self.user_id != previous.user_id:
+                raise ValidationError("A tag's owner cannot be changed.")
+            # Hold the owner lock even for metadata-only saves: they must not
+            # accidentally save a stale name after a concurrent rename.
+            User.objects.select_for_update().get(pk=previous.user_id)
+            previous.refresh_from_db()
+            fields = kwargs.get("update_fields")
+            changes_name = (fields is None or "name" in fields) and self.name != previous.name
+            if changes_name:
+                with tag_document_edits(previous, author=actor, operation=f"Rename to {self.name}:"):
+                    super().save(*args, **kwargs)
+            else:
+                super().save(*args, **kwargs)
+
+    def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
+        from blob.document_revisions import tag_document_edits
+
+        actor = kwargs.pop("revision_author", None)
+        with tag_document_edits(self, author=actor, operation="Delete"):
+            return super().delete(*args, **kwargs)
 
     def get_related_counts(self) -> QuerySet:
         """

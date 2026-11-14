@@ -12,6 +12,7 @@ from django.template.defaultfilters import pluralize
 
 from accounts.models import DrillTag, UserProfile, UserTag
 from blob.models import Blob
+from blob.document_revisions import document_edit
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question
@@ -48,7 +49,7 @@ class Command(BaseCommand):
     @atomic
     def handle(self, tag_target, tag_source, username, dry_run, *args, **kwargs):
 
-        user = User.objects.get(username=username)
+        user = User.objects.select_for_update().get(username=username)
 
         try:
             tag_target = Tag.objects.get(name=tag_target, user=user)
@@ -98,12 +99,11 @@ class Command(BaseCommand):
         if count > 0:
             self.stdout.write(f"Updating {count} blob{pluralize(count)}")
 
-        for blob in blobs[:1]:
-            blob.tags.add(tag_target)
-            blob.tags.remove(tag_source)
-
-            if not dry_run:
-                blob.index_blob()
+        for blob in blobs.order_by("pk"):
+            with document_edit(blob, expected_revision=blob.revision, author=user,
+                               client="migrate-tag", summary=f"Move tag {tag_source.name} to {tag_target.name}") as current:
+                current.tags.add(tag_target)
+                current.tags.remove(tag_source)
 
         # Update collections
         collections = Collection.objects.filter(tags=tag_source, user=user)

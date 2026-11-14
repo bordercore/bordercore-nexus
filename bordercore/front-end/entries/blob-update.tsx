@@ -70,9 +70,11 @@ if (container) {
   const collections: CollectionItem[] = parseJsonScript("collections", []);
   const backrefs: BackrefItem[] = parseJsonScript("backrefs", []);
   const formData = parseJsonScript("form-data", {
+    revision: null as number | null,
     name: "",
     date: new Date().toISOString().split("T")[0],
     content: "",
+    content_format: "markdown" as "markdown" | "org",
     note: "",
     filename: "",
     importance: false as boolean | number,
@@ -89,20 +91,23 @@ if (container) {
     ? parseInt(container.dataset.pdfNumPages, 10)
     : undefined;
   const coverUrl = container.dataset.coverUrl || undefined;
-  const doctype = (container.dataset.doctype as
-    | "video"
-    | "book"
-    | "image"
-    | "note"
-    | "audio"
-    | "blob"
-    | undefined) || undefined;
+  const doctype =
+    (container.dataset.doctype as
+      | "video"
+      | "book"
+      | "image"
+      | "note"
+      | "audio"
+      | "blob"
+      | undefined) || undefined;
   const fileSize = container.dataset.fileSize || undefined;
   const durationLabel = container.dataset.duration || undefined;
   const isBook = container.dataset.isBook === "true";
 
   const urls = {
     submit: container.dataset.submitUrl || "",
+    document: container.dataset.documentUrl,
+    preview: container.dataset.previewUrl,
     tagSearch: container.dataset.tagSearchUrl || "",
     metadataNameSearch: container.dataset.metadataNameSearchUrl || "",
     getTemplate: container.dataset.getTemplateUrl || "",
@@ -125,10 +130,12 @@ if (container) {
   const root = createRoot(container);
   root.render(
     <BlobUpdatePage
+      initialRevision={formData.revision ?? undefined}
       initialName={formData.name || ""}
       initialDate={initialDate}
       initialDateFormat={dateFormat}
       initialContent={formData.content || ""}
+      initialContentFormat={formData.content_format || "markdown"}
       initialTags={tags}
       initialNote={formData.note || ""}
       initialImportance={formData.importance === true || formData.importance === 10}

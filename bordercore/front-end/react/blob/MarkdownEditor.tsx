@@ -19,6 +19,7 @@ import {
 
 interface MarkdownEditorProps {
   initialContent?: string;
+  contentFormat?: "markdown" | "org";
   onChange?: (content: string) => void;
   onDrop?: (event: React.DragEvent) => void;
   className?: string;
@@ -38,6 +39,7 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
   function MarkdownEditor(
     {
       initialContent = "",
+      contentFormat = "markdown",
       onChange,
       onDrop,
       className = "",
@@ -154,7 +156,12 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
         clear: () => {
           updateContent("");
         },
-        getValue: () => content,
+        getValue: () => {
+          // External editors such as GhostText may change the DOM before React state.
+          const value = textareaRef.current?.value ?? content;
+          if (value !== content) updateContent(value);
+          return value;
+        },
         focus: () => {
           textareaRef.current?.focus();
         },
@@ -238,25 +245,27 @@ export const MarkdownEditor = forwardRef<MarkdownEditorHandle, MarkdownEditorPro
     return (
       <div className={`markdown-editor ${className} ${isDragOver ? "drag-over" : ""}`}>
         <div className="markdown-toolbar flex flex-wrap items-center">
-          {toolbarButtons.map((btn, index) =>
-            btn.divider ? (
-              <div key={index} className="toolbar-divider" />
-            ) : (
-              <button
-                key={index}
-                type="button"
-                className="markdown-toolbar-item"
-                onMouseDown={e => e.preventDefault()}
-                onClick={btn.action}
-                title={btn.title}
-              >
-                <FontAwesomeIcon icon={btn.icon!} />
-              </button>
-            )
+          {(contentFormat === "org" ? toolbarButtons.slice(0, 2) : toolbarButtons).map(
+            (btn, index) =>
+              btn.divider ? (
+                <div key={index} className="toolbar-divider" />
+              ) : (
+                <button
+                  key={index}
+                  type="button"
+                  className="markdown-toolbar-item"
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={btn.action}
+                  title={btn.title}
+                >
+                  <FontAwesomeIcon icon={btn.icon!} />
+                </button>
+              )
           )}
         </div>
         <textarea
           ref={textareaRef}
+          aria-label="Document content"
           className="form-control markdown-textarea"
           value={content}
           onChange={handleChange}

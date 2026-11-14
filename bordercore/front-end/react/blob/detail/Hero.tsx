@@ -24,7 +24,7 @@ interface HeroProps {
   urls: BlobDetailUrls;
   isPinnedNote: boolean;
   onPinToggle: () => void;
-  onTitleSaved: (newName: string) => void;
+  onTitleSaved: (newName: string, revision: number) => void;
   onEnterFullscreen: () => void;
 }
 
@@ -48,15 +48,15 @@ export function Hero({
 
     doPost(
       urls.rename,
-      { name: newName },
+      { name: newName, expected_revision: blob.revision },
       response => {
-        onTitleSaved(response.data?.name ?? newName);
+        onTitleSaved(response.data?.name ?? newName, response.data.revision);
         EventBus.$emit("toast", { body: "Saved" });
       },
       "",
       "Error renaming blob"
     );
-  }, [blob.name, urls.rename, onTitleSaved]);
+  }, [blob.name, blob.revision, urls.rename, onTitleSaved]);
 
   const handleCopyLink = useCallback(() => {
     navigator.clipboard.writeText(window.location.href);

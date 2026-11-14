@@ -117,7 +117,7 @@ def handler(event: dict[str, Any], context: Any) -> str | None:
 
             log.info(f"Creating embeddings for uuid={uuid}")
             payload = get_blob_payload(uuid=uuid)
-            content = payload.get("content") or ""
+            content = payload.get("search_text", payload.get("content")) or ""
             blob_text = build_blob_embedding_text(
                 content,
                 name=payload.get("name") or "",

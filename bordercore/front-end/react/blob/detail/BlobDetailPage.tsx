@@ -147,10 +147,12 @@ export function BlobDetailPage({
   // sanitize defensively so a paste from external sources can't smuggle XSS.
   const renderedContent = useMemo(() => {
     if (!blob.content) return "";
+    if (blob.contentFormat === "org")
+      return DOMPurify.sanitize(blob.renderedHtml || "", PURIFY_CONFIG);
     const html = markdown.render(blob.content);
     const withAnchors = html.replace(/(%#@!(\d+)!@#%)/g, "<a name='section_$2'></a>");
     return DOMPurify.sanitize(withAnchors, PURIFY_CONFIG);
-  }, [blob.content, markdown]);
+  }, [blob.content, blob.contentFormat, blob.renderedHtml, markdown]);
 
   const renderedNote = useMemo(() => {
     if (!blob.note) return "";
@@ -163,8 +165,8 @@ export function BlobDetailPage({
     doPost(urls.pinNote, payload, () => setIsPinnedNote(!isPinnedNote));
   }, [blob.uuid, isPinnedNote, urls.pinNote]);
 
-  const handleTitleSaved = useCallback((newName: string) => {
-    setBlob(prev => ({ ...prev, name: newName }));
+  const handleTitleSaved = useCallback((newName: string, revision: number) => {
+    setBlob(prev => ({ ...prev, name: newName, revision }));
   }, []);
 
   const refreshCollections = useCallback(() => {
@@ -254,6 +256,7 @@ export function BlobDetailPage({
             </a>
           )}
 
+          {blob.renderError && <p role="alert">{blob.renderError} The source is shown below.</p>}
           {blob.content && (
             <article
               className="bd-content"

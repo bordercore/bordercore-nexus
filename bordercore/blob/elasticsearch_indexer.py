@@ -441,7 +441,7 @@ def index_blob(**kwargs: Any) -> None:
         "sha1sum": blob_info["sha1sum"],
         "user_id": blob_info["user"]["id"],
         "name": blob_info["name"],
-        "contents": blob_info["content"],
+        "contents": blob_info.get("search_text", blob_info["content"]),
         "doctype": get_doctype(blob_info, blob_info["metadata"]),
         "tags": blob_info["tags"],
         "filename": str(blob_info["file"]),

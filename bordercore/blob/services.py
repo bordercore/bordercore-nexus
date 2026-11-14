@@ -146,7 +146,8 @@ def get_recent_blobs(user: User, limit: int = 10, skip_content: bool = False) ->
         }
 
         if blob.content and not skip_content:
-            blob_dict["content"] = blob.content[:10000]
+            from blob.document_rendering import document_text
+            blob_dict["content"] = document_text(blob)[:10000]
             blob_dict["content_size"] = humanize.naturalsize(len(blob.content))
 
         get_blob_naturalsize(blob_sizes, blob_dict)
@@ -285,7 +286,8 @@ def get_dashboard_blobs(
 
         content_preview = ""
         if doctype in ("note", "document") and blob.content:
-            content_preview = blob.content[:600]
+            from blob.document_rendering import document_text
+            content_preview = document_text(blob)[:600]
 
         url_value = ""
         for meta in blob.metadata.all():
@@ -420,6 +422,9 @@ def get_notes_landing_data(user: User) -> dict[str, Any]:
     recents = list(note_qs.order_by("-modified")[:NOTES_LANDING_RECENT_LIMIT])
 
     def _serialize(blob: Blob, *, is_pinned: bool) -> dict[str, Any]:
+        from blob.document_rendering import document_text
+        source = document_text(blob)
+        preview = " ".join(source.split())[:NOTES_LANDING_PREVIEW_CHARS] if blob.content_format == "org" else _strip_markdown_for_preview(source)
         modified_iso = blob.modified.isoformat() if blob.modified else ""
         return {
             "uuid": str(blob.uuid),
@@ -429,7 +434,7 @@ def get_notes_landing_data(user: User) -> dict[str, Any]:
             "importance": blob.importance,
             "modified_iso": modified_iso,
             "is_pinned": is_pinned,
-            "preview": _strip_markdown_for_preview(blob.content or ""),
+            "preview": preview,
         }
 
     pinned_payload = [_serialize(un.blob, is_pinned=True) for un in pinned_user_notes]

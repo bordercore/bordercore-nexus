@@ -125,6 +125,10 @@ class Blob(TimeStampedModel):
 
     uuid = models.UUIDField(default=uuid.uuid4, editable=False)
     content = models.TextField(blank=True, default="")
+    content_format = models.CharField(
+        max_length=16, choices=[("markdown", "Markdown"), ("org", "Org")], default="markdown"
+    )
+    revision = models.PositiveBigIntegerField(default=1, editable=False)
     name = models.TextField(blank=True, default="")
     sha1sum = models.CharField(max_length=40, blank=True, null=True, help_text="SHA1 hash of file content, used for deduplication")
     file = models.FileField(max_length=500, storage=DownloadableS3Boto3Storage(), blank=True)
@@ -872,6 +876,7 @@ class Blob(TimeStampedModel):
             url += f"?v={quote_plus(str(version))}"
         return url
 
+    @transaction.atomic
     def clone(self, include_collections: bool = True) -> "Blob":
         """Create a copy of the current blob, including all its metadata and collection memberships.
 
@@ -885,8 +890,10 @@ class Blob(TimeStampedModel):
         Returns:
             The newly created Blob instance.
         """
+        User.objects.select_for_update().get(pk=self.user_id)
         new_blob = Blob.objects.create(
             content=self.content,
+            content_format=self.content_format,
             name=f"Copy of {self.name}",
             user=self.user,
             date=self.date,
@@ -910,8 +917,10 @@ class Blob(TimeStampedModel):
                 if co.collection is not None:
                     co.collection.add_object(new_blob)
 
-        # Add to Elasticsearch
-        new_blob.index_blob()
+        from blob.document_revisions import record_initial_revision
+
+        record_initial_revision(new_blob, author=self.user, client="clone")
+        transaction.on_commit(new_blob.index_blob, robust=True)
 
         return new_blob
 
@@ -1188,6 +1197,48 @@ class Blob(TimeStampedModel):
         cache.delete(f"recently_viewed_{user_id}")
 
         return result
+
+
+class BlobRevisionQuerySet(models.QuerySet):
+    """Revision snapshots are append-only through the application ORM."""
+
+    def update(self, **kwargs: Any) -> int:
+        raise ValidationError("Document revisions cannot be modified.")
+
+    def delete(self) -> Any:
+        raise ValidationError("Document revisions cannot be deleted independently of their blob.")
+
+
+class BlobRevision(models.Model):
+    """An immutable document snapshot; deleting its parent blob removes history."""
+
+    id = models.BigAutoField(primary_key=True)
+    blob = models.ForeignKey(Blob, on_delete=models.CASCADE, related_name="revisions")
+    revision = models.PositiveBigIntegerField()
+    snapshot = models.JSONField()
+    created = models.DateTimeField(auto_now_add=True)
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.PROTECT)
+    client = models.CharField(max_length=100, blank=True, default="")
+    summary = models.TextField(blank=True, default="")
+
+    objects = BlobRevisionQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["-revision"]
+        constraints = [
+            models.UniqueConstraint(fields=["blob", "revision"], name="unique_blob_revision"),
+            models.CheckConstraint(condition=Q(revision__gte=1), name="blob_revision_positive"),
+        ]
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if not self._state.adding:
+            raise ValidationError("Document revisions cannot be modified.")
+        # INSERT only, including when a caller supplies an existing primary key.
+        kwargs["force_insert"] = True
+        super().save(*args, **kwargs)
+
+    def delete(self, *args: Any, **kwargs: Any) -> Any:
+        raise ValidationError("Document revisions cannot be deleted independently of their blob.")
 
 
 class MetaData(TimeStampedModel):

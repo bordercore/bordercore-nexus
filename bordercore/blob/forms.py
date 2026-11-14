@@ -85,6 +85,18 @@ class BlobForm(ModelForm):
             queryset=Tag.objects.filter(user=user),
             to_field_name="name")
 
+    content = CharField(required=False, strip=False, widget=Textarea)
+    content_format = forms.ChoiceField(choices=Blob._meta.get_field("content_format").choices or [], required=False)
+
+    def clean_content(self) -> str:
+        # HTML multipart encoding turns textarea LF into CRLF. Undo that
+        # transport conversion so browser saves don't churn every Org line.
+        # Keep leading/trailing spaces and blank lines; API source is untouched.
+        return self.cleaned_data.get("content", "").replace("\r\n", "\n")
+
+    def clean_content_format(self) -> str:
+        return self.cleaned_data.get("content_format") or self.instance.content_format or "markdown"
+
     filename = CharField(required=False, widget=forms.TextInput(attrs={"class": "form-control"}))
     file_modified = IntegerField(required=False, widget=forms.HiddenInput())
 
@@ -181,7 +193,7 @@ class BlobForm(ModelForm):
         """
 
         model = Blob
-        fields = ("file", "name", "filename", "file_modified", "date", "tags", "content", "note", "importance", "is_note", "id", "math_support")
+        fields = ("file", "name", "filename", "file_modified", "date", "tags", "content", "content_format", "note", "importance", "is_note", "id", "math_support")
         widgets = {
             "content": Textarea(attrs={"rows": 5, "class": "form-control"}),
             "note": Textarea(
