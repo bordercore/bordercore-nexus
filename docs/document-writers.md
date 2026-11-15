@@ -8,7 +8,7 @@ authorization to stop services or change schedules. Private evidence is under
 
 1. The workstation has a running Bordercore `manage.py runserver` on
    `0.0.0.0:8000`, using `config.settings.dev`. Those settings are production-backed.
-   The EC2 Nginx maintenance gate cannot stop requests to this local server.
+   Stopping the EC2 application cannot stop requests to this local server.
    Include the local parent/reloader/worker in the cutover pause and verify the
    port is no longer serving Bordercore before migrating. Do not stop unrelated
    local Gunicorn processes (the observed ones belong to the expenses app).
@@ -30,12 +30,12 @@ authorization to stop services or change schedules. Private evidence is under
 
 | Entry point | What it writes | Proposed pause/drain and restart evidence |
 | --- | --- | --- |
-| EC2 browser, REST UUID/SHA-1, admin, GhostText, inline rename, history restore | Source/core metadata/tags; deletion can remove history | Enable the reviewed maintenance gate, preserve drafts, drain in-flight requests and stop old Gunicorn/Daphne processes. Confirm no old worker remains before migration/new code; reopen tabs afterward. |
+| EC2 browser, REST UUID/SHA-1, admin, GhostText, inline rename, history restore | Source/core metadata/tags; deletion can remove history | Preserve drafts, pause editing, drain in-flight requests and explicitly stop old Gunicorn/Daphne processes; accept gateway errors without changing Nginx. Confirm no old worker remains before migration/new code; reopen tabs afterward. |
 | Workstation Bordercore dev server | Same production database through another HTTP listener | Pause the specific Bordercore runserver parent/reloader/worker; verify port 8000 and owning processes. Do not use the dev URL for sandbox testing. Restart only with compatible code/schema. |
 | Watchman `org_to_bordercore` on `~/docs` | Timestamp-selected full PUT; can create blobs/tags | Apply the existing reviewed registration-only patch, remove that one live trigger, and wait for uploader children. Check registration hash and absence again after restart. Keep other triggers running. |
 | Manual underscore/hyphen/backup uploader scripts | Same unversioned replacement behavior | Do not invoke them after cutover. Inventory found three variants under `~/dev/emacs`; only the underscore variant was registered. |
 | Native Emacs client and both AI integrations | Explicit conditional API updates | Stop editing during the window; preserve local drafts. After reopen, read source/format/revision before edits and reconcile 409 responses. |
-| Blob/global Tag admin, tag API, `migrate-tag`, clone and import commands | Tags fan out to document history; creation/clone/import produce new objects | HTTP gate covers web entry points; prohibit manual commands while paused. New tag/clone code uses revision services; arbitrary ORM/SQL still bypasses them. |
+| Blob/global Tag admin, tag API, `migrate-tag`, clone and import commands | Tags fan out to document history; creation/clone/import produce new objects | Stopped web workers block web entry points; prohibit manual commands while paused. New tag/clone code uses revision services; arbitrary ORM/SQL still bypasses them. |
 | PDF page/cover updates | Derived `data`, thumbnail objects | Covered by HTTP pause. New page-number code cannot replace document fields. Drain existing old requests before activation. |
 | `IndexBlob` Lambda | Elasticsearch document; invokes embeddings | Current source uses rendered `search_text` when available. Deploy the packaged consumer before Org conversion; keep source and derived-read compatibility. Account for queued/retried events; an empty event-source-mapping list does not prove no SNS/direct invocation. |
 | `CreateEmbeddings` Lambda | Elasticsearch vectors/chunks | Reads API content, calls OpenAI, writes search fields. Use packaged image before Org conversion. No source-document mutation found in reviewed handler. Live external-service acceptance remains pending. |
@@ -68,7 +68,7 @@ authorization to stop services or change schedules. Private evidence is under
 
 ## Cutover checks to repeat
 
-First save drafts and retire the old uploader. Gate incoming EC2 traffic and
+First save drafts and retire the old uploader. Stop the EC2 web workers and
 pause the workstation listener; drain already running requests and uploader
 children. Coordinate any broader database/file writers required for the chosen
 backup boundary. Verify the selected commit/assets/images and runtime before

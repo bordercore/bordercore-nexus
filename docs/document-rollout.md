@@ -1,9 +1,10 @@
 # Revision-protected document rollout and recovery
 
-Prepared 2026-11-14. **Plan only: no deployment, production migration, Watchman
-change, or document conversion has been executed.** Production execution needs
-separate authorization for the named actions. The standing production Azure
-permission rule also applies if any Azure resource becomes involved; the
+Prepared 2026-11-14; execution update 2026-11-15. **Jerrell authorized the revised
+cutover step by step. Step 1 (EC2 Org runtime installation and isolation probe) is
+complete.** Application services stayed running; no application deployment,
+production migration, Watchman change or document conversion has been executed.
+The standing production Azure permission rule also applies if any Azure resource becomes involved; the
 Bordercore paths inspected here use EC2, Supervisor, and AWS Lambda.
 
 ## Decision and scope
@@ -22,20 +23,29 @@ still be retained, but they will **not publish automatically**; reconcile them
 before later conversion. Do not teach the old uploader to fetch a fresh token
 and then replace the server from stale local source.
 
-Use a bounded maintenance window for the first enforcement release. The existing
-deployment hook performs a rolling reload, which can leave old unguarded workers
-and new guarded workers accepting writes at the same time. No maintenance/write
-gate was found in the inspected configuration. Establish and rehearse the
-maintenance procedure before executing the release.
+Use a planned service outage for the first enforcement release. Stop/drain the
+old application workers and other identified writers before deployment and
+migration. Leave Nginx unchanged, accepting temporary gateway errors while
+Gunicorn/Daphne are stopped. Starting the new services restores public access
+immediately; ordinary editing remains paused by agreement during acceptance.
 
 **Preparation update (2026-11-14):** [Runtime/maintenance/restore tools](../clients/emacs/runtime/README.md)
 now provide an Ubuntu 24.04 userspace rehearsal, an application-user exporter
-probe, a non-applied persistent maintenance control and an isolated restore test.
-The vendor AppArmor profile parsed successfully on EC2 without loading it. Actual
-EC2 runtime installation/enforcement still requires a separately authorized step.
+probe, a non-applied maintenance-control rehearsal and an isolated restore test.
+The Nginx proposal is historical only and was removed from the active rollout at
+Jerrell’s request on November 15.
+The vendor AppArmor profile passed initial parse-only validation. On November 15,
+step 1 installed the runtime and loaded the profile on EC2; the actual exporter
+and isolation probe passed as `www-data` without restarting application services.
 The nightly partial backup failed foreign-key restoration; a separate complete
 read-only dump restored successfully with all 95 table counts matching. Use a
 fresh complete snapshot during the cutover pause, not the defective partial dump.
+
+**Deployment plan revision (2026-11-15):** Use the existing Makefile and server
+hook unchanged. During this cutover, stop workers before `make deploy`, verify
+code/assets, apply migration 0042, then explicitly start services. See the
+[current command packet](/home/jerrell/work/bordercore-cutover-2026-11-15/README.md).
+This revised sequence still needs an isolated rehearsal.
 
 ## Observed deployment, and missing evidence
 
@@ -51,7 +61,7 @@ Read-only EC2 inspection on 2026-11-14 found:
 | Org runtime | Neither `emacs` nor `bwrap` found in application-user PATH; `prlimit` available. Provision and verify as `www-data` before Org use |
 | Feature files | Migration 0042 and Org exporter absent from deployed checkout; database migration state was **not** queried |
 | Static deployment | `make vite`/`vite_ec2` writes production assets with `rsync --delete` and copies manifests; it is not a local build command |
-| Full deployment | `make deploy` runs that asset upload then `git push bordercore master`; unsuitable for this controlled cutover |
+| Full deployment | Use existing `make deploy` for assets and `git push bordercore master`, with web workers explicitly stopped; migrate before starting them |
 | Cloud artifacts | `IndexBlob` and `CreateEmbeddings` need the changed code; deployed digests and trigger behavior have not been inspected |
 | Backup | Nightly dumps found on the workstation under `/home/backup/db`; partial dump fails FK restoration. A separate complete read-only dump passed isolated PostgreSQL 16 restoration; see the runtime/restore notes. Fresh cutover capture and external file recovery remain required |
 | Rollback release | No prior revision-protected release exists yet. The observed old commit is a historical artifact, **not** a safe writable rollback target |
@@ -76,11 +86,12 @@ backup and revision fields are intentional stop conditions, not defaults.
    the application user with its actual namespace/AppArmor restrictions, CPU,
    memory and timeout limits. A binary-presence check alone is insufficient.
    Keep the sandbox requirement; there is no unsandboxed export fallback.
-4. Stage the candidate without triggering the live post-receive hook. The
-   repository supplies no release-directory switch mechanism; choose and rehearse
-   the staging/activation commands before authorizing execution. Record where the
-   candidate, environment, virtualenv, static artifacts and previous release live.
-   Do not copy secrets into the release archive or evidence packet.
+4. Prepare a clean deployment checkout on `master` containing the reviewed
+   feature; `make deploy` pushes that ref regardless of the current branch. Record
+   the final SHA and validate the resulting build, preserving unrelated work.
+   Rehearse the existing Makefile path with workers explicitly stopped, followed
+   by migration and explicit startup. No Git bundle or alternate activation path
+   is needed. Do not copy secrets into release archives or evidence.
 5. Repeat the [isolated rehearsal](../clients/emacs/SANDBOX.md) against this exact
    release. For deployed sandbox acceptance, explicitly establish separate DB,
    storage, cache, search index and credentials. `config.settings.dev` and an SSH
@@ -161,19 +172,24 @@ trigger is `org_to_bordercore` on `/home/jerrell/docs`, invoking
 ## 4. Deploy enforcement with no unguarded writer window
 
 Before execution, the release record must name the candidate SHA/artifacts,
-backup, service actions, maintenance mechanism, writer drain procedure, runtime
+backup, service stop/start actions, writer drain procedure, runtime
 installation and any cloud changes being authorized. Do not infer authorization
 to deploy from acceptance of this document.
 
-1. Stop new editing and drain in-flight requests/jobs. Put the public application
-   behind the agreed maintenance response, or accept an explicitly planned
-   bounded outage. Stop Supervisor-managed Django processes as required by the
+1. Pause editing and drain in-flight requests/jobs. Accept a planned outage with
+   gateway errors; do not install a Nginx maintenance response. Stop
+   Supervisor-managed Django processes as required by the
    writer inventory so no old worker can write during/after migration. Account
    for `lumen`'s configured 920-second graceful-stop allowance; do not kill active
    work merely to meet an invented short window. Pause relevant scheduled jobs,
    not unrelated services indiscriminately.
 2. Capture the final consistent backup and code/static/service recovery record.
-   Stage/activate the exact candidate while requests are blocked. Provision the
+   With Gunicorn, Daphne and Lumen explicitly STOPPED and old workers gone, run
+   `make deploy` from the reviewed clean `master` checkout with the correct
+   `BORDERCORE_HOME`. This builds/uploads assets and pushes through the normal
+   receiver. Recheck that the hook only signals existing processes: it must not
+   start stopped workers. Verify the server SHA and rebuilt asset hashes
+   independently of push success, and keep workers stopped. Provision the
    verified Org runtime and frozen Python environment in the approved sequence.
 3. From candidate code with explicitly verified production settings/DB identity,
    inspect `showmigrations blob --plan` and the migration plan. Apply
@@ -182,11 +198,13 @@ to deploy from acceptance of this document.
    plan. Never run bare local `manage.py` as a test. Migration 0042 adds format
    and revision columns plus history; it does not convert existing content or
    eagerly create baseline snapshots.
-4. Install matching assets/manifests and start fresh Gunicorn/Daphne/other required
-   Django workers on the candidate. Reconcile their environment and dependency
+4. After migration succeeds, explicitly start fresh Gunicorn/Daphne on the
+   candidate; the Makefile already installed matching assets/manifests. Resume
+   other workers only at the planned resumption step. Reconcile environment and dependency
    versions; an ordinary HUP does not rerun `bin/gunicorn_start` or its dependency
-   sync. Keep traffic restricted until old workers are gone and all active code
-   and templates/assets match the recorded release.
+   sync. Verify old workers are gone and code/templates/assets match before
+   startup. Starting the new web workers restores public traffic immediately;
+   no separate Nginx gate exists during acceptance.
 5. Verify migration state, release SHA, worker start times and asset hashes. The
    temporary local `/__sandbox__/` identity endpoint is **not** a production
    feature. API `revision` fields prove capability, not exact deployed commit.
@@ -196,28 +214,35 @@ to deploy from acceptance of this document.
    Verify missing-token 400, stale-token 409, valid save/history, real Org rendering
    and matching browser assets before opening ordinary editing. Never test a
    stale overwrite on a real pilot before confirming the deployed protection.
-7. Reopen editing only with revision-aware browser/API/AI clients; reload old
+7. Resume editing only with revision-aware browser/API/AI clients; reload old
    browser tabs so they obtain current fields/assets. Verify both AI integrations
    read format/revision and preserve intervening edits. Old clients may fail with
    400; do not relax the guard to accommodate them. Keep the old uploader retired.
 
 ## 5. Deploy the derived-content consumers before Org migration
 
-Prepare fresh, pinned artifacts for `IndexBlob` and `CreateEmbeddings`. Regenerate
-the indexer's ignored `lib/elasticsearch_indexer.py` from the canonical file;
-its SAM `deploy.sh` currently has those copy steps commented out. The embedding
-artifact must include the changed `create_embeddings_lambda.py` and its shared
-library. Record artifact hashes, exact function image digests, configuration and
-previous versions. Confirm a build is compatible with each actual Lambda runtime.
+Use each Lambda's existing `control.sh` from the reviewed release checkout.
+Run `-b` to copy canonical shared code, build and push; validate the resulting
+images before running `-u` to activate them. Use the same explicit release `TAG`
+for both invocations. IndexBlob's control script refreshes its ignored shared
+indexer; CreateEmbeddings refreshes its shared embedding library. The broader
+SAM `deploy.sh` path is unnecessary for these code-only updates.
 
-`control.sh -b` also pushes to ECR, `control.sh -u` updates Lambda, and `deploy.sh`
-packages/deploys cloud resources. They are not harmless local validation commands.
-Review/pre-build in an isolated context; execute named cloud actions only as part
-of the authorized release. Verify each consumer prefers API `search_text`, and
-test indexing/retrieval and embeddings for one sandbox Org document. Record
-whether an explicit pilot refresh is needed; API success alone does not prove
-callbacks finished. There is no durable callback retry queue in this feature.
-Do not run a global reindex or embedding refresh as an incidental migration step.
+The updated control scripts fail on command errors. Activation resolves the tag
+to an immutable digest, uses the observed Lambda revision ID, waits for completion,
+and verifies Active/Successful state and the resolved image. Record build/image
+hashes and previous function versions; independently compare the activated digest
+with the validated build. Rebuilt images need fresh network-disabled consumer
+checks; earlier archived-image tests alone do not validate them.
+
+`control.sh -b` pushes to ECR and `control.sh -u` changes live Lambda code. Execute
+these only within the authorized release. Do not use `-r` with production
+credentials as a sandbox test. Verify both consumers prefer API `search_text`,
+retain legacy fallback and respect intentional empty text. After activation,
+verify indexing/retrieval and embeddings for the approved smoke document. Record
+whether a named refresh is needed; API success alone does not prove callbacks
+finished. There is no durable callback retry queue in this feature. Do not run a
+global reindex or embedding refresh as an incidental migration step.
 
 ## 6. Convert one pilot and hand off its working file
 
@@ -274,7 +299,7 @@ targets. The packet points to the original identities and reviewed proposal file
 | Failure point | Recovery |
 | --- | --- |
 | Before application transition | Leave source/proposals unchanged. Replan; retirement of the uploader may remain in place while editing through the existing browser. Do not silently resume stale uploads |
-| Migration/startup failure | Keep writes blocked, capture logs/state, and repair forward. Returning to old code is allowed only with writes still blocked. Do not reverse 0042 or drop history |
+| Migration/startup failure | Keep application workers stopped, capture logs/state, and repair forward. Returning to old code is allowed only with writes still blocked. Do not reverse 0042 or drop history |
 | Enforcement live, no Org converted | Prefer a corrected guarded build. Old code remains unsafe for writable rollback, even if every source is still Markdown |
 | Org renderer failure | Source stays intact; retain escaped-source/API/native editing and fix runtime. Do not remove sandboxing or automatically convert documents |
 | Search/embedding failure | Retain source and revision; inspect callback failures and retry only the named derived job after approval. Do not repeat the source write to trigger work |
@@ -298,11 +323,12 @@ test, migration result, service identities, Watchman before/after hashes and
 trigger lists, each document's before/after source hashes/revisions, client/search
 acceptance and cleanup. Never record credentials. Keep packet content private.
 
-The next preparatory work is to finalize release packaging and the writer-drain
-inventory, then run the personal sandbox acceptance session. Runtime packages,
-profile and maintenance changes are prepared, not installed. The full database
-restore procedure is verified; refresh the complete snapshot during cutover and
-address the nightly backup defect separately.
+Personal sandbox acceptance is complete. Next, finalize the reviewed release
+metadata and rehearse the revised Makefile/service-stop sequence; validate rebuilt
+Lambda images before activation. Runtime packages and the Bubblewrap profile are
+installed and verified on EC2. Nginx changes are excluded. The full database restore
+procedure is verified; refresh the complete snapshot during cutover. Changes to
+the nightly backup job remain outside this rollout.
 The checked-in runbook and prepared Watchman patch do not themselves authorize
 any production operation. Existing local integration evidence is summarized in
 [the browser/GhostText report](/home/jerrell/work/bordercore-browser-complete-2026-11-14/review.md).
