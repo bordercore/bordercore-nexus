@@ -188,7 +188,7 @@ export function Hero({
                       }}
                     >
                       <FontAwesomeIcon icon={faThumbtack} />{" "}
-                      {isPinnedNote ? "Unpin from home" : "Pin to home"}
+                      {isPinnedNote ? "Unpin from Notes" : "Pin to Notes"}
                     </button>
                   )}
                   {blob.fileUrl && (
