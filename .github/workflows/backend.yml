@@ -38,6 +38,11 @@ jobs:
     - name: Install dependencies
       run: uv sync --group dev
 
+    - name: Install Org renderer dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install --yes --no-install-recommends emacs-nox bubblewrap util-linux
+
     - name: Run mypy
       run: |
         uv run mypy --config-file pyproject.toml bordercore/
