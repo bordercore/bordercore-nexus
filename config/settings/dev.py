@@ -120,3 +120,13 @@ LOGGING["loggers"]["django"] = {"handlers": ["console"]}
 #     "level": "DEBUG",
 #     "handlers": ["console"]
 # }
+# Signal Tower: optional local activity display (~/dev/signal_tower). Reports
+# request timings and SQL to its agent over a Unix socket in the user's
+# runtime directory; a no-op when the agent is not running. Skipped entirely
+# when the tap is not on this machine.
+_signal_tower_tap = os.path.expanduser("~/dev/signal_tower/hooks/django_tap")
+if os.path.exists(os.path.join(_signal_tower_tap, "signal_tower_django.py")):
+    import sys
+
+    sys.path.append(_signal_tower_tap)
+    MIDDLEWARE = ("signal_tower_django.SignalTowerMiddleware", *MIDDLEWARE)
