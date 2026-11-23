@@ -80,6 +80,23 @@ def canonical_uuid(value: Any) -> str:
 def checked_response(response: requests.Response, service: str) -> Any:
     if not response.ok:
         # Never expose upstream HTML, request headers, or credentials in errors.
+        if service == "Anthropic" and response.status_code == 400:
+            try:
+                body = response.json()
+            except ValueError:
+                body = None
+            error = body.get("error") if isinstance(body, dict) else None
+            if (
+                isinstance(error, dict)
+                and error.get("type") == "invalid_request_error"
+                and isinstance(error.get("message"), str)
+                and error["message"].startswith("Your credit balance is too low")
+            ):
+                raise UserError(
+                    "Anthropic API credit balance is too low. Add credits in the "
+                    "Anthropic Console under Plans & Billing, then retry.",
+                    502,
+                )
         messages = {
             401: "authentication failed",
             403: "access denied",
