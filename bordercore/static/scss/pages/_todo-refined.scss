@@ -3,7 +3,7 @@
 // =============================================================================
 // Scoped under .todo-app so the redesigned page can coexist with the legacy
 // _todo.scss selectors until the old styles are deleted. All styles here
-// either live under .todo-app directly, or are descendant selectors off it.
+// live under .todo-app, except the edit modal portaled to document.body.
 // =============================================================================
 
 // stylelint-disable no-descending-specificity
@@ -539,5 +539,12 @@
     .todo-row .todo-row-actions {
       display: none;
     }
+  }
+}
+
+.todo-edit-modal {
+  textarea:focus {
+    // Double the shared refined-field textarea's 96px minimum for editing.
+    min-height: 192px;
   }
 }

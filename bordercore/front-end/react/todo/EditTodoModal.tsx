@@ -137,7 +137,7 @@ export function EditTodoModal({
     <>
       <div className="refined-modal-scrim" onClick={onClose} />
       <form
-        className="refined-modal"
+        className="refined-modal todo-edit-modal"
         role="dialog"
         aria-label="edit todo"
         onSubmit={e => {
@@ -217,6 +217,9 @@ export function EditTodoModal({
               value={note}
               onChange={e => setNote(e.target.value)}
               onInput={handleNoteInput}
+              onBlur={e => {
+                e.currentTarget.style.height = "";
+              }}
             />
           </div>
         </div>
