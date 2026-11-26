@@ -50,10 +50,12 @@ class UserProfileForm(ModelForm):
 
         super().__init__(*args, **kwargs)
 
-        # Preserve this preference for older clients/forms opened before Lumen shipped.
-        if self.is_bound and "lumen_theme" not in self.data:
+        # Preserve new preferences when an older client omits them.
+        if self.is_bound:
             data = self.data.copy() if isinstance(self.data, MultiValueDict) else dict(self.data)
-            data["lumen_theme"] = self.instance.lumen_theme
+            for name in ("lumen_theme", "background_animation"):
+                if name not in data:
+                    data[name] = getattr(self.instance, name)
             self.data = data
 
         self.fields["drill_intervals"].widget.attrs["class"] = "form-control"
@@ -100,6 +102,7 @@ class UserProfileForm(ModelForm):
             "theme",
             "lumen_theme",
             "background_image",
+            "background_animation",
             "sidebar_image",
             "homepage_default_collection",
             "homepage_image_collection",

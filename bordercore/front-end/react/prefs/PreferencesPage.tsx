@@ -45,6 +45,7 @@ interface FieldState {
   theme: string;
   lumenTheme: string;
   topbarAnimation: string;
+  backgroundAnimation: string;
   visualizer: string;
   background: FileDropValue;
   sidebar: FileDropValue;
@@ -172,6 +173,7 @@ export function PreferencesPage(props: PreferencesPageProps) {
       theme: themeField?.value || "",
       lumenTheme: getField(formFields, "lumen_theme")?.value || "midnight-scholar",
       topbarAnimation: topbarAnimationField?.value || "aurora",
+      backgroundAnimation: getField(formFields, "background_animation")?.value || "none",
       visualizer: visualizerField?.value || "torus",
       background: {
         url: backgroundImageUrl || "",
@@ -228,6 +230,18 @@ export function PreferencesPage(props: PreferencesPageProps) {
     document.documentElement.setAttribute("visualizer", state.visualizer);
   }, [state.visualizer]);
 
+  const savedBackground = useRef(initial.backgroundAnimation);
+  savedBackground.current = initial.backgroundAnimation;
+  useEffect(() => {
+    document.documentElement.setAttribute("background-animation", state.backgroundAnimation);
+  }, [state.backgroundAnimation]);
+  useEffect(
+    () => () => {
+      document.documentElement.setAttribute("background-animation", savedBackground.current);
+    },
+    []
+  );
+
   const upd = useCallback(
     <K extends keyof FieldState>(key: K) =>
       (value: FieldState[K]) => {
@@ -257,6 +271,7 @@ export function PreferencesPage(props: PreferencesPageProps) {
     form.append("lumen_theme", state.lumenTheme);
     form.append("topbar_animation", state.topbarAnimation);
     form.append("visualizer", state.visualizer);
+    form.append("background_animation", state.backgroundAnimation);
     form.append("eye_candy", state.eyeCandy ? "true" : "false");
     form.append(
       "drill_intervals",
@@ -430,8 +445,23 @@ export function PreferencesPage(props: PreferencesPageProps) {
             />
           </Row>
           <Row
+            label="Background animation"
+            htmlFor="id_background_animation"
+            hint="Full-page ambient light, using your theme colors. Preview now; save to keep."
+            errors={fieldErrors.background_animation}
+          >
+            <Select
+              id="id_background_animation"
+              value={state.backgroundAnimation}
+              onChange={upd("backgroundAnimation")}
+              options={(getField(formFields, "background_animation")?.choices || []).map(
+                ([value, label]) => ({ value, label })
+              )}
+            />
+          </Row>
+          <Row
             label="Background image"
-            hint="full-page backdrop"
+            hint="Shown when background animation is None. Your image is kept when animation is enabled."
             errors={fieldErrors.background_image}
           >
             <FileDrop value={state.background} onChange={upd("background")} kind="Background" />

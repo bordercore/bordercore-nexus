@@ -1,4 +1,5 @@
 import React from "react";
+import AmbientBackground from "../react/backgrounds/AmbientBackground";
 import { createRoot } from "react-dom/client";
 import { BaseStoreProvider, useBaseStore } from "../react/stores/BaseStore";
 import Toast from "../react/common/Toast";
@@ -402,4 +403,9 @@ const audioPlayerContainer = document.getElementById("global-audio-player");
 if (audioPlayerContainer) {
   const audioPlayerRoot = createRoot(audioPlayerContainer);
   audioPlayerRoot.render(<GlobalAudioPlayer />);
+}
+
+const backgroundContainer = document.getElementById("ambient-background");
+if (backgroundContainer) {
+  createRoot(backgroundContainer).render(<AmbientBackground />);
 }

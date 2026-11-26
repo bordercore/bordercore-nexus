@@ -35,6 +35,12 @@ TOPBAR_ANIMATION_CHOICES = [
     ("none", "None"),
 ]
 
+BACKGROUND_ANIMATION_CHOICES = [
+    ("none", "None"),
+    ("aurora", "Aurora"),
+    ("aurora-stars", "Aurora with stars"),
+]
+
 VISUALIZER_CHOICES = [
     ("torus", "Torus"),
     ("icosahedron", "Icosahedron"),
@@ -85,6 +91,9 @@ class UserProfile(models.Model):
     homepage_image_collection = models.OneToOneField(Collection, related_name="image_collection", null=True, on_delete=models.PROTECT)
     sidebar_image = models.TextField(blank=True, null=True)
     background_image = models.TextField(blank=True, null=True)
+    background_animation = models.CharField(
+        max_length=32, choices=BACKGROUND_ANIMATION_CHOICES, default="none",
+    )
     drill_intervals = ArrayField(models.IntegerField(), default=drill_intervals_default)
     eye_candy = models.BooleanField(default=False)
     topbar_animation = models.CharField(

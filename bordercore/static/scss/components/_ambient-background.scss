@@ -1,0 +1,33 @@
+// Decorative site-shell layer. Content follows it in DOM paint order, without
+// introducing a stacking context around the app's portaled menus and dialogs.
+#ambient-background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+
+  .ambient-background {
+    position: absolute;
+    background:
+      radial-gradient(ellipse at 50% 115%, color-mix(in oklch, var(--accent), transparent 45%), transparent 65%),
+      radial-gradient(ellipse at 75% 35%, color-mix(in oklch, var(--accent-4), transparent 80%), transparent 60%),
+      var(--bg-0);
+    inset: 0;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ambient-color {
+    position: absolute;
+    visibility: hidden;
+
+    &--base { color: var(--bg-0); }
+    &--primary { color: var(--accent); }
+    &--secondary { color: var(--accent-4); }
+    &--highlight { color: var(--fg-0); }
+  }
+}
