@@ -4,6 +4,7 @@ Defines Django REST Framework serializers for all core models, including
 blobs, bookmarks, collections, feeds, music, tags, todos, and more.
 """
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +13,10 @@ from rest_framework import serializers
 
 from django.db import transaction
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.files.uploadedfile import UploadedFile
 
 from accounts.models import User
-from blob.models import Blob
+from blob.models import ILLEGAL_FILENAMES, Blob
 from blob.document_revisions import document_edit, parse_expected_revision, record_initial_revision
 from bookmark.models import Bookmark
 from collection.models import Collection
@@ -49,6 +51,13 @@ class BlobFileField(serializers.RelatedField):
         Returns:
             The filename without directory components.
         """
+        return Path(value.name).name
+
+
+class BlobUploadField(serializers.FileField):
+    """Accept uploaded bytes while retaining the API's filename-only response."""
+
+    def to_representation(self, value: Any) -> str:
         return Path(value.name).name
 
 
@@ -133,7 +142,7 @@ class BlobSerializer(RevisionedBlobSerializerMixin):
     expected_revision = serializers.JSONField(write_only=True, required=False)
     user = BlobUserSerializer(read_only=True, default=serializers.CurrentUserDefault())
     uuid = serializers.UUIDField(read_only=True)
-    file = BlobFileField(read_only=True)
+    file = BlobUploadField(required=False, max_length=255)
     metadata = BlobMetaDataField(many=True, read_only=True)
     sha1sum = serializers.CharField(required=False)
     tags = BlobTagsField(queryset=Tag.objects.all(), many=True, required=False)
@@ -189,6 +198,21 @@ class BlobSerializer(RevisionedBlobSerializerMixin):
                 tags.append(Tag.objects.get_or_create(name=name, user=user)[0])
         return tags
 
+    def validate_file(self, value: UploadedFile) -> UploadedFile:
+        if self.instance is not None:
+            raise serializers.ValidationError(
+                "File uploads are only supported when creating a blob."
+            )
+        if value.name in ILLEGAL_FILENAMES:
+            raise serializers.ValidationError("This filename is reserved for blob cover images.")
+        return value
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attrs = super().validate(attrs)
+        if attrs.get("file") is not None and attrs.get("is_note"):
+            raise serializers.ValidationError({"is_note": "A file upload cannot be a note."})
+        return attrs
+
     def update(self, instance: Blob, validated_data: dict[str, Any]) -> Blob:
         """Update a blob, associating tags by name (creating them as needed).
 
@@ -224,6 +248,17 @@ class BlobSerializer(RevisionedBlobSerializerMixin):
         validated_data["user"] = self.context["request"].user
         with transaction.atomic():
             User.objects.select_for_update().get(pk=validated_data["user"].pk)
+            uploaded_file = validated_data.get("file")
+            if uploaded_file is not None:
+                hasher = hashlib.sha1()
+                for chunk in uploaded_file.chunks():
+                    hasher.update(chunk)
+                uploaded_file.seek(0)
+                validated_data["sha1sum"] = hasher.hexdigest()
+                # Check under the owner lock, before Model.save uploads to S3.
+                # Other owners may store the same bytes without revealing them.
+                if Blob.objects.filter(user=validated_data["user"], sha1sum=hasher.hexdigest()).exists():
+                    raise serializers.ValidationError({"file": "This file already exists."})
             instance = super().create(validated_data)
             if tags is not None:
                 instance.tags.set(self._tags_from_names(tags, instance.user))
