@@ -11,6 +11,7 @@ from api.views import (AlbumViewSet, BlobSha1sumViewSet, BlobViewSet,
                        QuestionViewSet, QuoteViewSet, ReminderViewSet, SongSourceViewSet, SongViewSet, TagAliasViewSet,
                        TagNameViewSet, TagViewSet, TodoViewSet)
 from bordercore.api.views import PlaylistItemViewSet, PlaylistViewSet
+from config.token_auth import TokenLoginView
 from collection.views import get_images
 from homepage.views import robots_txt
 from quantified_self.views import ingest_awakening
@@ -68,6 +69,7 @@ router.register(r"reminders", ReminderViewSet, "reminder")
 
 urlpatterns += [
     # Specific API paths must come before the router include
+    path("api/api-token-auth/", TokenLoginView.as_view(), name="api-token-auth"),
     path("api/quantified-self/awakenings/", ingest_awakening, name="ingest_awakening"),
     path("api/collections/images/<uuid:collection_uuid>/", get_images),
     path("api/music/mark_song_as_listened_to/<uuid:song_uuid>/", mark_song_as_listened_to, name="mark_song_as_listened_to"),
