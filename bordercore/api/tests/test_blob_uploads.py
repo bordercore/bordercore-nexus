@@ -54,6 +54,8 @@ def test_upload_stores_bytes_and_records_metadata(
     assert blob.sha1sum == hashlib.sha1(FILE_BYTES).hexdigest()
     stored = s3_resource.Object(settings.AWS_STORAGE_BUCKET_NAME, blob.s3_key)
     assert stored.get()["Body"].read() == FILE_BYTES
+    assert stored.metadata["file-modified"] == str(int(blob.created.timestamp()))
+    assert stored.content_type == "application/pdf"
     assert sorted(response.data["tags"]) == ["manuals", "webcams"]
     assert response.data["revision"] == 1
     assert blob.revisions.get(revision=1).snapshot["name"] == "Camera manual"

@@ -260,6 +260,11 @@ class BlobSerializer(RevisionedBlobSerializerMixin):
                 if Blob.objects.filter(user=validated_data["user"], sha1sum=hasher.hexdigest()).exists():
                     raise serializers.ValidationError({"file": "This file already exists."})
             instance = super().create(validated_data)
+            if uploaded_file is not None:
+                # Multipart uploads carry no original filesystem timestamp.
+                # Use creation time so API uploads meet the S3 metadata contract.
+                instance.file_modified = int(instance.created.timestamp())
+                instance.set_s3_metadata_file_modified()
             if tags is not None:
                 instance.tags.set(self._tags_from_names(tags, instance.user))
             record_initial_revision(instance, author=instance.user, client="rest-api")
