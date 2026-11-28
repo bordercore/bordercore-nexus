@@ -96,14 +96,14 @@ export function ArtistSongTable({
     : `${staticUrl}img/equaliser-animated-green-frozen.gif`;
 
   return (
-    <div className="song-table-container data-table-container">
-      <table className="song-table data-table">
+    <div className="song-table-container">
+      <table className="song-table">
         <thead>
           <tr>
             <th>Title</th>
             <th className="table-col-action"></th>
             <th>Year</th>
-            <th className="text-end">Rating</th>
+            <th>Rating</th>
             <th>Length</th>
             <th className="text-center table-col-action"></th>
           </tr>
@@ -134,12 +134,13 @@ export function ArtistSongTable({
                 {song.year_effective}
               </td>
               <td className="align-middle">
-                <div className="flex justify-end" onClick={e => e.stopPropagation()}>
+                <div className="flex" onClick={e => e.stopPropagation()}>
                   <StarRating
                     songUuid={song.uuid}
                     rating={song.rating}
                     setSongRatingUrl={setSongRatingUrl}
                     onRatingChange={onRatingChange}
+                    compact
                   />
                 </div>
               </td>

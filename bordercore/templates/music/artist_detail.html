@@ -5,6 +5,8 @@
 
 {% block crumb_leaf %}artist{% endblock %}
 
+{% block nav %}{% endblock %}
+
 {% block javascript_bundles %}
     {{ block.super }}
     {% vite_asset "dist/js/artist-detail" %}

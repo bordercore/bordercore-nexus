@@ -1,7 +1,6 @@
 import React from "react";
-import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faPencilAlt, faInfo, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faPencilAlt, faInfo, faUser } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import type {
   ArtistSong,
@@ -14,6 +13,7 @@ import ArtistSongTable from "./ArtistSongTable";
 import AlbumGrid from "./AlbumGrid";
 import EditArtistImageModal from "./EditArtistImageModal";
 import DropDownMenu from "../common/DropDownMenu";
+import ImageLightbox from "../common/ImageLightbox";
 import { extractImageUrl } from "../common/imageFile";
 import { EventBus } from "../utils/reactUtils";
 
@@ -50,14 +50,7 @@ export function ArtistDetailPage({
   const [editImageOpen, setEditImageOpen] = React.useState(false);
   const [imageOpen, setImageOpen] = React.useState(false);
 
-  React.useEffect(() => {
-    if (!imageOpen) return;
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setImageOpen(false);
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [imageOpen]);
+  const [imageAvailable, setImageAvailable] = React.useState(hasArtistImage);
 
   const artistImageUrl = `${imagesUrl}artist_images/${artist.uuid}`;
 
@@ -131,6 +124,7 @@ export function ArtistDetailPage({
   const handleImageUpdated = () => {
     // Force image reload by updating the key
     setArtistImageKey(Date.now());
+    setImageAvailable(true);
   };
 
   const uploadArtistImage = async (file: File) => {
@@ -225,97 +219,125 @@ export function ArtistDetailPage({
   );
 
   return (
-    <div className="row g-0 h-full items-start">
-      {/* Sidebar - Artist image and player */}
-      <div className="sticky-top col-lg-3 flex flex-col pt-0">
-        <div className="card-grid ms-6">
-          <div className="card backdrop-filter hover-target me-0 mb-4">
-            <div className="card-body flex flex-col items-center">
-              {hasArtistImage && (
-                <div
-                  className={isDragOver ? "drag-over" : ""}
-                  onDrop={handleImageDrop}
-                  onDragOver={handleDragOver}
-                  onDragEnter={handleDragOver}
-                  onDragLeave={handleDragLeave}
-                >
-                  <img
-                    src={`${artistImageUrl}?t=${artistImageKey}`}
-                    className="max-w-full h-auto cursor-pointer"
-                    alt={artist.name}
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => setImageOpen(true)}
-                    onKeyDown={e => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setImageOpen(true);
-                      }
-                    }}
-                  />
-                </div>
+    <div className="artist-detail-page">
+      <section className="arp-hero" aria-labelledby="artist-title">
+        {imageAvailable && (
+          <img
+            src={`${artistImageUrl}?t=${artistImageKey}`}
+            alt=""
+            aria-hidden="true"
+            className="arp-hero-art"
+          />
+        )}
+        <div className="arp-hero-scrim" />
+        <div className="arp-hero-content">
+          <div
+            className={`arp-portrait ${isDragOver ? "is-drag-over" : ""}`}
+            onDrop={handleImageDrop}
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragOver}
+            onDragLeave={handleDragLeave}
+          >
+            <button
+              type="button"
+              className="arp-portrait-button"
+              onClick={() => (imageAvailable ? setImageOpen(true) : handleEditArtistImage())}
+              aria-label={imageAvailable ? "View artist image fullscreen" : "Add artist image"}
+            >
+              {imageAvailable ? (
+                <img
+                  src={`${artistImageUrl}?t=${artistImageKey}`}
+                  alt={artist.name}
+                  onError={() => setImageAvailable(false)}
+                />
+              ) : (
+                <FontAwesomeIcon icon={faUser} />
               )}
-            </div>
+            </button>
           </div>
-        </div>
-      </div>
-
-      {/* Main content */}
-      <div className="col-lg-9 h-full me-0">
-        <div className="card-grid h-full ms-6">
-          <div className="flex flex-col h-full me-2">
-            <div className="flex items-baseline gap-4 mb-4">
-              <h1 className="bc-page-title mb-0">{artist.name}</h1>
-              {albumCount > 0 && (
-                <span className="text-xl text-ink-3">
-                  {albumCount} album{albumCount !== 1 ? "s" : ""}
+          <div className="arp-hero-text">
+            <span className="arp-eyebrow">artist · in your library</span>
+            <h1 className="arp-title" id="artist-title">
+              {artist.name}
+            </h1>
+            <div className="arp-meta">
+              <span>
+                {albumCount} {albumCount === 1 ? "album" : "albums"}
+              </span>
+              {compilationCount > 0 && (
+                <span>
+                  {compilationCount} {compilationCount === 1 ? "compilation" : "compilations"}
                 </span>
               )}
-              <div className="ms-auto align-self-center">{dropdownMenu}</div>
+              <span>
+                {songCount} {songCount === 1 ? "standalone song" : "standalone songs"}
+              </span>
             </div>
-
-            {/* Albums grid */}
-            {albumCount > 0 && (
-              <AlbumGrid
-                albums={albums}
-                imagesUrl={imagesUrl}
-                albumDetailUrlTemplate={urls.albumDetail}
-              />
-            )}
-
-            {/* Compilation albums grid */}
-            {compilationCount > 0 && (
-              <AlbumGrid
-                albums={compilationAlbums}
-                imagesUrl={imagesUrl}
-                albumDetailUrlTemplate={urls.albumDetail}
-                title={`Songs from ${compilationCount} compilation album${compilationCount !== 1 ? "s" : ""}`}
-              />
-            )}
-
-            {/* Songs list */}
-            {songCount > 0 && (
-              <div className="me-0 mb-4" id="album-song-list">
-                <h4 className="font-bold mb-4">
-                  {songCount} song{songCount !== 1 ? "s" : ""}
-                </h4>
-                <ArtistSongTable
-                  songs={songs}
-                  currentSongUuid={currentSongUuid}
-                  isPlaying={isPlaying}
-                  staticUrl={staticUrl}
-                  setSongRatingUrl={urls.setSongRating}
-                  editSongUrlTemplate={urls.editSong}
-                  addToPlaylistUrl={urls.addToPlaylist}
-                  playlists={playlists}
-                  onSongClick={handleSongClick}
-                  onRatingChange={handleRatingChange}
-                  onPlaylistToggle={handlePlaylistToggle}
-                />
-              </div>
-            )}
+            <div className="arp-actions">
+              <button type="button" className="refined-btn ghost" onClick={handleArtistInfo}>
+                <FontAwesomeIcon icon={faInfo} />
+                Artist info
+              </button>
+            </div>
           </div>
+          <div className="arp-menu">{dropdownMenu}</div>
         </div>
+      </section>
+
+      <div className="arp-content">
+        {albumCount > 0 && (
+          <section className="arp-section" aria-labelledby="artist-albums-title">
+            <h2 className="arp-section-title" id="artist-albums-title">
+              Albums <span>{albumCount}</span>
+            </h2>
+            <AlbumGrid
+              albums={albums}
+              imagesUrl={imagesUrl}
+              albumDetailUrlTemplate={urls.albumDetail}
+              className="arp-albums"
+            />
+          </section>
+        )}
+        {compilationCount > 0 && (
+          <section className="arp-section" aria-labelledby="artist-compilations-title">
+            <h2 className="arp-section-title" id="artist-compilations-title">
+              Appears on <span>{compilationCount}</span>
+            </h2>
+            <AlbumGrid
+              albums={compilationAlbums}
+              imagesUrl={imagesUrl}
+              albumDetailUrlTemplate={urls.albumDetail}
+              className="arp-albums"
+            />
+          </section>
+        )}
+        {songCount > 0 && (
+          <section
+            className="arp-section"
+            id="album-song-list"
+            aria-labelledby="artist-songs-title"
+          >
+            <h2 className="arp-section-title" id="artist-songs-title">
+              Standalone songs <span>{songCount}</span>
+            </h2>
+            <ArtistSongTable
+              songs={songs}
+              currentSongUuid={currentSongUuid}
+              isPlaying={isPlaying}
+              staticUrl={staticUrl}
+              setSongRatingUrl={urls.setSongRating}
+              editSongUrlTemplate={urls.editSong}
+              addToPlaylistUrl={urls.addToPlaylist}
+              playlists={playlists}
+              onSongClick={handleSongClick}
+              onRatingChange={handleRatingChange}
+              onPlaylistToggle={handlePlaylistToggle}
+            />
+          </section>
+        )}
+        {albumCount === 0 && compilationCount === 0 && songCount === 0 && (
+          <p className="arp-empty">No music by this artist in your library yet.</p>
+        )}
       </div>
 
       {/* Edit Artist Image Modal */}
@@ -327,33 +349,13 @@ export function ArtistDetailPage({
         onImageUpdated={handleImageUpdated}
       />
 
-      {/* Full-size Artist Image Modal */}
-      {hasArtistImage &&
-        imageOpen &&
-        createPortal(
-          <>
-            <div
-              className="refined-modal-scrim refined-modal-scrim--viewer"
-              onClick={() => setImageOpen(false)}
-            />
-            <div
-              className="refined-modal refined-modal--viewer"
-              role="dialog"
-              aria-label={`${artist.name} image`}
-            >
-              <button
-                type="button"
-                className="refined-modal-close"
-                onClick={() => setImageOpen(false)}
-                aria-label="close"
-              >
-                <FontAwesomeIcon icon={faTimes} />
-              </button>
-              <img src={`${artistImageUrl}?t=${artistImageKey}`} alt={artist.name} />
-            </div>
-          </>,
-          document.body
-        )}
+      {imageAvailable && imageOpen && (
+        <ImageLightbox
+          src={`${artistImageUrl}?t=${artistImageKey}`}
+          alt={artist.name}
+          onClose={() => setImageOpen(false)}
+        />
+      )}
     </div>
   );
 }

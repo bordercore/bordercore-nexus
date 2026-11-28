@@ -1,0 +1,334 @@
+// Artist detail follows the album detail's artwork hero and full-width content.
+.artist-detail-page {
+  min-height: calc(100vh - 64px);
+  padding-bottom: 6rem;
+  margin: 0 -0.75rem;
+  background: var(--bg-1);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
+  font-size: var(--text-md);
+  line-height: 1.5;
+
+  .arp-hero {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .arp-hero-art,
+  .arp-hero-scrim {
+    position: absolute;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .arp-hero-art {
+    clip-path: inset(0);
+    filter: blur(60px) saturate(1.5);
+    object-fit: cover;
+    opacity: 0.55;
+  }
+
+  .arp-hero-scrim {
+    background: linear-gradient(
+      160deg,
+      color-mix(in oklch, var(--bg-0) 62%, transparent),
+      color-mix(in oklch, var(--bg-0) 90%, transparent) 60%,
+      var(--bg-1)
+    );
+  }
+
+  .arp-hero-content {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 40px 24px 32px;
+    gap: 36px;
+  }
+
+  .arp-portrait {
+    width: 250px;
+    height: 250px;
+    flex: none;
+    border-radius: var(--radius);
+    background: var(--bg-2);
+    box-shadow: var(--shadow-lg);
+
+    &.is-drag-over {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  }
+
+  .arp-portrait-button {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--fg-4);
+    cursor: zoom-in;
+    font-size: var(--text-display-sm);
+
+    img {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      object-fit: cover;
+    }
+
+    &:hover {
+      outline: 1px solid var(--line);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  }
+
+  .arp-hero-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .arp-eyebrow,
+  .arp-section-title {
+    margin: 0;
+    color: var(--fg-3);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .arp-title {
+    @extend %bc-page-title-typography;
+
+    margin: 0;
+    color: var(--fg-0);
+    overflow-wrap: anywhere;
+  }
+
+  .arp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--fg-2);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    gap: 8px 14px;
+
+    span + span::before {
+      margin-right: 14px;
+      color: var(--fg-4);
+      content: "·";
+    }
+  }
+
+  .arp-actions {
+    display: flex;
+    margin-top: 6px;
+  }
+
+  .arp-menu {
+    flex: none;
+    align-self: flex-start;
+    margin-left: auto;
+  }
+
+  .arp-content {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 24px 30px;
+    gap: 32px;
+  }
+
+  .arp-section {
+    min-width: 0;
+  }
+
+  .arp-section-title {
+    display: flex;
+    align-items: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 16px;
+    gap: 10px;
+
+    span {
+      color: var(--fg-4);
+      font-family: var(--font-mono);
+      font-weight: 400;
+      letter-spacing: normal;
+    }
+  }
+
+  // AlbumGrid also appears on tag search; these overrides stay on this page.
+  .arp-albums {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    backdrop-filter: none;
+    background: none;
+    box-shadow: none;
+
+    .card-body { padding: 0; }
+
+    .album-grid-items {
+      display: grid;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    .album-grid-item {
+      width: auto;
+      min-width: 0;
+      padding: 0;
+      background: none;
+    }
+
+    .album-grid-art {
+      margin: 0;
+
+      a {
+        display: block;
+        border-radius: var(--radius);
+
+        &:focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: 4px;
+        }
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius);
+        aspect-ratio: 1;
+        object-fit: cover;
+        transition: filter var(--t-fast) var(--ease-out);
+      }
+
+      a:hover img { filter: brightness(1.1); }
+    }
+
+    .album-grid-title {
+      margin-top: 10px;
+      color: var(--fg-1);
+      font-size: var(--text-md);
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .album-grid-year {
+      margin-top: 4px;
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+  }
+
+  .song-table-container {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow-x: auto;
+  }
+
+  .song-table {
+    --dropdown-height: 28px;
+
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th {
+      padding: 10px;
+      background: none;
+      color: var(--fg-3);
+      font-size: var(--text-2xs);
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--hairline);
+      color: var(--fg-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-sm);
+    }
+
+    td:first-child {
+      width: 100%;
+      min-width: 180px;
+      color: var(--fg-1);
+      font-family: var(--font-ui);
+      font-size: var(--text-md);
+    }
+
+    tbody tr:hover { background: var(--bg-2); }
+
+    .dropdown-wrapper {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  .rating-container-compact {
+    gap: 2px;
+
+    .rating {
+      color: var(--line-soft);
+      font-size: var(--text-2xs);
+    }
+
+    .rating-star-selected { color: var(--accent-3); }
+  }
+
+  .arp-empty {
+    padding: 24px 0;
+    color: var(--fg-4);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  @media (width <= 760px) {
+    .arp-hero-content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .arp-portrait {
+      width: 160px;
+      height: 160px;
+    }
+
+    .arp-menu {
+      position: absolute;
+      top: 40px;
+      right: 24px;
+    }
+
+    .arp-albums .album-grid-items {
+      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arp-albums .album-grid-art img { transition: none; }
+  }
+}
