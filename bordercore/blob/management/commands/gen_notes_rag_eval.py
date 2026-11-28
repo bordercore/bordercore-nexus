@@ -1,6 +1,6 @@
 """Draft a starter Notes RAG eval dataset with an LLM (one-off, curate after).
 
-Samples notes that have an embeddings_vector, asks gpt-4o-mini to draft one
+Samples notes that have an embeddings_vector, asks gpt-6-luna to draft one
 standalone question answerable from each note, and writes a DRAFT JSON file for
 manual curation (trim weak cases, fix expected UUIDs, add hard proper-noun /
 multi-note cases). Never overwrites the curated dataset.
@@ -23,7 +23,7 @@ DRAFT_SYSTEM_PROMPT = (
     "would actually search. Output only the question, no quotes or preamble."
 )
 
-DRAFT_MODEL = "gpt-4o-mini"
+DRAFT_MODEL = "gpt-6-luna"
 EXCERPT_CHARS = 2000
 
 
@@ -95,8 +95,10 @@ class Command(BaseCommand):
                         {"role": "system", "content": DRAFT_SYSTEM_PROMPT},
                         {"role": "user", "content": contents[:EXCERPT_CHARS]},
                     ],
-                    temperature=0.3,
-                    max_tokens=64,
+                    # Reserve the short completion budget for the question.
+                    # OpenAI 2.0.0 predates the typed "none" reasoning option.
+                    extra_body={"reasoning_effort": "none"},
+                    max_completion_tokens=64,
                 )
                 question = (response.choices[0].message.content or "").strip()
             except Exception as exc:  # noqa: BLE001 — skip a note, keep going

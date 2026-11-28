@@ -15,7 +15,7 @@ from drill.models import Question
 
 log = logging.getLogger(f"bordercore.{__name__}")
 
-REPHRASE_MODEL = "gpt-4o-mini"
+REPHRASE_MODEL = "gpt-6-luna"
 REPHRASE_MAX_TOKENS = 600
 
 REPHRASE_SYSTEM_PROMPT = (
@@ -82,8 +82,10 @@ def rephrase_question(question: Question) -> RephraseResult:
             {"role": "user", "content": user_prompt},
         ],
         response_format={"type": "json_object"},
-        temperature=0.9,
-        max_tokens=REPHRASE_MAX_TOKENS,
+        # Keep the small completion budget available for the returned Q&A.
+        # OpenAI 2.0.0 predates the typed "none" reasoning option.
+        extra_body={"reasoning_effort": "none"},
+        max_completion_tokens=REPHRASE_MAX_TOKENS,
     )
 
     raw = (response.choices[0].message.content or "").strip()

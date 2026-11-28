@@ -1,7 +1,7 @@
 """Draft gold ``answer_phrases`` for Notes RAG eval cases (one-off, curate after).
 
 For each curated case missing ``answer_phrases``, fetch the expected note and ask
-gpt-4o-mini to extract the shortest verbatim span that answers the question.
+gpt-6-luna to extract the shortest verbatim span that answers the question.
 Validates that the span is a real substring of the note (guards against
 paraphrase/hallucination that would never match a passage); flags it for review
 otherwise. Writes a DRAFT file; never overwrites the curated dataset.
@@ -25,7 +25,7 @@ DRAFT_SYSTEM_PROMPT = (
     "or preamble."
 )
 
-DRAFT_MODEL = "gpt-4o-mini"
+DRAFT_MODEL = "gpt-6-luna"
 EXCERPT_CHARS = 6000
 
 
@@ -106,8 +106,10 @@ class Command(BaseCommand):
                         {"role": "user", "content":
                             f"QUESTION: {case.question}\n\nTEXT:\n{contents[:EXCERPT_CHARS]}"},
                     ],
-                    temperature=0.0,
-                    max_tokens=64,
+                    # Reserve the short completion budget for the answer span.
+                    # OpenAI 2.0.0 predates the typed "none" reasoning option.
+                    extra_body={"reasoning_effort": "none"},
+                    max_completion_tokens=64,
                 )
                 phrase = (response.choices[0].message.content or "").strip()
             except Exception as exc:  # noqa: BLE001 — skip a case, keep going
