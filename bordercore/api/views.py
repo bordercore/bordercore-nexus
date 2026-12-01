@@ -449,6 +449,16 @@ class QuestionViewSet(UserScopedQuerysetMixin, viewsets.ModelViewSet):
     queryset = Question.objects.all()
     lookup_field = "uuid"
 
+    def perform_create(self, serializer: QuestionSerializer) -> None:
+        """Index the question after saving its fields and tags."""
+        instance = serializer.save()
+        instance.index_question()
+
+    def perform_update(self, serializer: QuestionSerializer) -> None:
+        """Re-index the question after saving its fields and tags."""
+        instance = serializer.save()
+        instance.index_question()
+
     def get_queryset(self) -> QuerySet[Question]:
         """Return questions owned by the current user with prefetched tags.
 

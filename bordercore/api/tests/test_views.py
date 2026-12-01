@@ -16,6 +16,7 @@ from blob.tests.factories import BlobFactory
 from bookmark.models import Bookmark
 from bookmark.tests.factories import BookmarkFactory
 from collection.tests.factories import CollectionFactory
+from drill.models import Question
 from drill.tests.factories import QuestionFactory
 from fitness.models import Data, Exercise, ExerciseUser, Workout
 from music.tests.factories import PlaylistFactory, SongFactory
@@ -312,6 +313,68 @@ def test_question_viewset(authenticated_client, question):
     url = urls.reverse("question-detail", kwargs={"uuid": question.uuid})
     resp = client.get(url)
     assert resp.status_code == 404
+
+
+@pytest.mark.parametrize("with_tags", [False, True])
+def test_question_create_indexes_saved_document(
+    authenticated_client, monkeypatch, django_capture_on_commit_callbacks, with_tags,
+):
+    user, client = authenticated_client()
+    tag = TagFactory(user=user)
+    payload = {"question": "New question", "answer": "New answer", "user": user.pk}
+    if with_tags:
+        payload["tags"] = [tag.pk]
+    indexed = []
+    monkeypatch.setattr("lib.mixins.index_document", indexed.append)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        resp = client.post(
+            urls.reverse("question-list"), payload, content_type="application/json",
+        )
+        assert resp.status_code == 201, resp.data
+        assert indexed == []
+
+    question = Question.objects.get(user=user, question=payload["question"])
+    assert len(indexed) == 1
+    assert indexed[0]["_id"] == question.uuid
+    assert indexed[0]["_source"]["question"] == payload["question"]
+    assert indexed[0]["_source"]["answer"] == payload["answer"]
+    assert indexed[0]["_source"]["tags"] == ([tag.name] if with_tags else [])
+
+
+@pytest.mark.parametrize("method", ["put", "patch"])
+@pytest.mark.parametrize("with_tags", [False, True])
+def test_question_update_indexes_saved_document(
+    authenticated_client, monkeypatch, django_capture_on_commit_callbacks,
+    method, with_tags,
+):
+    user, client = authenticated_client()
+    question = QuestionFactory(user=user)
+    question.tags.add(TagFactory(user=user))
+    replacement_tag = TagFactory(user=user)
+    payload = {
+        "question": "Updated question", "answer": "Updated answer", "user": user.pk,
+        "tags": [replacement_tag.pk] if with_tags else [],
+    }
+    indexed = []
+    monkeypatch.setattr("lib.mixins.index_document", indexed.append)
+
+    with django_capture_on_commit_callbacks(execute=True):
+        resp = getattr(client, method)(
+            urls.reverse("question-detail", kwargs={"uuid": question.uuid}),
+            payload, content_type="application/json",
+        )
+        assert resp.status_code == 200, resp.data
+        assert indexed == []
+
+    question.refresh_from_db()
+    assert question.question == payload["question"]
+    assert question.answer == payload["answer"]
+    assert len(indexed) == 1
+    assert indexed[0]["_id"] == question.uuid
+    assert indexed[0]["_source"]["question"] == question.question
+    assert indexed[0]["_source"]["answer"] == question.answer
+    assert indexed[0]["_source"]["tags"] == ([replacement_tag.name] if with_tags else [])
 
 
 def test_playlist_viewset(authenticated_client, playlist):
