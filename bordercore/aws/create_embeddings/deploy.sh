@@ -5,7 +5,7 @@ IMAGE_REPO=192218769908.dkr.ecr.us-east-1.amazonaws.com/create-embeddings-lambda
 TEMPLATE_FILE=packaged.yaml
 SAM=~/.local/bin/sam
 SECURITY_GROUP=sg-bfa013fe
-SUBNET=subnet-09460047abea1c3bd
+SUBNET=subnet-0df20ad6eae92f3c8
 
 # Sync shared library files into the build context (these are gitignored;
 # the canonical copies live at bordercore/lib/). Keep this in step with
