@@ -265,7 +265,7 @@ def get_dashboard_blobs(
         is_pinned = blob.uuid in pinned_uuids
 
         cover_url = ""
-        if doctype in ("image", "video", "book", "document"):
+        if doctype in ("image", "video", "book", "document") or is_pdf(blob.file):
             cover_size = "large" if doctype in ("image", "video") else "small"
             try:
                 cover_url = blob.get_cover_url(size=cover_size)

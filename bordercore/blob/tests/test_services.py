@@ -102,6 +102,24 @@ def test_get_dashboard_blobs(mock_get_blob_sizes, authenticated_client, blob_ima
         assert key in sample
 
 
+@pytest.mark.parametrize("filename, has_cover", [
+    ("manual.pdf", True),
+    ("manual.PDF", True),
+    ("archive.zip", False),
+])
+@patch("blob.services.get_blob_sizes", return_value={})
+def test_dashboard_file_covers(mock_get_blob_sizes, authenticated_client, filename, has_cover):
+    """PDF uploads get covers without being books; unsupported files do not."""
+    user, _ = authenticated_client()
+    blob = BlobFactory(user=user, file=filename, sha1sum="a" * 40, content="")
+
+    payload = get_dashboard_blobs(user)
+    card = next(item for item in payload["blobs"] if item["uuid"] == str(blob.uuid))
+
+    assert card["doctype"] == "blob"
+    assert card["cover_url"] == (blob.get_cover_url(size="small") if has_cover else "")
+
+
 def test_get_blob_naturalizesize():
     """Test humanized file size formatting."""
 

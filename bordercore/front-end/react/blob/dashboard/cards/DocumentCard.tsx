@@ -23,15 +23,28 @@ function ctypeLabel(contentType: string): string | null {
 
 export function DocumentCard({ blob, onTagClick }: DocumentCardProps) {
   const ctype = ctypeLabel(blob.content_type);
+  const [failedCover, setFailedCover] = React.useState<string | null>(null);
+  const showCover = Boolean(blob.cover_url && blob.cover_url !== failedCover);
   return (
     <a className="rb-card rb-card-document" href={blob.url}>
-      {!blob.content && (
-        <div className="rb-card-thumb rb-card-thumb-document">
-          <div className="rb-doc-placeholder">
-            {blob.external_url && <div className="rb-doc-url">▸ {blob.external_url}</div>}
-            {blob.num_pages > 0 && <div className="rb-doc-pages">{blob.num_pages} pages</div>}
-          </div>
+      {showCover ? (
+        <div className="rb-card-thumb rb-card-thumb-book">
+          <img
+            src={blob.cover_url}
+            alt=""
+            loading="lazy"
+            onError={() => setFailedCover(blob.cover_url)}
+          />
         </div>
+      ) : (
+        !blob.content && (
+          <div className="rb-card-thumb rb-card-thumb-document">
+            <div className="rb-doc-placeholder">
+              {blob.external_url && <div className="rb-doc-url">▸ {blob.external_url}</div>}
+              {blob.num_pages > 0 && <div className="rb-doc-pages">{blob.num_pages} pages</div>}
+            </div>
+          </div>
+        )
       )}
       <div className="rb-card-body">
         <div className="rb-card-row">
