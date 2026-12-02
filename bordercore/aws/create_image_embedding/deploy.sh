@@ -5,7 +5,7 @@ IMAGE_REPO=192218769908.dkr.ecr.us-east-1.amazonaws.com/create-image-embedding-l
 TEMPLATE_FILE=packaged.yaml
 SAM=~/.local/bin/sam
 SECURITY_GROUP=sg-bfa013fe
-SUBNET=subnet-09460047abea1c3bd
+SUBNET=subnet-0df20ad6eae92f3c8
 
 $SAM build --use-container &&
 

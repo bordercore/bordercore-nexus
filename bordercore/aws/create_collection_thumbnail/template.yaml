@@ -39,12 +39,13 @@ Resources:
             MemorySize: 10240
             Role: !GetAtt CreateCollectionThumbnailLambdaRole.Arn
             VpcConfig:
+              Ipv6AllowedForDualStack: true
               SecurityGroupIds:
                 - sg-bfa013fe
-              # This subnet should match the private subnet created for the NAT gateway,
-              #  which I am labeling "Private Lambda"
+                - sg-04502fd6430a66144
+              # NAT-free dual-stack subnet; see ../NAT_FREE_NETWORKING.md.
               SubnetIds:
-                - subnet-09460047abea1c3bd
+                - subnet-0df20ad6eae92f3c8
             Environment:
                 Variables:
                     DRF_TOKEN: !Ref DRFTokenParameter

@@ -389,6 +389,25 @@ def create_embeddings(uuid: str) -> None:
     )
 
 
+def detect_content_type(filename: str) -> str:
+    """Detect MIME type, including WebP missed by older libmagic databases.
+
+    Only override generic binary results. Check the RIFF/WebP signature and
+    first chunk type rather than trusting a filename or an upload header.
+    """
+    content_type = magic.from_file(filename, mime=True)
+    if content_type in {"application/octet-stream", "binary/octet-stream"}:
+        with open(filename, "rb") as file:
+            header = file.read(16)
+        if (
+            header[:4] == b"RIFF"
+            and header[8:12] == b"WEBP"
+            and header[12:16] in {b"VP8 ", b"VP8L", b"VP8X"}
+        ):
+            return "image/webp"
+    return content_type
+
+
 def is_image_blob(content_type: str | None) -> bool:
     """Return True if the blob is an image we should embed with CLIP."""
     return content_type is not None and content_type.startswith("image/")
@@ -483,7 +502,7 @@ def index_blob(**kwargs: Any) -> None:
             new_file_byte_array = bytearray(contents)
             file.write(new_file_byte_array)
 
-        article.content_type = magic.from_file(filename, mime=True)
+        article.content_type = detect_content_type(filename)
 
         if is_video(blob_info["file"]):
             try:
