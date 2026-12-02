@@ -42,10 +42,11 @@ Resources:
             MemorySize: 10240
             Role: !GetAtt CreateEmbeddingsLambdaRole.Arn
             VpcConfig:
+                Ipv6AllowedForDualStack: true
                 SecurityGroupIds:
                     - !Ref SecurityGroupParameter
-                # This subnet should match the private subnet created for the NAT gateway,
-                #  which I am labeling 'Private Lambda'
+                    - sg-04502fd6430a66144
+                # NAT-free dual-stack subnet; see ../NAT_FREE_NETWORKING.md.
                 SubnetIds:
                     - !Ref SubnetParameter
 
