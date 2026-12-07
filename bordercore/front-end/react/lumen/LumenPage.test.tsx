@@ -170,12 +170,17 @@ it("previews the correction and applies it only on click", async () => {
   window.history.replaceState(null, "", "/lumen/#lesson-1");
   accuracy = {
     status: "issues",
-    explanation: "The formula is incorrect.",
-    question: "What is pressure?",
-    answer: "P = F / A",
+    explanation: "The formula is **incorrect**.\n\n<script>alert(1)</script>",
+    question: "What is *pressure*?",
+    answer: "- P = F / A\n- Use consistent units.",
   };
   mount();
-  await screen.findByText("P = F / A");
+  expect((await screen.findByText("P = F / A")).tagName).toBe("LI");
+  expect(screen.getByText("incorrect").tagName).toBe("STRONG");
+  expect(screen.getByText("pressure").tagName).toBe("EM");
+  const card = screen.getByRole("region", { name: "Accuracy check" });
+  expect(card.querySelector("script")).toBeNull();
+  expect(card).toHaveTextContent("<script>alert(1)</script>");
   expect(fetchMock.mock.calls.some(([url]) => url.includes("correct-source/"))).toBe(false);
   fireEvent.click(screen.getByRole("button", { name: "Correct original question and answer" }));
   await screen.findByText("Correction applied to the original drill.");
@@ -237,7 +242,8 @@ it("typesets LaTeX in the accuracy explanation", async () => {
   try {
     mount();
     const explanation = await screen.findByText(/The arithmetic holds/);
-    await waitFor(() => expect(typesetPromise).toHaveBeenCalledWith([explanation]));
+    expect(explanation).toHaveTextContent("The arithmetic holds (\\(50/1000=5\\%\\)).");
+    await waitFor(() => expect(typesetPromise).toHaveBeenCalledWith([explanation.parentElement]));
   } finally {
     delete (window as unknown as { MathJax?: unknown }).MathJax;
   }

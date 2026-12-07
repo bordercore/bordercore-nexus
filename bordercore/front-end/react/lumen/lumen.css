@@ -179,9 +179,12 @@
   color: var(--fg-4);
   font: var(--text-xs) var(--font-mono);
 }
-.lumen-app .lumen-source p,
-.lumen-app .lumen-correction-text {
+.lumen-app .lumen-source p {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lumen-app .lumen-accuracy-markdown {
+  overflow-x: auto;
   overflow-wrap: anywhere;
 }
 .lumen-app iframe {

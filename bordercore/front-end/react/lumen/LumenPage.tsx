@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Select from "../prefs/components/Select";
+import { createMarkdown } from "../common/markdown";
+import { mathProtect } from "../chatbot/mathProtect";
 import { typesetMath } from "../chatbot/typesetMath";
 
 interface Lesson {
@@ -57,12 +59,21 @@ interface Props {
   storageKey: string;
 }
 
-// Model-written prose that may contain LaTeX. MathJax rewrites the paragraph's
-// DOM, so callers must pass `key={text}` to remount it when the text changes.
-function MathText({ text }: { text: string }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+const markdown = createMarkdown({ html: false });
+mathProtect(markdown);
+
+// Model-written Markdown that may contain LaTeX. MathJax rewrites the rendered
+// DOM, so callers must include the text in the key to remount when it changes.
+function MarkdownText({ text }: { text: string | null }) {
+  const ref = useRef<HTMLDivElement>(null);
   useEffect(() => typesetMath(ref.current), []);
-  return <p ref={ref}>{text}</p>;
+  return (
+    <div
+      ref={ref}
+      className="lumen-accuracy-markdown"
+      dangerouslySetInnerHTML={{ __html: markdown.render(text ?? "") }}
+    />
+  );
 }
 
 export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
@@ -515,16 +526,22 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                             : "Accuracy is uncertain"}
                       </strong>
                     </p>
-                    <MathText
+                    <MarkdownText
                       key={lesson.accuracy.explanation}
                       text={lesson.accuracy.explanation}
                     />
                     {lesson.accuracy.status === "issues" && (
                       <>
                         <h4>Corrected question</h4>
-                        <p className="lumen-correction-text">{lesson.accuracy.question}</p>
+                        <MarkdownText
+                          key={`question:${lesson.accuracy.question}`}
+                          text={lesson.accuracy.question}
+                        />
                         <h4>Corrected answer</h4>
-                        <p className="lumen-correction-text">{lesson.accuracy.answer}</p>
+                        <MarkdownText
+                          key={`answer:${lesson.accuracy.answer}`}
+                          text={lesson.accuracy.answer}
+                        />
                         {lesson.correction_applied ? (
                           <p role="status">Correction applied to the original drill.</p>
                         ) : (
