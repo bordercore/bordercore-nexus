@@ -286,6 +286,7 @@ export function PerNightChart({
   });
   const heatMax = Math.max(1, ...heat.flat());
   const hovered = hover ? days.findIndex(d => d.date === hover) : -1;
+  const hoveredNote = days[hovered]?.note.trim().replace(/\s+/g, " ") ?? "";
   const toggle = (key: keyof typeof toggles, label: string) => (
     <Toggle
       on={toggles[key]}
@@ -319,6 +320,7 @@ export function PerNightChart({
               : "Awakenings per night, encoded by review status"
           }
         >
+          <desc>Diamonds below the plot mark nights with a note.</desc>
           <g className="qs-grid">
             {(toggles.heat ? [0, 6, 12, 18, 24] : ticks).map(t => {
               const ty = toggles.heat ? top + t * cell : y(t);
@@ -447,13 +449,26 @@ export function PerNightChart({
               height={bottom - top}
             />
           )}
+          <g className="qs-night-note-markers">
+            {days.map((day, i) =>
+              day.note.trim() ? (
+                <path
+                  key={day.date}
+                  transform={`translate(${x(i)},${bottom + 8})`}
+                  d={`M0,-4 L${Math.min(4, slot * 0.35)},0 L0,4 L${-Math.min(4, slot * 0.35)},0 Z`}
+                >
+                  <title>{`${day.date} · night note: ${day.note}`}</title>
+                </path>
+              ) : null
+            )}
+          </g>
           {days.length > 0 && (
             <rect
               className="qs-hit"
               x={left}
               y={top}
               width={width - left - right}
-              height={bottom - top}
+              height={bottom + 12 - top}
               onMouseMove={e => setHover(locate(e)?.date ?? null)}
               onMouseLeave={() => setHover(null)}
               onClick={e => {
@@ -467,7 +482,11 @@ export function PerNightChart({
               x={x(hovered)}
               y={toggles.heat ? top + 40 : y(count(days[hovered]))}
               head={`${short(days[hovered].date)} · ${days[hovered].status} · ${count(days[hovered])} recorded`}
-              body={explain(days[hovered])}
+              body={
+                hoveredNote
+                  ? `Note: ${hoveredNote.slice(0, 40)}${hoveredNote.length > 40 ? "…" : ""}`
+                  : explain(days[hovered])
+              }
               width={width}
               left={left}
               right={right}
@@ -481,6 +500,10 @@ export function PerNightChart({
           <span>
             <i className="qs-swatch-complete" />
             darker = more awakenings in that hour · all nights, reviewed or not
+          </span>
+          <span>
+            <i className="qs-swatch-note" aria-hidden="true" />
+            night has note
           </span>
         </div>
       ) : (
@@ -508,6 +531,10 @@ export function PerNightChart({
           <span>
             <i className="qs-swatch-mean" />
             7-night mean
+          </span>
+          <span>
+            <i className="qs-swatch-note" aria-hidden="true" />
+            night has note
           </span>
         </div>
       )}

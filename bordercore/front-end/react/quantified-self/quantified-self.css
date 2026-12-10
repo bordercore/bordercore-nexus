@@ -1721,6 +1721,17 @@ html:has(.qs-page) {
 .qs-heat rect {
   fill: var(--series-1);
 }
+.qs-page .qs-night-note-markers {
+  fill: var(--series-2);
+}
+.qs-page .qs-night-legend .qs-swatch-note {
+  width: 6px;
+  height: 6px;
+  margin: 0 2px;
+  border-radius: 0;
+  background: var(--series-2);
+  transform: rotate(45deg);
+}
 .qs-night-legend {
   display: flex;
   flex-wrap: wrap;
