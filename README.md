@@ -186,11 +186,12 @@ potentially billed call. Explicit regeneration retries with a new job. A stopped
 worker leaves queued jobs for its replacement. Supervisor allows in-flight requests
 to finish during graceful shutdown.
 
-Generated HTML is untrusted: authenticated views serve it with restrictive CSP and
-an `allow-scripts` iframe sandbox, without same-origin privileges. Only the lesson
-endpoint permits same-origin framing. Downloads retain a restrictive CSP meta tag;
-model explanations and scripts may still contain errors. Legacy canvas pixels may
-not adapt to new themes; this matches the original dashboard's limitation.
+Authenticated views serve untrusted lesson HTML with a restrictive CSP and an
+`allow-scripts` iframe sandbox without same-origin privileges. The embedded lesson
+reports its height as content changes so the main page handles scrolling. Only
+the lesson endpoint permits same-origin framing. Downloads retain a restrictive
+CSP meta tag. Model explanations and scripts may still contain errors. Legacy
+canvas pixels may not adapt to new themes.
 
 Lessons embed MathJax 3 (also used by drill pages) with SVG output, so equations work
 offline without fetching scripts or fonts or weakening the sandbox. New lessons

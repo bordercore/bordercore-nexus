@@ -80,6 +80,11 @@ RESULTS_CACHE_SIZE = 1000
 
 
 def show_debug_toolbar(request):
+    # Sandboxed lessons block the toolbar's assets, leaving unstyled panels
+    # in the lesson body. Keep the toolbar on the surrounding reader only.
+    path = request.path_info
+    if path.startswith("/lumen/lessons/") and path.endswith("/html/"):
+        return False
     return not bool(int(os.getenv("DISABLE_DEBUG_TOOLBAR", 0)))
 
 DEBUG_TOOLBAR_CONFIG = {

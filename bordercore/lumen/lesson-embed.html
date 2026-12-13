@@ -1,0 +1,27 @@
+<style>
+  /* Keep the width stable while the parent catches up with height changes. */
+  html {
+    overflow-y: hidden !important;
+  }
+  html, body {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+</style>
+<script>
+  (() => {
+    if (parent === window) return;
+    const root = document.documentElement;
+    let lastHeight = 0;
+    // Root scrollHeight is at least the viewport height, even after a section
+    // collapses. The root's layout box can shrink and includes trailing margins.
+    const observer = new ResizeObserver(() => {
+      const height = Math.ceil(root.getBoundingClientRect().height);
+      if (height === lastHeight) return;
+      lastHeight = height;
+      parent.postMessage({ type: "lumen:height", height }, location.origin);
+    });
+    observer.observe(root);
+  })();
+</script>

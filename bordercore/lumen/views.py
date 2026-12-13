@@ -1,6 +1,8 @@
 """Authenticated library endpoints; generated documents remain sandboxed."""
 
+import re
 from functools import wraps
+from pathlib import Path
 from typing import Any, Callable, cast
 from uuid import UUID
 
@@ -23,6 +25,8 @@ from . import generation, services
 from .models import ACTIVE_STATUSES, GenerationJob, LessonVersion, LumenPreferences
 from .themes import themed_html
 from .math import with_math
+
+LESSON_EMBED = (Path(__file__).parent / "lesson-embed.html").read_text()
 
 
 def endpoint(methods: list[str]) -> Callable[..., Any]:
@@ -152,17 +156,18 @@ def detail(request: Request, lesson_id: UUID) -> Response:
 @xframe_options_sameorigin
 def lesson_html(request: HttpRequest, lesson_id: UUID) -> HttpResponse:
     lesson = get_object_or_404(LessonVersion, user=request.user, pk=lesson_id)
-    response = HttpResponse(
-        with_math(themed_html(lesson.html, cast(User, request.user).userprofile.lumen_theme)),
-        content_type="text/html; charset=utf-8",
-    )
+    download = request.GET.get("download") == "1"
+    html = themed_html(lesson.html, cast(User, request.user).userprofile.lumen_theme)
+    if not download and request.GET.get("embed") == "1":
+        html = re.sub(r"</body\s*>", lambda _: LESSON_EMBED + "</body>", html, count=1, flags=re.I)
+    response = HttpResponse(with_math(html), content_type="text/html; charset=utf-8")
     response["Content-Security-Policy"] = (
         generation.CSP + "; sandbox allow-scripts; frame-ancestors 'self'"
     )
     response["X-Content-Type-Options"] = "nosniff"
     response["Referrer-Policy"] = "no-referrer"
     response["Cache-Control"] = "private, no-store"
-    if request.GET.get("download") == "1":
+    if download:
         response["Content-Disposition"] = (
             f'attachment; filename="lumen-{lesson.question_uuid}-{str(lesson.id)[:8]}.html"'
         )

@@ -106,10 +106,30 @@ it("opens the saved lesson from a drill link without generating", async () => {
   const { container } = mount();
   await screen.findByRole("heading", { name: "Pressure playground" });
   const frame = container.querySelector("iframe")!;
+  expect(frame.getAttribute("src")).toBe(`${detail.html_url}?embed=1`);
   expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
   expect(frame.getAttribute("referrerpolicy")).toBe("no-referrer");
   expect(fetchMock.mock.calls.some(([url]) => url.includes("generate/"))).toBe(false);
 });
+
+it("only accepts bounded height updates from the current sandbox", async () => {
+  window.history.replaceState(null, "", "/lumen/#lesson-1");
+  mount();
+  const frame = (await screen.findByTitle("Interactive lesson")) as HTMLIFrameElement;
+  const resize = (height: unknown, source = frame.contentWindow, origin = "null") =>
+    window.dispatchEvent(
+      new MessageEvent("message", { source, origin, data: { type: "lumen:height", height } })
+    );
+  resize(3200);
+  expect(frame.height).toBe("3200");
+  resize(200, window);
+  resize(300, frame.contentWindow, "https://example.com");
+  for (const invalid of [0, -1, 1.5, Infinity, 1e9, "400px"]) resize(invalid);
+  expect(frame.height).toBe("3200");
+  resize(1200);
+  expect(frame.height).toBe("1200");
+});
+
 it("reconnects to a job completed while the tab was reloading", async () => {
   sessionStorage.setItem("lumen-user", JSON.stringify(["remembered"]));
   mount();

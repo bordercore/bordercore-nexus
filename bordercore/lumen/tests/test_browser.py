@@ -89,6 +89,9 @@ def test_create_read_theme_and_sandbox(
         lambda *_: json.dumps(
             {
                 **PAYLOAD,
+                "html": PAYLOAD["html"].replace(
+                    "</body>", "<p>Pressure varies with area.</p>" * 30 + "</body>"
+                ),
                 "accuracy": {
                     "status": "issues",
                     "explanation": "Pressure divides force by area.",
@@ -136,13 +139,32 @@ def test_create_read_theme_and_sandbox(
     lesson = LessonVersion.objects.get(user=user)
     reader_handle = browser.current_window_handle
     frame = browser.find_element(By.CSS_SELECTOR, "iframe")
-    browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", frame)
+    wait.until(lambda d: frame.size["height"] > d.execute_script("return innerHeight"))
+    browser.execute_script("arguments[0].scrollIntoView({block: 'start'});", frame)
     browser.switch_to.frame(frame)
     wait.until(lambda d: d.find_elements(By.ID, "example"))
     wait.until(lambda d: d.execute_script("return document.readyState") == "complete")
     browser.find_element(By.ID, "example").click()
     wait.until(lambda d: d.find_element(By.ID, "pressure").text == "20 Pa")
     assert browser.find_element(By.ID, "pressure").text == "20 Pa"
+    # Expanding and collapsing an answer changes the page height without an
+    # independent scroll range inside the lesson.
+    assert browser.execute_script(
+        "return getComputedStyle(document.documentElement).overflowY"
+    ) == "hidden"
+    fits = "return document.scrollingElement.scrollHeight <= innerHeight"
+    wait.until(lambda d: d.execute_script(fits))
+    initial = browser.execute_script("return innerHeight")
+    summary = browser.find_element(By.CSS_SELECTOR, "#lumen-review summary")
+    browser.execute_script(
+        "arguments[0].scrollIntoView({block: 'center', behavior: 'instant'});", summary
+    )
+    summary.click()
+    wait.until(lambda d: d.execute_script("return innerHeight") > initial)
+    assert browser.execute_script(fits)
+    summary.click()
+    wait.until(lambda d: d.execute_script("return innerHeight") == initial)
+    assert browser.execute_script(fits)
     assert (
         browser.execute_script(
             "try { return parent.document.cookie; } catch(e) { return 'isolated'; }"
@@ -210,7 +232,7 @@ def test_create_read_theme_and_sandbox(
     browser.refresh()
     wait.until(lambda d: d.find_elements(By.CSS_SELECTOR, "iframe"))
     frame = browser.find_element(By.CSS_SELECTOR, "iframe")
-    browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", frame)
+    browser.execute_script("arguments[0].scrollIntoView({block: 'start'});", frame)
     browser.switch_to.frame(frame)
     wait.until(lambda d: d.find_elements(By.ID, "example"))
     wait.until(lambda d: d.execute_script("return document.readyState") == "complete")

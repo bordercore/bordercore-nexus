@@ -187,14 +187,13 @@
   overflow-x: auto;
   overflow-wrap: anywhere;
 }
-.lumen-app iframe {
+
+.lumen-app .lumen-lesson {
+  display: block;
   width: 100%;
-  height: 80vh;
-  min-height: 600px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius-lg);
-  background: var(--bg-0);
+  border: 0;
 }
+
 .lumen-app .lumen-footnote,
 .lumen-app .lumen-empty {
   margin: 16px 0;
@@ -210,9 +209,7 @@
     align-items: start;
     flex-direction: column;
   }
-  .lumen-app iframe {
-    min-height: 450px;
-  }
+
   .lumen-app .lumen-library-heading .refined-input {
     width: 100%;
   }

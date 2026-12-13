@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Select from "../prefs/components/Select";
 import { createMarkdown } from "../common/markdown";
 import { mathProtect } from "../chatbot/mathProtect";
@@ -82,6 +82,35 @@ function MarkdownText({ text }: { text: string | null }) {
       ref={ref}
       className="lumen-accuracy-markdown"
       dangerouslySetInnerHTML={{ __html: markdown.render(text ?? "") }}
+    />
+  );
+}
+
+// Generated scripts stay isolated. Only the current sandbox can report its height.
+function LessonFrame({ url }: { url: string }) {
+  const ref = useRef<HTMLIFrameElement>(null);
+  useLayoutEffect(() => {
+    const frame = ref.current!;
+    const resize = (event: MessageEvent) => {
+      if (event.origin !== "null" || !event.source || event.source !== frame.contentWindow) return;
+      if (event.data?.type !== "lumen:height") return;
+      const { height } = event.data;
+      if (Number.isSafeInteger(height) && height > 0 && height <= 200_000) {
+        frame.height = String(height);
+      }
+    };
+    window.addEventListener("message", resize);
+    return () => window.removeEventListener("message", resize);
+  }, []);
+
+  return (
+    <iframe
+      ref={ref}
+      className="lumen-lesson"
+      src={`${url}?embed=1`}
+      title="Interactive lesson"
+      sandbox="allow-scripts"
+      referrerPolicy="no-referrer"
     />
   );
 }
@@ -645,13 +674,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
                   </>
                 )}
               </section>
-              <iframe
-                key={`${lesson.id}:${config?.settings.style}`}
-                src={lesson.html_url}
-                title="Interactive lesson"
-                sandbox="allow-scripts"
-                referrerPolicy="no-referrer"
-              />
+              <LessonFrame key={`${lesson.id}:${config?.settings.style}`} url={lesson.html_url} />
               <p className="lumen-footnote">
                 AI-generated teaching material · Regeneration preserves every earlier version.
               </p>

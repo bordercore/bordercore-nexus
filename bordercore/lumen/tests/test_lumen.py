@@ -192,6 +192,10 @@ def test_theme_is_separate_and_never_rewrites_versions(owner, question, client, 
     url = reverse("lumen:html", args=[lesson.pk])
     view = client.get(url)
     download = client.get(url + "?download=1")
+    embedded = client.get(url + "?embed=1")
+    assert embedded.content.count(b"lumen:height") == 1
+    assert embedded["Content-Security-Policy"] == view["Content-Security-Policy"]
+    assert b"lumen:height" not in download.content
     assert view.content == download.content
     assert f'data-style="{style}"'.encode() in view.content
     assert "sandbox allow-scripts" in view["Content-Security-Policy"]
