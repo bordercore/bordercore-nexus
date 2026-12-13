@@ -27,18 +27,20 @@ PROVIDERS: dict[str, Provider] = {
             "claude-opus-5-5",
             "claude-sonnet-5-5",
             "claude-sonnet-5",
-            "claude-sonnet-4-6",
-            "claude-haiku-4-5",
             "claude-fable-5-1",
             "claude-fable-5",
         ],
     },
     "openai": {
         "label": "OpenAI",
-        "models": ["gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-4o"],
+        "models": ["gpt-6.3-astra", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna"],
     },
     "openrouter": {"label": "OpenRouter", "models": []},
 }
+
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+OPENAI_PRO = {"gpt-5.2-pro", "gpt-5.4-pro", "gpt-5.5-pro"}
+RESPONSES_ONLY = OPENAI_PRO | {"gpt-5.3-codex"}
 
 CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
 
@@ -127,6 +129,7 @@ def generate(
     source: dict[str, str], selected: dict[str, str], *, accuracy_only: bool = False
 ) -> str:
     provider, model = selected["provider"], selected["model"]
+    effort = selected.get("reasoning_effort", "")
     key = api_key(provider)
     if not key:
         raise UserError(
@@ -152,6 +155,7 @@ def generate(
                     "max_tokens": limit,
                     "system": system_prompt,
                     "messages": [{"role": "user", "content": prompt}],
+                    **({"output_config": {"effort": effort}} if effort else {}),
                 },
                 timeout=(15, 600),
                 allow_redirects=False,
@@ -170,20 +174,35 @@ def generate(
         if provider == "openai"
         else "https://openrouter.ai/api/v1"
     )
-    payload: dict[str, Any] = {
-        "model": model,
-        "messages": [
+    limit = 4000 if accuracy_only else 20000
+    responses = provider == "openai" and openai_alias(model) in RESPONSES_ONLY
+    payload: dict[str, Any] = {"model": model}
+    if responses:
+        payload.update(
+            instructions=system_prompt,
+            input=prompt,
+            text={"format": {"type": "json_object"}},
+            max_output_tokens=limit,
+            store=False,
+        )
+    else:
+        payload["messages"] = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": prompt},
-        ],
-    }
-    limit = 4000 if accuracy_only else 20000
-    payload["max_completion_tokens" if provider == "openai" else "max_tokens"] = limit
-    if provider == "openai":
-        payload["response_format"] = {"type": "json_object"}
+        ]
+        if provider == "openai":
+            payload["max_completion_tokens"] = limit
+            payload["response_format"] = {"type": "json_object"}
+        else:
+            payload["max_tokens"] = limit
+    if effort:
+        if provider == "openai" and not responses:
+            payload["reasoning_effort"] = effort
+        else:
+            payload["reasoning"] = {"effort": effort}
     result = checked_response(
         requests.post(
-            base + "/chat/completions",
+            base + ("/responses" if responses else "/chat/completions"),
             auth=APIAuth({"Authorization": f"Bearer {key}"}),
             json=payload,
             timeout=(15, 600),
@@ -191,6 +210,18 @@ def generate(
         ),
         PROVIDERS[provider]["label"],
     )
+    if responses:
+        if (result.get("incomplete_details") or {}).get("reason") == "max_output_tokens":
+            raise output_limit_error(model, limit, accuracy_only)
+        if result.get("status") != "completed":
+            raise UserError("The model did not finish. Try again or choose another model.", 502)
+        return "".join(
+            part["text"]
+            for item in result.get("output", [])
+            if item.get("type") == "message"
+            for part in item.get("content", [])
+            if part.get("type") == "output_text"
+        )
     choices = result.get("choices", [])
     if choices and choices[0].get("finish_reason") == "length":
         raise output_limit_error(model, limit, accuracy_only)
@@ -288,16 +319,102 @@ def assemble_html(lesson: dict[str, Any], source: dict[str, str]) -> str:
     return re.sub(r"</body>", lambda _: appendix + "</body>", html, count=1, flags=re.I)
 
 
+def is_openai_model(provider: str, model: str) -> bool:
+    return provider == "openai" or (
+        provider == "openrouter" and model.lower().startswith("openai/")
+    )
+
+
+def is_removed_model(provider: str, model: str) -> bool:
+    """Exclude Claude 4, GPT-4, GPT-Live and OpenAI healthcare models from Lumen."""
+    if is_openai_model(provider, model):
+        slug = model.lower().removeprefix("openai/")
+        if slug.startswith("gpt-live-") or re.search(r"-healthcare(?:$|[-:@])", slug):
+            return True
+    pattern = r"(?:^|/)(?:ft:)?(?:claude-(?:[a-z]+-)?4|(?:chat)?gpt-4o?)(?:$|[-.:@])"
+    return bool(re.search(pattern, model, re.I))
+
+
+def is_openai_snapshot(provider: str, model: str) -> bool:
+    """Hide dated snapshots from the picker while allowing explicit custom IDs."""
+    return is_openai_model(provider, model) and bool(
+        re.search(r"-\d{4}-\d{2}-\d{2}(?:$|:)", model)
+    )
+
+
+def openai_alias(model: str) -> str:
+    return re.sub(r"-\d{4}-\d{2}-\d{2}$", "", model)
+
+
+def reasoning_efforts(provider: str, model: str) -> tuple[str, ...]:
+    """Return explicit choices only. An empty preference uses the provider default."""
+    if provider == "openrouter":
+        # The gateway publishes limits per route. Reuse the picker catalog on save.
+        for entry in model_catalog(provider)["models"]:
+            if entry["id"] == model:
+                return tuple(entry["reasoning_efforts"])
+        return ()
+    if provider == "anthropic":
+        if re.fullmatch(r"claude-(?:fable|mythos|opus|sonnet|haiku)-5(?:-\d+)*", model):
+            return EFFORTS
+        return ()
+    if provider != "openai":
+        return ()
+
+    # OpenAI's model list does not include effort capabilities.
+    alias = openai_alias(model)
+    if alias in OPENAI_PRO:
+        return ("medium", "high", "xhigh")
+    if alias == "gpt-5.3-codex":
+        return ("low", "medium", "high", "xhigh")
+    if alias == "gpt-5.1":
+        return ("none", "low", "medium", "high")
+    if alias in {"gpt-5.2", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5.5"}:
+        return ("none", "low", "medium", "high", "xhigh")
+    if alias in {
+        "gpt-5.6-luna", "gpt-5.6-sol", "gpt-5.6-terra",
+        "gpt-6-luna", "gpt-6-sol", "gpt-6.1-terra",
+    }:
+        return ("none", *EFFORTS)
+    if alias in {
+        "gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra",
+    }:
+        return EFFORTS
+    if alias in {"o1", "o3", "o3-mini", "o4-mini"}:
+        return ("low", "medium", "high")
+    return ()
+
+
+def catalog_entry(provider: str, item: dict[str, Any]) -> dict[str, Any]:
+    model = item["id"]
+    if provider == "openrouter":
+        reasoning = item.get("reasoning") or {}
+        supported = reasoning.get("supported_efforts", [])
+        # An explicit null means all gateway levels, an omitted key means none.
+        levels = tuple(
+            level for level in ("none", "minimal", *EFFORTS)
+            if (supported is None or level in supported)
+            and not (level == "none" and reasoning.get("mandatory"))
+        )
+    else:
+        levels = reasoning_efforts(provider, model)
+    return {
+        "id": model,
+        "name": item.get("name") or item.get("display_name") or model,
+        "reasoning_efforts": list(levels),
+    }
+
+
 def model_catalog(provider: str) -> dict[str, Any]:
     """Cache provider catalogs; keep custom model IDs usable during outages."""
     if provider not in PROVIDERS:
         raise UserError("Unknown provider.")
-    cache_key = f"lumen:models:{provider}"
+    cache_key = f"lumen:models:v7:{provider}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached
     key = api_key(provider)
-    fallback = [{"id": model, "name": model} for model in PROVIDERS[provider]["models"]]
+    fallback = [catalog_entry(provider, {"id": m}) for m in PROVIDERS[provider]["models"]]
     if not key and provider != "openrouter":
         return {
             "models": fallback,
@@ -324,11 +441,10 @@ def model_catalog(provider: str) -> dict[str, Any]:
             PROVIDERS[provider]["label"],
         )
         models = [
-            {
-                "id": item["id"],
-                "name": item.get("name") or item.get("display_name") or item["id"],
-            }
+            catalog_entry(provider, item)
             for item in data["data"]
+            if not is_removed_model(provider, item["id"])
+            and not is_openai_snapshot(provider, item["id"])
         ]
         if provider == "openai":
             models = [

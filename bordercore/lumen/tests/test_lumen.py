@@ -231,11 +231,58 @@ def test_library_latest_search_and_source_changes(owner, question, client):
     assert data["source"]["answer"] != "Edited"
 
 
+def test_effort_is_saved_and_snapshotted_before_generation(owner, question, client, monkeypatch):
+    url = reverse("lumen:preferences")
+    assert client.get(url).json()["settings"]["reasoning_effort"] == ""
+    selection = {"provider": "openai", "model": "gpt-6.3-astra", "reasoning_effort": "xhigh"}
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    assert client.put(url, selection, content_type="application/json").status_code == 200
+    assert client.get(url).json()["settings"]["reasoning_effort"] == "xhigh"
+    job = services.enqueue(owner, str(question.uuid))
+    assert job.selected["reasoning_effort"] == "xhigh"
+    selection["reasoning_effort"] = "low"
+    assert client.put(url, selection, content_type="application/json").status_code == 200
+    services.run_job(services.claim_job())
+    job.refresh_from_db()
+    assert job.lesson.reasoning_effort == "xhigh"
+    job.lesson.accuracy = None
+    job.lesson.save(update_fields=["accuracy"])
+    review = services.enqueue(owner, str(question.uuid), review_lesson=job.lesson)
+    assert review.selected["reasoning_effort"] == "low"
+    selection["reasoning_effort"] = ""
+    assert client.put(url, selection, content_type="application/json").status_code == 200
+    assert client.get(url).json()["settings"]["reasoning_effort"] == ""
+
+
+@pytest.mark.parametrize("effort", ["none", "minimal", "invalid", None, 1, []])
+def test_invalid_astra_effort_does_not_change_preferences(owner, client, effort):
+    data = {"provider": "openai", "model": "gpt-6.3-astra", "reasoning_effort": effort}
+    response = client.put(reverse("lumen:preferences"), data, content_type="application/json")
+    assert response.status_code == 400
+    assert not LumenPreferences.objects.filter(user=owner).exists()
+
+
+def test_openai_snapshot_remains_available_as_custom_id(owner, client):
+    url = reverse("lumen:preferences")
+    data = {"provider": "openai", "model": "gpt-5.4-2026-03-05"}
+    assert client.put(url, data, content_type="application/json").status_code == 200
+    assert client.get(url).json()["settings"]["model"] == data["model"]
+
+
 def test_preferences_validation(owner, client):
     url = reverse("lumen:preferences")
     for data in [
         {"provider": "bad", "model": "a"},
         {"provider": "openai", "model": ""},
+        {"provider": "openai", "model": "gpt-4.1-mini"},
+        {"provider": "openai", "model": "gpt-6.3-astra-healthcare"},
+        {"provider": "openai", "model": "gpt-live-1"},
+        {"provider": "openrouter", "model": "openai/gpt-live-1.1"},
+        {"provider": "openrouter", "model": "openai/gpt-6-luna-healthcare"},
+        {"provider": "openai", "model": "ft:gpt-4o-mini-2024-07-18:example"},
+        {"provider": "openrouter", "model": "openai/gpt-4o-2024-08-06"},
+        {"provider": "anthropic", "model": "claude-sonnet-4-6"},
+        {"provider": "openrouter", "model": "anthropic/claude-opus-4.8"},
     ]:
         assert client.put(url, data, content_type="application/json").status_code == 400
     assert (
@@ -248,6 +295,25 @@ def test_preferences_validation(owner, client):
     )
     assert LumenPreferences.objects.get(user=owner).model == "example/model"
     assert "synthetic-test-key" not in client.get(url).content.decode()
+
+
+@pytest.mark.parametrize(
+    "provider,model",
+    [
+        ("anthropic", "claude-sonnet-4-6"),
+        ("openai", "gpt-4o"),
+        ("openai", "gpt-6.3-astra-healthcare"),
+        ("openai", "gpt-live-1.1"),
+    ],
+)
+def test_saved_removed_model_requires_replacement(owner, question, client, provider, model):
+    prefs = LumenPreferences.objects.create(user=owner, provider=provider, model=model)
+    assert client.get(reverse("lumen:preferences")).json()["settings"]["model"] == ""
+    with pytest.raises(generation.UserError, match="Choose a new model"):
+        services.enqueue(owner, str(question.uuid))
+    assert not GenerationJob.objects.exists()
+    prefs.refresh_from_db()
+    assert prefs.model == model
 
 
 def test_invalid_uuid_and_disabled(owner, question, client, settings):
@@ -359,6 +425,7 @@ def test_provider_requests(provider, monkeypatch):
         == PAYLOAD["title"]
     )
     kwargs = post.call_args.kwargs
+    assert not {"reasoning_effort", "reasoning", "output_config"} & kwargs["json"].keys()
     assert kwargs["allow_redirects"] is False
     assert kwargs["timeout"] == (15, 600)
     assert "Neon Circuit" in str(kwargs["json"])

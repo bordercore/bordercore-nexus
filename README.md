@@ -129,8 +129,19 @@ buttons are rendered by the trusted app, outside the generated HTML sandbox.
 Ink, Forest Study, or Neon Circuit independently of the Bordercore application
 theme. The choice applies to saved versions and HTML downloads without rewriting
 archives or calling a model. Open readers refresh the theme on focus or within
-five seconds. Provider/model preferences are set on the Lumen page. Credentials
-come only from the server environment loaded by Django: `ANTHROPIC_API_KEY`,
+five seconds.
+
+In **Lumen → Generation settings**, select a provider and model. When the model
+supports it, **Reasoning effort** offers the available levels. **Model default**
+lets the provider choose. Changing the model resets the control to that default.
+Higher effort can increase generation time and cost, and the output limit covers
+both reasoning and the answer.
+
+Click **Save generation settings** to remember the selection for future lessons,
+regenerations, and accuracy checks. Queued jobs keep the settings they started
+with. Existing lessons keep their original generation settings.
+
+Credentials come only from the server environment loaded by Django: `ANTHROPIC_API_KEY`,
 `OPENAI_API_KEY`, and `OPENROUTER_API_KEY` (or `OPENROUTER_KEY`). No Bordercore
 API token is needed.
 

@@ -24,9 +24,13 @@ QUEUE_LOCK = 1684820197
 
 def selected_settings(user: User) -> dict[str, str]:
     prefs = LumenPreferences.objects.filter(user=user).first()
+    provider = prefs.provider if prefs else "anthropic"
+    model = prefs.model if prefs else "claude-sonnet-5-5"
     return {
-        "provider": prefs.provider if prefs else "anthropic",
-        "model": prefs.model if prefs else "claude-sonnet-5-5",
+        "provider": provider,
+        # Require an explicit replacement before making a paid request.
+        "model": "" if generation.is_removed_model(provider, model) else model,
+        "reasoning_effort": prefs.reasoning_effort if prefs else "",
         "style": user.userprofile.lumen_theme,
     }
 
@@ -43,7 +47,13 @@ def validate_preferences(value: Any) -> dict[str, str]:
         r"[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,199}", model
     ):
         raise UserError("Enter a valid model ID.")
-    return {"provider": value["provider"], "model": model}
+    provider = value["provider"]
+    effort = value.get("reasoning_effort", "")
+    if not isinstance(effort, str) or (
+        effort and effort not in generation.reasoning_efforts(provider, model)
+    ):
+        raise UserError("Choose a reasoning effort supported by this model.")
+    return {"provider": provider, "model": model, "reasoning_effort": effort}
 
 
 def expire_jobs() -> int:
@@ -99,6 +109,8 @@ def enqueue(
     ):
         raise UserError("The generation queue is full. Please try again later.", 429)
     selected = selected_settings(user)
+    if not selected["model"]:
+        raise UserError("Choose a new model in Generation settings.")
     if not generation.api_key(selected["provider"]):
         raise UserError("The selected provider has no server API key configured.", 503)
     if not question.question.strip() or not question.answer.strip():

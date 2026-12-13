@@ -28,10 +28,20 @@ interface Detail extends Lesson {
   html_url: string;
 }
 interface Config {
-  settings: { provider: string; model: string; style: string };
+  settings: { provider: string; model: string; style: string; reasoning_effort: string };
   enabled: boolean;
   providers: Record<string, { label: string; configured: boolean }>;
 }
+interface CatalogModel {
+  id: string;
+  name: string;
+  reasoning_efforts: string[];
+}
+
+function effortLabel(value: string) {
+  return value === "xhigh" ? "Extra high" : value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 interface Job {
   id: string;
   question_uuid: string;
@@ -81,7 +91,8 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
   const [provider, setProvider] = useState("anthropic");
   const [model, setModel] = useState("");
   const [customModel, setCustomModel] = useState(false);
-  const [models, setModels] = useState<{ id: string; name: string }[]>([]);
+  const [models, setModels] = useState<CatalogModel[] | null>(null);
+  const [effort, setEffort] = useState("");
   const [catalogWarning, setCatalogWarning] = useState("");
   const [notice, setNotice] = useState("");
   const [uuid, setUuid] = useState(new URLSearchParams(location.search).get("question") || "");
@@ -125,9 +136,13 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
               },
             }),
       });
-      const data = await response.json().catch(() => ({
-        detail: "Unable to read the response. Check your connection or sign in again.",
-      }));
+      const data = await response.json().catch(() => {
+        const message =
+          response.status >= 500
+            ? `Lumen encountered a server error (HTTP ${response.status}).`
+            : "Unable to read the response. Check your connection or sign in again.";
+        throw new RequestError(message, response.status);
+      });
       if (!response.ok)
         throw new RequestError(data.detail || "The request failed.", response.status);
       return data as T;
@@ -149,6 +164,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
         setConfig(value);
         setProvider(value.settings.provider);
         setModel(value.settings.model);
+        setEffort(value.settings.reasoning_effort || "");
       })
       .catch(e => {
         if (alive) setNotice(e.message);
@@ -198,9 +214,9 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
 
   useEffect(() => {
     let alive = true;
-    setModels([]);
+    setModels(null);
     setCatalogWarning("");
-    request<{ models: { id: string; name: string }[]; warning?: string }>(`models/${provider}/`)
+    request<{ models: CatalogModel[]; warning?: string }>(`models/${provider}/`)
       .then(value => {
         if (alive) {
           setModels(value.models);
@@ -208,7 +224,10 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
         }
       })
       .catch(e => {
-        if (alive) setCatalogWarning(e.message);
+        if (alive) {
+          setModels([]);
+          setCatalogWarning(e.message);
+        }
       });
     return () => {
       alive = false;
@@ -326,11 +345,12 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
       setSubmitting(false);
     }
   };
-  const saveProvider = async () => {
+  const saveSettings = async () => {
     setSaving(true);
     setNotice("");
     try {
-      setConfig(await request<Config>("preferences/", { provider, model }, "PUT"));
+      const settings = { provider, model, reasoning_effort: effort };
+      setConfig(await request<Config>("preferences/", settings, "PUT"));
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Unable to save preferences.");
     } finally {
@@ -358,9 +378,20 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
       setAccuracyBusy(false);
     }
   };
-  const ready = Boolean(config?.enabled && config.providers[config.settings.provider]?.configured);
+  const configured = config?.providers[config.settings.provider]?.configured;
+  const selectedModel = models?.find(m => m.id === model);
+  const showCustomModel = customModel || Boolean(model && models && !selectedModel);
+  // A custom OpenAI snapshot has the same controls as its undated alias.
+  const alias = provider === "openai" ? model.replace(/-\d{4}-\d{2}-\d{2}$/, "") : model;
+  const levels = (selectedModel ?? models?.find(m => m.id === alias))?.reasoning_efforts ?? [];
+  // Keep a saved choice visible if the live catalog is temporarily unavailable.
+  const efforts = effort && !levels.includes(effort) ? [...levels, effort] : levels;
+  const ready = Boolean(config?.enabled && config.settings.model && configured);
   const preferencesDirty =
-    config && (provider !== config.settings.provider || model !== config.settings.model);
+    config &&
+    (provider !== config.settings.provider ||
+      model !== config.settings.model ||
+      effort !== (config.settings.reasoning_effort || ""));
   const busy = submitting || jobIds.length > 0;
 
   return (
@@ -392,7 +423,10 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
       )}
       <details className="lumen-settings">
         <summary>
-          Generation settings · {config?.settings.provider} / {config?.settings.model}
+          Generation settings · {config?.settings.provider} /{" "}
+          {config?.settings.model || "Select a model"}
+          {config?.settings.reasoning_effort &&
+            ` · ${effortLabel(config.settings.reasoning_effort)} effort`}
         </summary>
         <div className="lumen-controls">
           <label>
@@ -402,6 +436,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
               onChange={value => {
                 setProvider(value);
                 setModel("");
+                setEffort("");
                 setCustomModel(false);
               }}
               options={Object.entries(config?.providers || {}).map(([value, item]) => ({
@@ -413,18 +448,18 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
           <label>
             Model
             <Select
-              value={customModel ? "__custom__" : model}
-              placeholder="Select a model"
+              value={showCustomModel ? "__custom__" : model}
+              placeholder={models ? "Select a model" : "Loading models…"}
               onChange={value => {
                 const custom = value === "__custom__";
                 setCustomModel(custom);
-                if (!custom) setModel(value);
+                if (!custom) {
+                  setModel(value);
+                  setEffort("");
+                }
               }}
               options={[
-                ...(model && !models.some(m => m.id === model)
-                  ? [{ value: model, label: model }]
-                  : []),
-                ...models.map(m => ({
+                ...(models ?? []).map(m => ({
                   value: m.id,
                   label: m.name === m.id ? m.id : `${m.name} (${m.id})`,
                 })),
@@ -432,21 +467,36 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
               ]}
             />
           </label>
-          {customModel && (
+          {showCustomModel && (
             <label>
               Custom model ID
               <input
                 className="refined-input"
                 value={model}
-                onChange={e => setModel(e.target.value)}
+                onChange={e => {
+                  setCustomModel(true);
+                  setModel(e.target.value);
+                  setEffort("");
+                }}
                 placeholder="Enter a model ID"
+              />
+            </label>
+          )}
+          {model && efforts.length > 0 && (
+            <label>
+              Reasoning effort
+              <Select
+                value={effort}
+                onChange={setEffort}
+                placeholder="Model default"
+                options={efforts.map(value => ({ value, label: effortLabel(value) }))}
               />
             </label>
           )}
           <button
             className="refined-btn primary"
             disabled={saving || !model || !preferencesDirty}
-            onClick={saveProvider}
+            onClick={saveSettings}
           >
             {saving ? "Saving…" : "Save generation settings"}
           </button>
@@ -636,7 +686,7 @@ export default function LumenPage({ api, prefsUrl, storageKey }: Props) {
               </button>
             </div>
             {preferencesDirty && <p>Save your generation settings before creating a lesson.</p>}
-            {config?.enabled && !ready && (
+            {config?.enabled && !configured && (
               <p>Choose a provider with a configured server API key in Generation settings.</p>
             )}
           </form>

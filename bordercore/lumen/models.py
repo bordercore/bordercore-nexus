@@ -23,6 +23,7 @@ class LessonVersion(models.Model):
     accuracy = models.JSONField(null=True, blank=True)
     provider = models.CharField(max_length=20)
     model = models.CharField(max_length=200)
+    reasoning_effort = models.CharField(max_length=16, blank=True, default="", db_default="")
     style = models.CharField(max_length=32, default="midnight-scholar")
 
     class Meta:
@@ -34,6 +35,7 @@ class LumenPreferences(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     provider = models.CharField(max_length=20, default="anthropic")
     model = models.CharField(max_length=200, default="claude-sonnet-5-5")
+    reasoning_effort = models.CharField(max_length=16, blank=True, default="", db_default="")
 
 
 class GenerationJob(models.Model):

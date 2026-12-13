@@ -173,6 +173,8 @@ def lesson_html(request: HttpRequest, lesson_id: UUID) -> HttpResponse:
 def preferences(request: Request) -> Response:
     if request.method == "PUT":
         value = services.validate_preferences(request.data)
+        if generation.is_removed_model(value["provider"], value["model"]):
+            raise generation.UserError("This model is no longer available. Choose another model.")
         LumenPreferences.objects.update_or_create(user=request.user, defaults=value)
     return Response(
         {
