@@ -13,6 +13,7 @@ if (container) {
   // Build URLs object from data attributes
   const urls: PlaylistDetailUrls = {
     getPlaylist: container.dataset.getPlaylistUrl || "",
+    setSongRating: container.dataset.setSongRatingUrl || "",
     sortPlaylist: container.dataset.sortPlaylistUrl || "",
     deletePlaylistItem: container.dataset.deletePlaylistItemUrlTemplate || "",
     deletePlaylist: container.dataset.deletePlaylistUrl || "",
@@ -24,18 +25,10 @@ if (container) {
     tagSearch: container.dataset.tagSearchUrl || "",
   };
 
-  const staticUrl = container.dataset.staticUrl || "";
-
   // Validate required data
   if (playlist.uuid && urls.getPlaylist) {
     const root = createRoot(container);
-    root.render(
-      <PlaylistDetailPage
-        playlist={playlist}
-        urls={urls}
-        staticUrl={staticUrl}
-      />
-    );
+    root.render(<PlaylistDetailPage playlist={playlist} urls={urls} />);
   } else {
     console.error(
       "PlaylistDetailPage: Missing required data. playlist:",

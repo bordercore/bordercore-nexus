@@ -253,6 +253,10 @@ export interface PlaylistSong extends BaseTrack {
   length: string;
   sort_order: number;
   playlistitem_uuid: string;
+  note: string | null;
+  rating: number | null;
+  times_played: number;
+  last_time_played: string | null;
 }
 
 export interface PlaylistParameters {
@@ -275,6 +279,7 @@ export interface PlaylistDetail {
 }
 
 export interface PlaylistDetailUrls {
+  setSongRating: string;
   getPlaylist: string;
   sortPlaylist: string;
   deletePlaylistItem: string;

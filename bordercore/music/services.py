@@ -94,6 +94,7 @@ def get_playlist_songs(playlist: Playlist) -> dict[str, list[dict[str, Any]] | i
                 - artist: Artist name
                 - title: Song title
                 - note: Song note/description
+                - rating: Song rating, or null if unrated
                 - year: Release year
                 - length: Formatted song length (e.g., "3:45")
                 - times_played: Number of times the song has been played
@@ -115,6 +116,7 @@ def get_playlist_songs(playlist: Playlist) -> dict[str, list[dict[str, Any]] | i
             "artist": x.song.artist.name,
             "title": x.song.title,
             "note": x.song.note,
+            "rating": x.song.rating,
             "year": x.song.year,
             "length": convert_seconds(x.song.length),
             "times_played": x.song.times_played,

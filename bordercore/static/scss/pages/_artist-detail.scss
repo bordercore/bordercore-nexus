@@ -1,14 +1,5 @@
 // Artist detail follows the album detail's artwork hero and full-width content.
 .artist-detail-page {
-  min-height: calc(100vh - 64px);
-  padding-bottom: 6rem;
-  margin: 0 -0.75rem;
-  background: var(--bg-1);
-  color: var(--fg-1);
-  font-family: var(--font-ui);
-  font-size: var(--text-md);
-  line-height: 1.5;
-
   .arp-hero {
     position: relative;
     isolation: isolate;
@@ -237,63 +228,12 @@
     }
   }
 
-  .song-table-container {
-    border: 0;
-    border-radius: 0;
-    background: none;
-    overflow-x: auto;
-  }
-
-  .song-table {
-    --dropdown-height: 28px;
-
+  .song-table td:first-child {
     width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-
-    th {
-      padding: 10px;
-      background: none;
-      color: var(--fg-3);
-      font-size: var(--text-2xs);
-      font-weight: 500;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    td {
-      padding: 12px 10px;
-      border-bottom: 1px solid var(--hairline);
-      color: var(--fg-2);
-      font-family: var(--font-mono);
-      font-size: var(--text-sm);
-    }
-
-    td:first-child {
-      width: 100%;
-      min-width: 180px;
-      color: var(--fg-1);
-      font-family: var(--font-ui);
-      font-size: var(--text-md);
-    }
-
-    tbody tr:hover { background: var(--bg-2); }
-
-    .dropdown-wrapper {
-      opacity: 1;
-      visibility: visible;
-    }
-  }
-
-  .rating-container-compact {
-    gap: 2px;
-
-    .rating {
-      color: var(--line-soft);
-      font-size: var(--text-2xs);
-    }
-
-    .rating-star-selected { color: var(--accent-3); }
+    min-width: 180px;
+    color: var(--fg-1);
+    font-family: var(--font-ui);
+    font-size: var(--text-md);
   }
 
   .arp-empty {

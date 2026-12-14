@@ -241,24 +241,6 @@
     }
   }
 
-  // Playlist song overlay
-  &.playlist-grid-row {
-    background-color: var(--bg-2);
-
-    [role="cell"] {
-      color: var(--fg-1);
-    }
-
-    .playlist-col-drag {
-      color: var(--drag-handle-icon-color);
-      text-align: center;
-    }
-
-    .drag-handle-cell .hover-reveal-object {
-      opacity: 1;
-    }
-  }
-
   // Drag overlay for grid rows (shared)
   &.data-grid-row {
     background-color: var(--bg-2);

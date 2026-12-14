@@ -9,6 +9,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import type { Song, Playlist } from "./types";
+import { TrackEqualizer } from "./TrackEqualizer";
 import StarRating from "./StarRating";
 import DropDownMenu from "../common/DropDownMenu";
 import { playStats } from "./playStats";
@@ -100,11 +101,7 @@ export function AlbumTrackList({
         <span className="play-stats-pop">{playStats(song)}</span>
         <span className="adp-track-num">
           {isCurrent ? (
-            <span className={`adp-eq ${isPlaying ? "" : "adp-eq-paused"}`}>
-              <span className="adp-eq-bar" />
-              <span className="adp-eq-bar" />
-              <span className="adp-eq-bar" />
-            </span>
+            <TrackEqualizer isPlaying={isPlaying} />
           ) : (
             String(song.track ?? index + 1).padStart(2, "0")
           )}

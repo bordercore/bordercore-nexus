@@ -1,7 +1,14 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBars, faPencilAlt, faTimes, faEllipsisV } from "@fortawesome/free-solid-svg-icons";
+import {
+  faGripVertical,
+  faPencilAlt,
+  faTimes,
+  faPlay,
+  faShuffle,
+  faTrashAlt,
+} from "@fortawesome/free-solid-svg-icons";
 import axios from "axios";
 import {
   DndContext,
@@ -16,24 +23,47 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import type { PlaylistDetail, PlaylistSong, PlaylistDetailUrls } from "./types";
-import PlaylistSongTable from "./PlaylistSongTable";
+import PlaylistSongTable, { type SongSort, sortSongs } from "./PlaylistSongTable";
 import EditPlaylistModal from "./EditPlaylistModal";
+import Spinner from "../common/Spinner";
 import DropDownMenu from "../common/DropDownMenu";
 import { EventBus } from "../utils/reactUtils";
 
 interface PlaylistDetailPageProps {
   playlist: PlaylistDetail;
   urls: PlaylistDetailUrls;
-  staticUrl: string;
 }
 
-// Helper to pluralize "song"
-function pluralize(word: string, count: number): string {
-  return count === 1 ? word : `${word}s`;
+function playlistRules({
+  tag,
+  rating,
+  start_year,
+  end_year,
+  exclude_recent,
+  exclude_albums,
+  sort_by,
+}: PlaylistDetail["parameters"]) {
+  const rules: [string, string][] = [];
+  if (tag) rules.push(["Tag", tag]);
+  if (start_year && end_year) rules.push(["Years", `${start_year}–${end_year}`]);
+  if (rating) rules.push(["Rating", `${rating} ${Number(rating) === 1 ? "star" : "stars"}`]);
+  if (exclude_recent) {
+    rules.push([
+      "Skip recent",
+      `${exclude_recent} ${Number(exclude_recent) === 1 ? "day" : "days"}`,
+    ]);
+  }
+  if (exclude_albums) rules.push(["Album tracks", "Excluded"]);
+  if (sort_by === "random") rules.push(["Order", "Random"]);
+  if (sort_by === "recent") rules.push(["Order", "Newest first"]);
+  return rules;
 }
 
-export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetailPageProps) {
+export function PlaylistDetailPage({ playlist, urls }: PlaylistDetailPageProps) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [sort, setSort] = useState<SongSort | null>(null);
   const [songs, setSongs] = useState<PlaylistSong[]>([]);
+  const visibleSongs = useMemo(() => sortSongs(songs, sort), [songs, sort]);
   const [totalTime, setTotalTime] = useState<string>("");
   const [currentSongUuid, setCurrentSongUuid] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -101,7 +131,9 @@ export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetail
       const response = await axios.get(urls.getPlaylist);
       setSongs(response.data.playlistitems || []);
       setTotalTime(response.data.totalTime || "");
+      setStatus("ready");
     } catch (error) {
+      setStatus("error");
       console.error("Error fetching playlist:", error);
     }
   }, [urls.getPlaylist]);
@@ -134,14 +166,28 @@ export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetail
     };
   }, []);
 
-  const handleSongClick = (song: PlaylistSong) => {
+  const play = (song: PlaylistSong, trackList = visibleSongs, autoPlayNext?: boolean) => {
     EventBus.$emit("play-track", {
       track: song,
-      trackList: songs,
+      trackList,
+      autoPlayNext,
       songUrl: urls.songMedia,
       markListenedToUrl: urls.markListenedTo,
     });
     setCurrentSongUuid(song.uuid);
+  };
+
+  const shuffle = () => {
+    const queue = [...visibleSongs];
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    play(queue[0], queue, true);
+  };
+
+  const handleRatingChange = (uuid: string, rating: number | null) => {
+    setSongs(prev => prev.map(song => (song.uuid === uuid ? { ...song, rating } : song)));
   };
 
   const handleRemoveSong = async (playlistItemUuid: string) => {
@@ -181,11 +227,11 @@ export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetail
         },
         withCredentials: true,
       });
-
-      fetchPlaylist();
     } catch (error) {
       console.error("Error reordering playlist:", error);
+      EventBus.$emit("toast", { body: "Couldn’t save the new order", variant: "danger" });
     }
+    fetchPlaylist();
   };
 
   const handleEditPlaylist = () => {
@@ -210,131 +256,147 @@ export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetail
     }
   };
 
-  const songCount = songs.length;
+  const manual = playlist.type === "manual";
+  const rules = manual ? [] : playlistRules(playlist.parameters);
+  const canPlay = status === "ready" && songs.length > 0;
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      onDragStart={handleDragStart}
-      onDragEnd={handleDragEnd}
-    >
-      <div className="row g-0 h-full items-start mx-2">
-        {/* Left sidebar - Playlist info and audio player */}
-        <div className="sticky-top col-lg-3 flex flex-col">
-          <div className="card-grid ms-6 flex flex-col">
-            <div className="card-body mb-0">
-              Songs
-              <ul>
-                {playlist.parameters.tag && (
-                  <li>
-                    with tag <strong className="text-accent">{playlist.parameters.tag}</strong>
-                  </li>
-                )}
-                {playlist.parameters.start_year && (
-                  <li>
-                    from the years{" "}
-                    <strong className="text-accent">{playlist.parameters.start_year}</strong> to{" "}
-                    <strong className="text-accent">{playlist.parameters.end_year}</strong>
-                  </li>
-                )}
-                {playlist.type === "manual" && <li>Manually created playlist</li>}
-                {playlist.parameters.rating && (
-                  <li>
-                    with a{" "}
-                    <strong className="text-accent">{playlist.parameters.rating} star</strong>{" "}
-                    rating
-                  </li>
-                )}
-                {playlist.parameters.exclude_recent && (
-                  <li>
-                    not listened to within the past{" "}
-                    <strong className="text-accent">{playlist.parameters.exclude_recent}</strong>{" "}
-                    day
-                    {playlist.parameters.exclude_recent > 1 ? "s" : ""}
-                  </li>
-                )}
-                {playlist.parameters.exclude_albums && <li>not on an album</li>}
-              </ul>
+    <div className="playlist-detail-page">
+      <header className="pld-hero">
+        <div className="pld-cover" aria-hidden="true" />
+        <div className="pld-info">
+          <span className="pld-eyebrow">
+            {manual ? "Manual" : "Smart"} playlist · in your library
+          </span>
+          <h1 className="pld-title">{playlist.name}</h1>
+          {playlist.note && <p className="pld-note">{playlist.note}</p>}
+          {status === "ready" && (
+            <div className="pld-meta">
+              <span>
+                {songs.length} {songs.length === 1 ? "song" : "songs"}
+              </span>
+              {canPlay && totalTime && <span>{totalTime}</span>}
             </div>
+          )}
+          <div className="pld-actions">
+            <button
+              type="button"
+              className="refined-btn primary"
+              disabled={!canPlay}
+              onClick={() => play(visibleSongs[0], visibleSongs, true)}
+            >
+              <FontAwesomeIcon icon={faPlay} /> Play playlist
+            </button>
+            <button
+              type="button"
+              className="refined-btn ghost"
+              disabled={!canPlay}
+              onClick={shuffle}
+            >
+              <FontAwesomeIcon icon={faShuffle} /> Shuffle
+            </button>
           </div>
         </div>
+        <div className="pld-menu">
+          <DropDownMenu
+            triggerLabel="Playlist actions"
+            dropdownSlot={
+              <>
+                <button type="button" className="bc-menu-item" onClick={handleEditPlaylist}>
+                  <FontAwesomeIcon className="bc-menu-icon" icon={faPencilAlt} /> Edit playlist
+                </button>
+                <button
+                  type="button"
+                  className="bc-menu-item danger"
+                  onClick={() => setShowDeleteModal(true)}
+                >
+                  <FontAwesomeIcon className="bc-menu-icon" icon={faTrashAlt} /> Delete playlist
+                </button>
+              </>
+            }
+          />
+        </div>
+      </header>
 
-        {/* Main content area */}
-        <div className="col-lg-9 h-full me-0">
-          <div className="card-grid h-full ms-6">
-            <div className="flex flex-col h-full me-2">
-              {/* Playlist header card */}
-              <div className="card backdrop-filter hover-target me-0">
-                <div className="card-body">
-                  <div className="flex">
-                    <h2 className="text-ink-2">{playlist.name}</h2>
-                    <div className="ms-auto">
-                      <DropDownMenu
-                        dropdownSlot={
-                          <ul className="dropdown-menu-list">
-                            <li>
-                              <button className="dropdown-menu-item" onClick={handleEditPlaylist}>
-                                <span className="dropdown-menu-icon">
-                                  <FontAwesomeIcon icon={faPencilAlt} />
-                                </span>
-                                <span className="dropdown-menu-text">Edit</span>
-                              </button>
-                            </li>
-                            <li>
-                              <button
-                                className="dropdown-menu-item"
-                                onClick={() => setShowDeleteModal(true)}
-                              >
-                                <span className="dropdown-menu-icon">
-                                  <FontAwesomeIcon icon={faTimes} />
-                                </span>
-                                <span className="dropdown-menu-text">Delete</span>
-                              </button>
-                            </li>
-                          </ul>
-                        }
-                      />
-                    </div>
+      <div className={rules.length ? "pld-content has-rules" : "pld-content"}>
+        {rules.length > 0 && (
+          <aside className="pld-rules">
+            <h2>Playlist rules</h2>
+            <dl>
+              {rules.map(([label, value]) => (
+                <React.Fragment key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </React.Fragment>
+              ))}
+            </dl>
+          </aside>
+        )}
+        <section aria-label="Playlist songs" aria-busy={status === "loading"}>
+          {status === "loading" ? (
+            <div className="pld-message">
+              <Spinner />
+            </div>
+          ) : status === "error" ? (
+            <div className="pld-message" role="alert">
+              Couldn't load this playlist.
+              <button
+                type="button"
+                className="refined-btn ghost"
+                onClick={() => {
+                  setStatus("loading");
+                  fetchPlaylist();
+                }}
+              >
+                Try again
+              </button>
+            </div>
+          ) : !songs.length ? (
+            <p className="pld-message">No songs in this playlist yet.</p>
+          ) : (
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragStart={handleDragStart}
+              onDragCancel={() => setActiveId(null)}
+              onDragEnd={handleDragEnd}
+            >
+              <PlaylistSongTable
+                songs={visibleSongs}
+                sort={sort}
+                onSort={setSort}
+                currentSongUuid={currentSongUuid}
+                isPlaying={isPlaying}
+                isManualPlaylist={manual}
+                editSongUrlTemplate={urls.editSong}
+                setSongRatingUrl={urls.setSongRating}
+                onRatingChange={handleRatingChange}
+                onSongClick={play}
+                onRemoveSong={handleRemoveSong}
+              />
+              <DragOverlay>
+                {activeSong && (
+                  <div className="pld-drag-preview">
+                    <FontAwesomeIcon icon={faGripVertical} />
+                    <strong>{activeSong.title}</strong>
+                    <span>{activeSong.artist}</span>
+                    <span>{activeSong.length}</span>
                   </div>
-
-                  {playlist.note && <h6>{playlist.note}</h6>}
-
-                  {songCount > 0 && (
-                    <small className="text-accent ms-2">
-                      <strong>{songCount}</strong> {pluralize("song", songCount)},{" "}
-                      <strong>{totalTime}</strong>
-                    </small>
-                  )}
-                </div>
-              </div>
-
-              {/* Song table card */}
-              <div className="card backdrop-filter grow me-0 mt-4 mb-4" id="album-song-list">
-                <PlaylistSongTable
-                  songs={songs}
-                  currentSongUuid={currentSongUuid}
-                  isPlaying={isPlaying}
-                  isManualPlaylist={playlist.type === "manual"}
-                  staticUrl={staticUrl}
-                  editSongUrlTemplate={urls.editSong}
-                  onSongClick={handleSongClick}
-                  onRemoveSong={handleRemoveSong}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Edit playlist modal */}
-        <EditPlaylistModal
-          open={showEditModal}
-          onClose={() => setShowEditModal(false)}
-          playlist={playlist}
-          updatePlaylistUrl={urls.updatePlaylist}
-          tagSearchUrl={urls.tagSearch}
-        />
+                )}
+              </DragOverlay>
+            </DndContext>
+          )}
+        </section>
       </div>
+
+      {/* Edit playlist modal */}
+      <EditPlaylistModal
+        open={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        playlist={playlist}
+        updatePlaylistUrl={urls.updatePlaylist}
+        tagSearchUrl={urls.tagSearch}
+      />
 
       {/* Delete confirmation modal */}
       {showDeleteModal &&
@@ -372,46 +434,7 @@ export function PlaylistDetailPage({ playlist, urls, staticUrl }: PlaylistDetail
           </>,
           document.body
         )}
-      <DragOverlay>
-        {activeSong ? (
-          <div
-            className={`data-grid-row playlist-grid-row data-table-drag-overlay ${playlist.type === "manual" ? "manual" : ""}`}
-          >
-            <div role="cell" className="playlist-col-drag drag-handle-cell">
-              <div className="hover-reveal-object">
-                <FontAwesomeIcon icon={faBars} />
-              </div>
-            </div>
-            {playlist.type === "manual" && (
-              <div role="cell" className="playlist-col-number">
-                {activeSong.sort_order}
-              </div>
-            )}
-            <div role="cell" className="playlist-col-title">
-              {activeSong.title}
-            </div>
-            <div role="cell" className="playlist-col-artist">
-              {activeSong.artist}
-            </div>
-            <div role="cell" className="playlist-col-year">
-              {activeSong.year}
-            </div>
-            <div role="cell" className="playlist-col-length">
-              {activeSong.length}
-            </div>
-            <div role="cell" className="playlist-col-actions">
-              <div className="dropdown-wrapper">
-                <div className="dropdown-trigger dropdownmenu">
-                  <div className="flex items-center justify-center h-full w-full">
-                    <FontAwesomeIcon icon={faEllipsisV} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : null}
-      </DragOverlay>
-    </DndContext>
+    </div>
   );
 }
 
