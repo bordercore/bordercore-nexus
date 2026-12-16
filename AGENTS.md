@@ -4,6 +4,12 @@ Instructions for every coding agent working in this repository. `CLAUDE.md` impo
 
 The Django project is in `bordercore/`. React lives in `bordercore/front-end/react/`, and stylesheets in `bordercore/static/scss/`.
 
+## Python imports
+
+- Follow `[tool.isort]` in `pyproject.toml` for every Python file you create or edit, including tests. When adding a Django app, include its import package in `known_first_party`.
+- From the repository root, run `.venv/bin/isort --settings-path . <files>` on those files. Review the diff for imports that must stay deferred or load in a specific order. Leave historical migrations untouched during import cleanup.
+- Before committing or handing off the work, run `.venv/bin/isort --settings-path . --check-only --diff <files>` on the same files. It must exit 0.
+
 ## Design system routing
 
 Before creating, restyling or reviewing any UI, read `DESIGN.md` and follow its pointers. This covers Django templates, React components, SCSS and CSS. Do not write UI from memory or by imitating a neighboring page.
