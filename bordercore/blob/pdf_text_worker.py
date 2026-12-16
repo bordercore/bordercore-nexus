@@ -21,12 +21,13 @@ def main() -> None:
 
         for number in scans:
             page = document[number - 1]
-            # Bound the rendered image's longest side even for large page formats.
-            dpi = int(1650 * 72 / max(page.rect.width, page.rect.height))
+            # Avoid over-sampling small scanned manuals, and keep the longest
+            # side of larger pages within 1650 pixels.
+            dpi = min(210, int(1650 * 72 / max(page.rect.width, page.rect.height)))
             if dpi < 1:
                 continue
             text = page.get_textpage_ocr(
-                full=True, dpi=min(dpi, 600), language="eng", tessdata=tessdata.data_path(),
+                full=True, dpi=dpi, language="eng", tessdata=tessdata.data_path(),
             ).extractText().strip()
             if text:
                 print(json.dumps([number, text]), flush=True)

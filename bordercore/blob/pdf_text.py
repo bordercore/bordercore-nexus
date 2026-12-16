@@ -19,7 +19,8 @@ log = logging.getLogger(__name__)
 
 # Limit synchronous work in the streaming request, especially for scanned books.
 MAX_PDF_BYTES = 25 * 1024 * 1024
-EXTRACTION_SECONDS = 35
+# Leave headroom for first-time OCR on the two-vCPU web host.
+EXTRACTION_SECONDS = 45
 
 
 def _extract_pdf_text(pdf: bytes) -> tuple[str, bool]:
