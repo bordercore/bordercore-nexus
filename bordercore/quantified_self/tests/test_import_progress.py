@@ -2,15 +2,18 @@
 from uuid import uuid4
 
 import pytest
-from quantified_self import apple_health, import_progress
-from quantified_self.models import BloodPressureReading, ImportBatch, WeightReading
-from quantified_self.tests.test_apple_health import export, pressure, record, zipped
 from rest_framework.test import APIClient
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
+
+from quantified_self import apple_health, import_progress
+from quantified_self.models import (BloodPressureReading, ImportBatch,
+                                    WeightReading)
+from quantified_self.tests.test_apple_health import (export, pressure, record,
+                                                     zipped)
 
 
 @pytest.fixture

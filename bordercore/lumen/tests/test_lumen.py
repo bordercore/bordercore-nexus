@@ -6,9 +6,6 @@ from unittest.mock import Mock
 
 import pytest
 import requests
-from lumen import generation, services
-from lumen.models import GenerationJob, LessonVersion, LumenPreferences
-from lumen.themes import STYLES, themed_html
 
 from django.core.management import call_command
 from django.core.management.base import CommandError
@@ -20,6 +17,9 @@ from django.utils import timezone
 from accounts.tests.factories import UserFactory
 from drill.models import Question
 from drill.tests.factories import QuestionFactory
+from lumen import generation, services
+from lumen.models import GenerationJob, LessonVersion, LumenPreferences
+from lumen.themes import STYLES, themed_html
 
 pytestmark = pytest.mark.django_db
 HTML = """<!DOCTYPE html><html><head><title>Pressure</title></head><body>

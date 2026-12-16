@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 
 import boto3
 import requests
+
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db.models import Q
@@ -56,7 +57,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         """Run the backfill: load CLIP, encode image blobs in batches, write to ES."""
-        from sentence_transformers import SentenceTransformer  # type: ignore[import-untyped]
+        from sentence_transformers import \
+            SentenceTransformer  # type: ignore[import-untyped]
 
         es_host = _es_host_from_endpoint(
             getattr(settings, "ELASTICSEARCH_ENDPOINT", "localhost")

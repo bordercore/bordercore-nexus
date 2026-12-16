@@ -13,7 +13,6 @@ from http import HTTPStatus
 from typing import Any, Generator, cast
 
 from botocore.exceptions import BotoCoreError, ClientError
-
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.request import Request
@@ -40,19 +39,20 @@ from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, ModelFormMixin, UpdateView
 from django.views.generic.list import ListView
 
-from blob.document_rendering import render_blob, render_document, document_text, MAX_SOURCE_BYTES
+from blob.document_rendering import (MAX_SOURCE_BYTES, document_text,
+                                     render_blob, render_document)
+from blob.document_revisions import (RevisionConflict, document_edit,
+                                     parse_expected_revision,
+                                     record_initial_revision, update_document)
 from blob.forms import BlobForm
-from blob.document_revisions import (
-    RevisionConflict, document_edit, parse_expected_revision, record_initial_revision, update_document,
-)
 from blob.models import (Blob, BlobTemplate, BlobToObject, MetaData,
                          RecentlyViewedBlob)
+from blob.services import BlobImportError
 from blob.services import add_related_object as add_related_object_service
-from blob.services import (BlobImportError, chatbot, chatbot_followups,
-                           generate_note_thumbnail, get_book_tag_categories,
-                           get_books, get_node_to_object_query,
-                           get_recent_books, get_recently_viewed,
-                           import_blob)
+from blob.services import (chatbot, chatbot_followups, generate_note_thumbnail,
+                           get_book_tag_categories, get_books,
+                           get_node_to_object_query, get_recent_books,
+                           get_recently_viewed, import_blob)
 from blob.services_django_chat import stream_django_chat
 from collection.models import Collection, CollectionObject
 from lib.decorators import validate_post_data
@@ -60,7 +60,8 @@ from lib.exceptions import (InvalidNodeTypeError, NodeNotFoundError,
                             ObjectAlreadyRelatedError,
                             RelatedObjectNotFoundError,
                             UnsupportedNodeTypeError)
-from lib.mixins import FormRequestMixin, UserScopedQuerysetMixin, get_user_object_or_404
+from lib.mixins import (FormRequestMixin, UserScopedQuerysetMixin,
+                        get_user_object_or_404)
 from lib.time_utils import parse_date_from_string
 
 log = logging.getLogger(f"bordercore.{__name__}")

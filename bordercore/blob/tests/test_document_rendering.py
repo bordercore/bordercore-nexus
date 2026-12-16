@@ -5,11 +5,12 @@ from unittest.mock import Mock, patch
 
 import pytest
 from bs4 import BeautifulSoup
+from rest_framework.test import APIClient
+
 from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.test import override_settings
 from django.urls import reverse
-from rest_framework.test import APIClient
 
 from blob import document_rendering as rendering
 from blob.models import Blob
@@ -219,8 +220,8 @@ def test_browser_save_and_preview_leave_source_and_metadata_intact(api_document,
 
 
 def test_detail_context_and_note_previews_consume_org_rendering(api_document, rf):
-    from blob.views import BlobDetailView
     from blob.services import get_notes_landing_data
+    from blob.views import BlobDetailView
     api, blob, user = api_document
     blob.content_format, blob.content = "org", ORG
     blob.save(update_fields=["content_format", "content"])

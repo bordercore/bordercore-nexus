@@ -1,7 +1,7 @@
 import pytest
 
-from music.models import Listen, SongSource, PlaylistItem
-from music.tests.factories import SongFactory, AlbumFactory, PlaylistFactory
+from music.models import Listen, PlaylistItem, SongSource
+from music.tests.factories import AlbumFactory, PlaylistFactory, SongFactory
 
 
 @pytest.fixture()

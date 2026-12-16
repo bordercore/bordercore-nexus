@@ -18,14 +18,14 @@ from argparse import ArgumentParser
 from datetime import datetime
 from typing import Any
 
-from reminder.models import Reminder
-from reminder.services import notify_reminder_fired
-from todo.models import Todo
-
 from django.core.mail import send_mail
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils import timezone
+
+from reminder.models import Reminder
+from reminder.services import notify_reminder_fired
+from todo.models import Todo
 
 logger = logging.getLogger(__name__)
 

@@ -7,12 +7,11 @@ import json
 import string
 from typing import Any
 
-from book.models import Book
-
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
 from django.views.generic.list import ListView
 
+from book.models import Book
 from lib.mixins import UserScopedQuerysetMixin
 
 

@@ -12,7 +12,6 @@ from urllib.parse import unquote, urlparse
 import pytz
 from lxml.etree import ParserError
 from requests import RequestException
-
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -23,6 +22,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.staticfiles import finders
 from django.core.paginator import Paginator
 from django.db.models import Count, QuerySet
 from django.forms import BaseModelForm
@@ -33,16 +33,15 @@ from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, UpdateView
 from django.views.generic.edit import ModelFormMixin
 
-from django.contrib.staticfiles import finders
-
 from accounts.models import UserTag
 from blob.models import Blob
 from bookmark.forms import BookmarkForm
-from bookmark.models import Bookmark, FAVICON_URL_RE
+from bookmark.models import FAVICON_URL_RE, Bookmark
 from bookmark.services import save_bookmark_with_tags
 from lib.decorators import validate_post_data
 from lib.exceptions import BookmarkSearchDeleteError
-from lib.mixins import FormRequestMixin, UserScopedQuerysetMixin, get_user_object_or_404
+from lib.mixins import (FormRequestMixin, UserScopedQuerysetMixin,
+                        get_user_object_or_404)
 from lib.util import (UnsafeURLError, favicon_img_url, get_pagination_range,
                       parse_title_from_url)
 from tag.models import Tag, TagBookmark

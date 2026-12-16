@@ -1,7 +1,7 @@
 """Embed the site's MathJax renderer without relaxing lesson sandbox policies."""
 
-import re
 import gzip
+import re
 from functools import lru_cache
 from pathlib import Path
 

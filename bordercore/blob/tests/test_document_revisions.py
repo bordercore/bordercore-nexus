@@ -5,17 +5,19 @@ from threading import Barrier
 from unittest.mock import Mock, patch
 
 import pytest
-from django.contrib.auth.models import User
-from django.core.exceptions import ValidationError
-from django.db import IntegrityError, close_old_connections, connection, transaction
-from django.urls import reverse
-from django.core.management import call_command, CommandError
 from rest_framework.test import APIClient
 
-from blob.document_revisions import (
-    RevisionConflict, document_edit, record_initial_revision,
-    restore_document_revision, update_document,
-)
+from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
+from django.core.management import CommandError, call_command
+from django.db import (IntegrityError, close_old_connections, connection,
+                       transaction)
+from django.urls import reverse
+
+from blob.document_revisions import (RevisionConflict, document_edit,
+                                     record_initial_revision,
+                                     restore_document_revision,
+                                     update_document)
 from blob.models import Blob, BlobRevision
 from tag.models import Tag
 

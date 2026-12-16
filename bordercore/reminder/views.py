@@ -8,13 +8,12 @@ require authentication and automatically filter to the current user's reminders.
 from datetime import datetime
 from typing import Any, cast
 
+from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
-from rest_framework.request import Request
-
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import dateformat, timezone

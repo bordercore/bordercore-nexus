@@ -9,6 +9,7 @@ import boto3
 import pytest
 from faker import Factory as FakerFactory
 from PIL import Image
+
 from django.core.cache import cache
 from django.test import override_settings
 
@@ -20,8 +21,8 @@ from django.db.models import F
 
 from blob.models import Blob, BlobToObject, RecentlyViewedBlob
 from blob.services import add_related_object
-from collection.models import Collection
 from blob.tests.factories import BlobFactory
+from collection.models import Collection
 from drill.tests.factories import QuestionFactory
 from lib.exceptions import (NodeNotFoundError, ObjectAlreadyRelatedError,
                             RelatedObjectNotFoundError,

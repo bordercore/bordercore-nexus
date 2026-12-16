@@ -15,12 +15,9 @@ from urllib.parse import unquote, urlparse
 
 import feedparser
 import requests
-from feed.models import Feed, FeedItem, UserFeedItemState
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-
-from lib.constants import FEED_USER_AGENT
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
@@ -31,6 +28,8 @@ from django.utils import timezone
 from django.views.generic.list import ListView
 
 from accounts.models import UserFeed
+from feed.models import Feed, FeedItem, UserFeedItemState
+from lib.constants import FEED_USER_AGENT
 from lib.decorators import validate_post_data
 
 log = logging.getLogger(f"bordercore.{__name__}")

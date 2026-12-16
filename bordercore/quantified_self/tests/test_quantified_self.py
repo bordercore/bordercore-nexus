@@ -6,14 +6,16 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import pytest
-from quantified_self import analytics, imports
-from quantified_self.models import AwakeningEvent, DataSource, SleepNight, WeightReading
-from quantified_self.services import normalize, save_record, serialize
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
+
+from quantified_self import analytics, imports
+from quantified_self.models import (AwakeningEvent, DataSource, SleepNight,
+                                    WeightReading)
+from quantified_self.services import normalize, save_record, serialize
 
 pytestmark = pytest.mark.django_db
 

@@ -5,11 +5,11 @@ from urllib.parse import quote
 import pytest
 import requests
 import responses
-from feed.models import Feed, UserFeedItemState
 
 from django import urls
 
 from accounts.tests.factories import UserFactory
+from feed.models import Feed, UserFeedItemState
 from feed.tests.factories import FeedFactory
 
 pytestmark = [pytest.mark.django_db]

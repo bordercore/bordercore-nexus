@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.forms import IntegerField, ModelMultipleChoiceField, TextInput, ValidationError
+from django.forms import (IntegerField, ModelMultipleChoiceField, TextInput,
+                          ValidationError)
 from django.http import HttpRequest
 
 from tag.models import Tag

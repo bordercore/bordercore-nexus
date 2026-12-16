@@ -2,17 +2,9 @@
 
 import pytest
 
-from blob.rag_eval import (
-    CaseResult,
-    DEFAULT_DATASET_PATH,
-    EvalCase,
-    EvalReport,
-    _first_expected_rank,
-    _passage_contains,
-    evaluate_notes_retrieval,
-    load_dataset,
-    score_case,
-)
+from blob.rag_eval import (DEFAULT_DATASET_PATH, CaseResult, EvalCase,
+                           EvalReport, _first_expected_rank, _passage_contains,
+                           evaluate_notes_retrieval, load_dataset, score_case)
 
 
 def _hit(uuid, score):

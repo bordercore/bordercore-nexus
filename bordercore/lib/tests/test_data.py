@@ -7,9 +7,9 @@ that for any given group of objects, the sort order forms a dense,
 duplicate values.
 """
 
-import django
 import pytest
 
+import django
 from django.apps import apps
 from django.db.models import Count, Max, Min
 

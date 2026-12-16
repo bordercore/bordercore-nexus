@@ -5,12 +5,8 @@ import pytest
 
 from django.http import QueryDict
 
-from search.services import (
-    _build_pagination_dict,
-    _filter_results,
-    _get_aggregations,
-    perform_search,
-)
+from search.services import (_build_pagination_dict, _filter_results,
+                             _get_aggregations, perform_search)
 
 pytestmark = [pytest.mark.django_db]
 

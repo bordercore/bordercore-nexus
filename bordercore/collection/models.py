@@ -30,7 +30,8 @@ if TYPE_CHECKING:
     from blob.models import Blob
     from bookmark.models import Bookmark
 
-from collection.services import delete_collection_thumbnail, publish_create_collection_thumbnail
+from collection.services import (delete_collection_thumbnail,
+                                 publish_create_collection_thumbnail)
 from lib.exceptions import DuplicateObjectError
 from lib.mixins import ElasticsearchMixin, SortOrderMixin, TimeStampedModel
 from tag.models import Tag

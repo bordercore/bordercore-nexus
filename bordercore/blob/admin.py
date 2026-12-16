@@ -5,14 +5,17 @@ admin interface, allowing administrators to manage blobs, blob templates, and
 metadata through the admin panel.
 """
 
-from django.contrib import admin
-from django.contrib.auth.models import User
-from django import forms
-from django.http import HttpRequest, HttpResponse
 from typing import Any, cast
 
+from django import forms
+from django.contrib import admin
+from django.contrib.auth.models import User
+from django.http import HttpRequest, HttpResponse
+
+from blob.document_revisions import (RevisionConflict, document_edit,
+                                     parse_expected_revision,
+                                     record_initial_revision)
 from blob.models import Blob, BlobTemplate, MetaData
-from blob.document_revisions import RevisionConflict, document_edit, parse_expected_revision, record_initial_revision
 
 
 class BlobAdminForm(forms.ModelForm):

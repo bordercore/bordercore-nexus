@@ -11,7 +11,8 @@ from django.contrib.auth.models import User
 from quantified_self import analytics, apple_health, imports
 from quantified_self.models import ImportBatch
 from quantified_self.services import KINDS, normalize, save_record, serialize
-from .test_apple_health import export, record, pressure
+
+from .test_apple_health import export, pressure, record
 
 
 @pytest.fixture

@@ -119,11 +119,11 @@ django_settings_module = "config.settings.dev"
 sections = ["FUTURE", "STDLIB", "THIRDPARTY", "DJANGO", "FIRSTPARTY", "LOCALFOLDER"]
 known_django = ["django"]
 known_first_party = [
-  "accounts", "api", "blob", "bookmark", "collection", "drill",
-  "fitness", "homepage", "lib", "metrics", "music", "node",
-  "reminder", "search", "quote", "tag", "todo"
+  "accounts", "api", "blob", "book", "bookmark", "collection", "drill",
+  "feed", "fitness", "habit", "homepage", "lib", "lumen", "metrics",
+  "music", "node", "quantified_self", "quote", "reminder", "search",
+  "tag", "todo", "visualize"
 ]
-virtual_env = "/home/jerrell/dev/django/env"
 
 [tool.mypy]
 ignore_missing_imports = true

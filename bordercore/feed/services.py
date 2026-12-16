@@ -2,17 +2,17 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from typing import TYPE_CHECKING
 
 import requests
+
 from django.conf import settings
 
-from lib.constants import (
-    FEED_DOMAIN_MIN_INTERVAL_SECONDS,
-    FEED_REDDIT_MAX_PER_RUN,
-    FEED_REDDIT_MIN_INTERVAL_SECONDS,
-)
+from lib.constants import (FEED_DOMAIN_MIN_INTERVAL_SECONDS,
+                           FEED_REDDIT_MAX_PER_RUN,
+                           FEED_REDDIT_MIN_INTERVAL_SECONDS)
 
 from .models import Feed, _is_reddit_url
 from .throttle import DomainThrottle

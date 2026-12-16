@@ -5,14 +5,13 @@ and search functionality using Django ORM and Elasticsearch.
 """
 from __future__ import annotations
 
+import base64
 import string
 import zipfile
 from datetime import timedelta
 from io import BytesIO
 from typing import Any, Iterable, Iterator, TypedDict, cast
 from urllib.parse import unquote
-
-import base64
 
 import humanize
 from elasticsearch import Elasticsearch
@@ -22,9 +21,10 @@ from mutagen.mp3 import MP3
 
 from django.conf import settings
 from django.contrib.auth.models import User
-from django.db import transaction
 from django.core.paginator import Page, Paginator
-from django.db.models import Avg, Count, FloatField, IntegerField, OuterRef, Q, QuerySet, Subquery, Sum
+from django.db import transaction
+from django.db.models import (Avg, Count, FloatField, IntegerField, OuterRef,
+                              Q, QuerySet, Subquery, Sum)
 from django.db.models.functions import Coalesce, TruncDate
 from django.urls import reverse
 from django.utils import timezone
@@ -34,7 +34,8 @@ from lib.time_utils import convert_seconds
 from lib.util import fetch_url_safely, get_elasticsearch_connection
 from tag.models import Tag
 
-from .models import Album, Artist, Listen, Playlist, PlaylistItem, Song, SongSource
+from .models import (Album, Artist, Listen, Playlist, PlaylistItem, Song,
+                     SongSource)
 
 SEARCH_LIMIT: int = 1000
 

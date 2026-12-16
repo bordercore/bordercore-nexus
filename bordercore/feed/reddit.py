@@ -13,25 +13,22 @@ import html
 import re
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 import requests
-from django.utils import timezone
 
-from lib.constants import (
-    FEED_FETCH_MAX_RETRIES,
-    FEED_USER_AGENT,
-    REDDIT_LISTING_LIMIT,
-    REDDIT_OAUTH_API_BASE,
-    REDDIT_OAUTH_TOKEN_URL,
-)
+from django.utils import timezone
 
 # Imported at module level (not method level) because this module is itself
 # imported lazily by feed.models, so feed.models is fully initialized by the
 # time this runs — no circular-import risk in this direction.
-from feed.models import FeedItem, RETRYABLE_STATUS, _retry_delay
+from feed.models import RETRYABLE_STATUS, FeedItem, _retry_delay
+from lib.constants import (FEED_FETCH_MAX_RETRIES, FEED_USER_AGENT,
+                           REDDIT_LISTING_LIMIT, REDDIT_OAUTH_API_BASE,
+                           REDDIT_OAUTH_TOKEN_URL)
 
 if TYPE_CHECKING:
     from feed.models import Feed

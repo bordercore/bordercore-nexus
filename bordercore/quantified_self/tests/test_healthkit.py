@@ -2,12 +2,15 @@
 from uuid import uuid4
 
 import pytest
-from django.contrib.auth.models import User
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from django.contrib.auth.models import User
+
 from quantified_self import apple_health, healthkit
-from quantified_self.models import ImportBatch, WeightReading, StepReading, BloodPressureReading
+from quantified_self.models import (BloodPressureReading, ImportBatch,
+                                    StepReading, WeightReading)
+
 from .test_apple_health import export, pressure, record
 from .test_sleep import apple_sleep
 

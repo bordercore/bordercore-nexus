@@ -73,8 +73,8 @@ class NodeListPage(Page):
         """
         Find the recent items in the modal
         """
-        from selenium.webdriver.support.wait import WebDriverWait
         from selenium.webdriver.support import expected_conditions as EC
+        from selenium.webdriver.support.wait import WebDriverWait
 
         # Wait for modal to be visible first
         wait = WebDriverWait(self.browser, timeout=10)

@@ -250,8 +250,8 @@ def test_partial_post_preserves_stored_months_when_input_absent():
 
 @pytest.mark.parametrize("enabled", [True, False])
 def test_ios_notification_preference_round_trip(enabled):
-    from api.serializers import ReminderSerializer
     from accounts.tests.factories import UserFactory
+    from api.serializers import ReminderSerializer
 
     data = {**_base_form_data(), "ios_notification": str(enabled).lower()}
     form = ReminderForm(data=data, instance=Reminder(user=UserFactory()))

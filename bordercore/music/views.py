@@ -42,23 +42,25 @@ from django.views.generic.edit import (CreateView, DeleteView, ModelFormMixin,
 from django.views.generic.list import ListView
 
 from lib.decorators import validate_post_data
-from lib.mixins import FormRequestMixin, UserScopedQuerysetMixin, get_user_object_or_404
+from lib.mixins import (FormRequestMixin, UserScopedQuerysetMixin,
+                        get_user_object_or_404)
 from lib.time_utils import convert_seconds
 from lib.util import UnsafeURLError
 from music.services import (create_album_from_zipfile, get_id3_info,
                             get_song_tags, list_artist_image_keys,
-                            scan_zipfile, upload_album_artwork,
-                            upload_artist_image, upload_artist_image_from_url)
+                            scan_zipfile)
 from music.services import search as search_service
+from music.services import (upload_album_artwork, upload_artist_image,
+                            upload_artist_image_from_url)
 
 from .forms import AlbumForm, PlaylistForm, SongForm
 from .models import Album, Artist, Playlist, PlaylistItem, Song, SongSource
 from .services import (get_albums_by_letter, get_artist_counts,
                        get_dashboard_stats, get_library_counts,
-                       get_playlist_counts, get_playlist_songs,
-                       get_unique_album_letters, search_library)
+                       get_playlist_counts, get_playlist_songs)
 from .services import get_recent_albums as get_recent_albums_service
-from .services import get_unique_artist_letters
+from .services import (get_unique_album_letters, get_unique_artist_letters,
+                       search_library)
 
 SEARCH_RESULTS_LIMIT = 20
 

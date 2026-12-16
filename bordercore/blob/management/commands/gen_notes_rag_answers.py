@@ -10,9 +10,10 @@ otherwise. Writes a DRAFT file; never overwrites the curated dataset.
 import json
 from pathlib import Path
 
+from openai import OpenAI
+
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
-from openai import OpenAI
 
 from blob.rag_eval import DEFAULT_DATASET_PATH, load_dataset
 from lib.util import get_elasticsearch_connection

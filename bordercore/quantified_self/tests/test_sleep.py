@@ -2,13 +2,15 @@
 from datetime import date, datetime, timedelta
 
 import pytest
-from django.contrib.auth.models import User
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
+
+from django.contrib.auth.models import User
 
 from quantified_self import apple_health, sleep
 from quantified_self.models import ImportBatch, SleepInterval, SleepSession
 from quantified_self.services import save_record, source_for
+
 from .test_apple_health import export, record
 
 DAY = date(2026, 1, 10)

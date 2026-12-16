@@ -10,8 +10,6 @@ import json
 import uuid
 from typing import Any
 
-from feed.models import Feed
-
 from django.contrib.auth.models import User
 from django.contrib.auth.signals import user_logged_in
 from django.contrib.postgres.fields import ArrayField
@@ -25,6 +23,7 @@ from accounts.themes import DEFAULT_THEME, get_theme_choices
 from blob.models import Blob
 from collection.models import Collection
 from drill.models import INTERVALS_DEFAULT
+from feed.models import Feed
 from lib.mixins import SortOrderMixin
 from tag.models import Tag
 

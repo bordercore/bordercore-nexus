@@ -18,8 +18,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from .models import (AwakeningEvent, BloodPressureReading, DataSource,
-                     HeartRateVariabilityReading, ImportBatch, RestingHeartRateReading,
-                     SleepNight, StepReading, WeightReading)
+                     HeartRateVariabilityReading, ImportBatch,
+                     RestingHeartRateReading, SleepNight, StepReading,
+                     WeightReading)
 
 ZONE = "America/New_York"
 CARDIAC_MODELS: dict[str, type[RestingHeartRateReading] | type[HeartRateVariabilityReading]] = {

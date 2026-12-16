@@ -39,7 +39,8 @@ from bookmark.models import Bookmark
 from drill.forms import QuestionForm
 from drill.services import rephrase_question
 from lib.decorators import validate_post_data
-from lib.mixins import FormRequestMixin, UserScopedQuerysetMixin, get_user_object_or_404
+from lib.mixins import (FormRequestMixin, UserScopedQuerysetMixin,
+                        get_user_object_or_404)
 from lib.util import parse_title_from_url
 from tag.models import Tag
 

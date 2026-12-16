@@ -4,10 +4,10 @@ import signal
 from threading import Event
 from typing import Any
 
-from lumen.services import claim_job, run_job
-
 from django.core.management.base import BaseCommand, CommandParser
 from django.db import close_old_connections
+
+from lumen.services import claim_job, run_job
 
 
 class Command(BaseCommand):

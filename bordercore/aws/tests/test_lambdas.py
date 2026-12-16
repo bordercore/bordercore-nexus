@@ -6,14 +6,12 @@ os.environ["EFS_DIR"] = "/mnt/efs"
 import pytest
 from PIL import Image
 
-from bordercore.aws.create_thumbnail.create_thumbnail_lambda import (extract_uuid,
-                                                                    get_cover_filename)
+from bordercore.aws.create_thumbnail.create_thumbnail_lambda import (
+    extract_uuid, get_cover_filename)
+
 try:
     from bordercore.aws.create_thumbnail.lib.thumbnails import (
-        create_thumbnail,
-        create_thumbnail_from_text,
-        render_text_thumbnail,
-    )
+        create_thumbnail, create_thumbnail_from_text, render_text_thumbnail)
     from bordercore.aws.create_thumbnail.lib.util import is_text
     HAS_THUMBNAIL_LIB = True
 except ModuleNotFoundError:

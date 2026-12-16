@@ -11,7 +11,8 @@ import re
 from typing import Any, cast
 from urllib.parse import unquote
 
-from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.decorators import (api_view, parser_classes,
+                                       permission_classes)
 from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request

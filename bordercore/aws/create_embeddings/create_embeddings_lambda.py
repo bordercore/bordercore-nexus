@@ -13,7 +13,8 @@ from uuid import UUID
 
 import requests
 
-from lib.embeddings import build_blob_embedding_text, build_note_chunks, len_safe_get_embedding
+from lib.embeddings import (build_blob_embedding_text, build_note_chunks,
+                            len_safe_get_embedding)
 
 logging.getLogger().setLevel(logging.INFO)
 log = logging.getLogger(__name__)

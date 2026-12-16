@@ -10,15 +10,14 @@ from __future__ import annotations
 import datetime
 import hashlib
 import itertools
-import logging
 import json
+import logging
 import os
 import re
 import types
 import urllib.request
 from collections import defaultdict
 from pathlib import Path
-
 from typing import Any, Generator, Iterable, Literal, cast
 from urllib.parse import ParseResult, urlparse
 
@@ -45,8 +44,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.files import File
 from django.core.files.temp import NamedTemporaryFile
-from django.db.models import (Count, IntegerField, OuterRef, Q, Subquery,
-                              Value)
+from django.db.models import Count, IntegerField, OuterRef, Q, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.http import HttpRequest
 from django.urls import reverse
@@ -402,7 +400,8 @@ def get_notes_landing_data(user: User) -> dict[str, Any]:
     cards, dense rows and pinned items. Importance is left as the raw
     integer (the frontend maps 1–10 → 0–5 dots).
     """
-    from accounts.models import UserNote  # noqa: WPS433 (avoid app-load circular)
+    from accounts.models import \
+        UserNote  # noqa: WPS433 (avoid app-load circular)
 
     note_qs = (
         Blob.objects

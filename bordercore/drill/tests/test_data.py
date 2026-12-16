@@ -6,10 +6,10 @@ storage systems for question records. These tests ensure that question data rema
 between the database and the Elasticsearch index.
 """
 
-import django
 import pytest
 from elasticsearch.helpers import scan
 
+import django
 from django.conf import settings
 
 from drill.models import Question

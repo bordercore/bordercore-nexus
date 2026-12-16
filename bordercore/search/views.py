@@ -28,7 +28,8 @@ from .api import (search_music, search_names, search_names_es,
                   search_tags_and_names, search_tags_es)
 from .helpers import (get_creators, get_doctype, get_doctypes_from_request,
                       get_link, get_name, is_cached, sort_results)
-from .services import build_base_query, execute_search, get_cover_url, perform_search
+from .services import (build_base_query, execute_search, get_cover_url,
+                       perform_search)
 
 # Re-export helpers and API functions so existing imports keep working.
 __all__ = [

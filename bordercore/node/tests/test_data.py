@@ -6,8 +6,9 @@ referenced within the `layout` field of `Node` objects correspond to actual rows
 in their respective database tables (`Blob` for notes, `Collection` for collections).
 """
 
-import django
 import pytest
+
+import django
 
 from blob.models import Blob
 from collection.models import Collection

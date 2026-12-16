@@ -2,11 +2,12 @@ from datetime import timedelta
 
 import pytest
 from faker import Factory as FakerFactory
-from feed.tests.factories import FeedFactory
 
 from django import urls
 from django.conf import settings
 from django.utils import timezone
+
+from feed.tests.factories import FeedFactory
 
 pytestmark = [pytest.mark.django_db]
 

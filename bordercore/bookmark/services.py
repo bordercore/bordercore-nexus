@@ -15,7 +15,8 @@ from django.db import transaction
 from django.urls import reverse
 
 from bookmark.models import Bookmark
-from lib.aws import lambda_invoke_async, s3_delete_object, s3_put_object, sns_publish
+from lib.aws import (lambda_invoke_async, s3_delete_object, s3_put_object,
+                     sns_publish)
 from lib.constants import S3_CACHE_MAX_AGE_SECONDS
 from tag.models import Tag, TagBookmark
 

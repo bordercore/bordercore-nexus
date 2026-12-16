@@ -15,7 +15,8 @@ from drill.models import Question
 
 from . import generation
 from .generation import UserError
-from .models import ACTIVE_STATUSES, GenerationJob, LessonVersion, LumenPreferences
+from .models import (ACTIVE_STATUSES, GenerationJob, LessonVersion,
+                     LumenPreferences)
 
 log = logging.getLogger(__name__)
 # Transaction-scoped PostgreSQL advisory lock serializes the small global queue.

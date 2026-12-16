@@ -1,12 +1,13 @@
 import pytest
+
 from django.db import transaction
 from django.http import Http404
 from django.test import TestCase
 
+from accounts.tests.factories import UserFactory
 from lib.mixins import get_user_object_or_404
 from todo.models import Todo
 from todo.tests.factories import TodoFactory
-from accounts.tests.factories import UserFactory
 
 pytestmark = [pytest.mark.django_db]
 

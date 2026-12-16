@@ -58,6 +58,7 @@ class _NullChannelLayer:
 
 
 from channels.layers import channel_layers as _channel_layer_manager
+
 _channel_layer_manager.backends["default"] = _NullChannelLayer()
 
 

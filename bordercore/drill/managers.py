@@ -14,7 +14,8 @@ from typing import Any
 from django.apps import apps
 from django.contrib.auth.models import User
 from django.db import models
-from django.db.models import Count, DateTimeField, ExpressionWrapper, F, Max, Min, Q
+from django.db.models import (Count, DateTimeField, ExpressionWrapper, F, Max,
+                              Min, Q)
 from django.db.models.functions import TruncDate, TruncWeek
 from django.urls import reverse
 from django.utils import timezone

@@ -20,12 +20,11 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.db import transaction
-
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
-from django.utils.html import format_html
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.html import format_html
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, FormMixin
 from django.views.generic.list import ListView
@@ -33,7 +32,8 @@ from django.views.generic.list import ListView
 from blob.models import Blob, RecentlyViewedBlob
 from collection.models import Collection
 from lib.decorators import validate_post_data
-from lib.mixins import FormRequestMixin, UserScopedQuerysetMixin, get_user_object_or_404
+from lib.mixins import (FormRequestMixin, UserScopedQuerysetMixin,
+                        get_user_object_or_404)
 from node.forms import NodeForm
 from quote.models import Quote
 from todo.models import Todo

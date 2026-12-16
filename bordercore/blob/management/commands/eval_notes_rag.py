@@ -10,11 +10,8 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
-from blob.rag_eval import (
-    DEFAULT_DATASET_PATH,
-    evaluate_notes_retrieval,
-    load_dataset,
-)
+from blob.rag_eval import (DEFAULT_DATASET_PATH, evaluate_notes_retrieval,
+                           load_dataset)
 
 
 class Command(BaseCommand):

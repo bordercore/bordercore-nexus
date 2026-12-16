@@ -1,6 +1,7 @@
 import json
 
 import pytest
+
 from django.test import RequestFactory
 
 from book.tests.factories import AuthorFactory, BookFactory

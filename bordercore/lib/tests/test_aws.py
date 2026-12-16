@@ -2,28 +2,21 @@
 
 import json
 from io import BytesIO
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import boto3
 import pytest
+
 try:
     from moto import mock_aws
 except (ModuleNotFoundError, NameError):
     # Don't worry if these imports don't exist in production
     pass
 
-from lib.aws import (
-    lambda_invoke_async,
-    lambda_invoke_sync,
-    s3_copy_object,
-    s3_delete_object,
-    s3_delete_objects_by_prefix,
-    s3_list_objects,
-    s3_put_object,
-    s3_update_metadata,
-    s3_upload_fileobj,
-    sns_publish,
-)
+from lib.aws import (lambda_invoke_async, lambda_invoke_sync, s3_copy_object,
+                     s3_delete_object, s3_delete_objects_by_prefix,
+                     s3_list_objects, s3_put_object, s3_update_metadata,
+                     s3_upload_fileobj, sns_publish)
 
 BUCKET = "test-aws-helpers-bucket"
 

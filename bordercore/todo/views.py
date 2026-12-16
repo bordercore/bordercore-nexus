@@ -15,6 +15,7 @@ from typing import Any, Iterable, cast
 
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
+from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -22,14 +23,12 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.db.models.query import QuerySet
-from rest_framework.request import Request
 from django.shortcuts import get_object_or_404
-
-from lib.mixins import get_user_object_or_404
 from django.utils import dateformat, timezone
 from django.views.generic.list import ListView
 
 from lib.decorators import validate_post_data
+from lib.mixins import get_user_object_or_404
 from lib.util import get_field
 from tag.models import Tag, TagTodo
 from todo.models import Todo

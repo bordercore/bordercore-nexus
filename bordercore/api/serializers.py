@@ -8,19 +8,20 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
-from feed.models import Feed, FeedItem
 from rest_framework import serializers
 
-from django.db import transaction
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.uploadedfile import UploadedFile
+from django.db import transaction
 
 from accounts.models import User
+from blob.document_revisions import (document_edit, parse_expected_revision,
+                                     record_initial_revision)
 from blob.models import ILLEGAL_FILENAMES, Blob
-from blob.document_revisions import document_edit, parse_expected_revision, record_initial_revision
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question
+from feed.models import Feed, FeedItem
 from fitness.models import Exercise
 from music.models import Album, Playlist, PlaylistItem, Song, SongSource
 from node.models import Node

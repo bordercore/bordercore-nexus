@@ -1,6 +1,6 @@
-import pytest
-
 from datetime import date, timedelta
+
+import pytest
 
 from habit.models import HabitLog, HabitNote
 from habit.tests.factories import HabitFactory

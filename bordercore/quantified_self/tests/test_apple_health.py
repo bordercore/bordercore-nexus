@@ -8,15 +8,17 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
-from quantified_self import apple_health
-from quantified_self.models import BloodPressureReading, ImportBatch, WeightReading
-from quantified_self.services import save_record
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connections
+
+from quantified_self import apple_health
+from quantified_self.models import (BloodPressureReading, ImportBatch,
+                                    WeightReading)
+from quantified_self.services import save_record
 
 
 def record(kind="BodyMass", value="180", unit="lb", source="Scale", stamp="2025-01-10 08:00:00 -0400", **extra):

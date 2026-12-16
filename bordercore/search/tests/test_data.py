@@ -4,9 +4,9 @@ Data integrity tests for RecentSearch model.
 Tests that verify database constraints and business rules are properly maintained.
 """
 
-import django
 import pytest
 
+import django
 from django.contrib.auth.models import User
 from django.db.models import Count, Max, Min
 

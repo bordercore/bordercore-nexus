@@ -4,12 +4,13 @@ import hashlib
 from unittest.mock import Mock
 
 import pytest
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APIClient
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
-from rest_framework.authtoken.models import Token
-from rest_framework.test import APIClient
 
 from api.serializers import BlobSha1sumSerializer
 from blob.models import Blob

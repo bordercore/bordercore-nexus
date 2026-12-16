@@ -11,7 +11,7 @@ import requests
 
 from django.core.cache import cache
 
-from .prompts import SYSTEM, ACCURACY_SYSTEM
+from .prompts import ACCURACY_SYSTEM, SYSTEM
 from .themes import DEFAULT_STYLE, style_prompt
 
 

@@ -1,7 +1,8 @@
 try:
+    import time
+
     from selenium.webdriver.common.by import By
     from selenium.webdriver.support.ui import Select
-    import time
 except ModuleNotFoundError:
     # Don't worry if this import doesn't exist in production
     pass

@@ -11,8 +11,8 @@ from django.db.transaction import atomic
 from django.template.defaultfilters import pluralize
 
 from accounts.models import DrillTag, UserProfile, UserTag
-from blob.models import Blob
 from blob.document_revisions import document_edit
+from blob.models import Blob
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question

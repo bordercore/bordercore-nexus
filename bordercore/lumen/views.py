@@ -22,9 +22,10 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_GET
 
 from . import generation, services
-from .models import ACTIVE_STATUSES, GenerationJob, LessonVersion, LumenPreferences
-from .themes import themed_html
 from .math import with_math
+from .models import (ACTIVE_STATUSES, GenerationJob, LessonVersion,
+                     LumenPreferences)
+from .themes import themed_html
 
 LESSON_EMBED = (Path(__file__).parent / "lesson-embed.html").read_text()
 

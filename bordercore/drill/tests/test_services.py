@@ -5,6 +5,7 @@ import json
 from unittest.mock import MagicMock, patch
 
 import pytest
+
 from django import urls
 
 from accounts.tests.factories import UserFactory

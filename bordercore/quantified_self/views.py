@@ -19,10 +19,11 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.csrf import ensure_csrf_cookie
 
-from . import analytics, apple_health, healthkit, import_progress, imports, sleep, steps
+from . import (analytics, apple_health, healthkit, import_progress, imports,
+               sleep, steps)
 from .models import ImportBatch, SleepNight
-from .services import (KINDS, ZONE, delete_record, fail, lock_user, normalize, parse_date,
-                       save_record, serialize, set_excluded)
+from .services import (KINDS, ZONE, delete_record, fail, lock_user, normalize,
+                       parse_date, save_record, serialize, set_excluded)
 
 logger = logging.getLogger(f"bordercore.{__name__}")
 

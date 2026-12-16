@@ -6,15 +6,15 @@ including test results, coverage reports, and other periodic measurements.
 import json
 from typing import Any, cast
 
-from django.contrib.auth.mixins import (LoginRequiredMixin,
-                                        UserPassesTestMixin)
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.views.generic.list import ListView
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
 
 from .models import Metric
 from .services import parse_pytest_output, safe_float

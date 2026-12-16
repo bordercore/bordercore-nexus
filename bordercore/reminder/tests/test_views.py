@@ -1,12 +1,12 @@
 """Unit tests for reminder views."""
 
 import pytest
+
 from django.urls import reverse
 
+from accounts.tests.factories import UserFactory
 from reminder.models import Reminder
 from reminder.tests.factories import ReminderFactory
-
-from accounts.tests.factories import UserFactory
 
 pytestmark = [pytest.mark.django_db]
 

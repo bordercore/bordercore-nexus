@@ -1,7 +1,6 @@
 """Tests for metrics.services.parse_pytest_output."""
 from metrics.services import parse_pytest_output
 
-
 SAMPLE = """============================= test session starts ==============================
 platform linux -- Python 3.13.7, pytest-9.0.3, pluggy-1.6.0
 rootdir: /var/www/django/bordercore

@@ -6,18 +6,18 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
-from lumen.generation import UserError, canonical_uuid
-from lumen.models import LessonVersion, LumenPreferences
-from lumen.services import validate_preferences
-from lumen.themes import DEFAULT_STYLE, STYLES
-
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError, CommandParser
+from django.core.management.base import (BaseCommand, CommandError,
+                                         CommandParser)
 from django.db import transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
 from drill.models import Question
+from lumen.generation import UserError, canonical_uuid
+from lumen.models import LessonVersion, LumenPreferences
+from lumen.services import validate_preferences
+from lumen.themes import DEFAULT_STYLE, STYLES
 
 
 class Command(BaseCommand):

@@ -3,14 +3,9 @@
 import json
 
 import pytest
-from lumen import generation, services
-from lumen.models import GenerationJob, LessonVersion
-from lumen.tests.test_lumen import PAYLOAD
-from selenium.common.exceptions import (
-    NoSuchFrameException,
-    NoSuchWindowException,
-    StaleElementReferenceException,
-)
+from selenium.common.exceptions import (NoSuchFrameException,
+                                        NoSuchWindowException,
+                                        StaleElementReferenceException)
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -18,6 +13,9 @@ from django.urls import reverse
 
 from accounts.tests.factories import UserFactory
 from drill.tests.factories import QuestionFactory
+from lumen import generation, services
+from lumen.models import GenerationJob, LessonVersion
+from lumen.tests.test_lumen import PAYLOAD
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.functional]
 

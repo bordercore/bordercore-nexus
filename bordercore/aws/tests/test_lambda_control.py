@@ -3,12 +3,11 @@
 Run directly with Python, avoiding the application's production-backed settings.
 """
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
 import unittest
-
+from pathlib import Path
 
 AWS_ROOT = Path(__file__).resolve().parents[1]
 DIGEST = "sha256:" + "a" * 64

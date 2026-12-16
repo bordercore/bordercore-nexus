@@ -2,7 +2,8 @@ from datetime import timedelta
 
 import pytest
 
-from fitness.models import Exercise, ExerciseUser, Muscle, MuscleGroup, Data, Workout
+from fitness.models import (Data, Exercise, ExerciseUser, Muscle, MuscleGroup,
+                            Workout)
 
 
 @pytest.fixture

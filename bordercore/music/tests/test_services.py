@@ -10,12 +10,8 @@ from PIL import Image
 from django.utils import timezone
 
 from music.models import Listen
-from music.services import (
-    get_dashboard_stats,
-    get_id3_info,
-    get_recent_albums,
-    get_unique_artist_letters,
-)
+from music.services import (get_dashboard_stats, get_id3_info,
+                            get_recent_albums, get_unique_artist_letters)
 from music.tests.factories import AlbumFactory, ArtistFactory, SongFactory
 from tag.tests.factories import TagFactory
 

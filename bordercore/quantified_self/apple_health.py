@@ -2,13 +2,14 @@
 import hashlib
 import json
 from collections import defaultdict
-from datetime import datetime, timezone as dt_timezone
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from datetime import datetime
+from datetime import timezone as dt_timezone
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from time import monotonic
 from typing import Any, BinaryIO
 from zipfile import BadZipFile, ZipFile
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from zlib import error as ZlibError
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from lxml import etree
 
@@ -16,10 +17,11 @@ from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
 
-from .models import ImportBatch, SleepInterval, SleepSession
-from .sleep import morning_date, normalize_interval
 from .import_progress import Progress
-from .services import CARDIAC_UNITS, KINDS, LB_KG, ZONE, fail, lock_user, normalize, source_for
+from .models import ImportBatch, SleepInterval, SleepSession
+from .services import (CARDIAC_UNITS, KINDS, LB_KG, ZONE, fail, lock_user,
+                       normalize, source_for)
+from .sleep import morning_date, normalize_interval
 
 MAX_ZIP_BYTES = 512 * 1024 * 1024
 MAX_XML_BYTES = 4 * 1024 * 1024 * 1024

@@ -1,6 +1,6 @@
-import pytest
-
 from datetime import date, timedelta
+
+import pytest
 
 from django.db import IntegrityError
 

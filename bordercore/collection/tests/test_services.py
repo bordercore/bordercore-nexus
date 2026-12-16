@@ -3,7 +3,7 @@ from unittest.mock import patch
 import pytest
 
 from collection.services import (delete_collection_thumbnail,
-                                  publish_create_collection_thumbnail)
+                                 publish_create_collection_thumbnail)
 
 pytestmark = [pytest.mark.django_db]
 

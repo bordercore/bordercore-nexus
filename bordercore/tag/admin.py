@@ -1,9 +1,11 @@
 """Django admin configuration for the Tag app."""
 
-from django.contrib import admin
 from typing import Any
 
+from django.contrib import admin
+
 from tag.models import Tag, TagAlias
+
 
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):

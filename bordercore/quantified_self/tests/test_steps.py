@@ -4,11 +4,13 @@ from datetime import date
 import pytest
 from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
+
 from django.contrib.auth.models import User
 
 from quantified_self import apple_health, imports, steps
 from quantified_self.models import ImportBatch, StepReading
 from quantified_self.services import normalize, save_record
+
 from .test_apple_health import export, record
 
 

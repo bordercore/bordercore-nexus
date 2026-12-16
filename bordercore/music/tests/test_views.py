@@ -763,6 +763,7 @@ def test_music_artist_detail_song_play_stats(authenticated_client, song_source):
 
 def test_music_list_passes_dashboard_stats(authenticated_client):
     from django.urls import reverse
+
     from music.tests.factories import SongFactory
 
     user, client = authenticated_client()
@@ -774,7 +775,9 @@ def test_music_list_passes_dashboard_stats(authenticated_client):
 
 def test_music_list_playlists_have_type_and_parameters(authenticated_client):
     import json
+
     from django.urls import reverse
+
     from music.tests.factories import PlaylistFactory, SongFactory
 
     user, client = authenticated_client()

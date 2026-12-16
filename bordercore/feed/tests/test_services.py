@@ -159,10 +159,8 @@ def test_single_uuid_bypasses_rotation(authenticated_client, monkeypatch):
 
 def test_default_throttle_uses_reddit_override(authenticated_client, feed):
     """When no throttle is injected, the reddit interval override is wired in."""
-    from lib.constants import (
-        FEED_DOMAIN_MIN_INTERVAL_SECONDS,
-        FEED_REDDIT_MIN_INTERVAL_SECONDS,
-    )
+    from lib.constants import (FEED_DOMAIN_MIN_INTERVAL_SECONDS,
+                               FEED_REDDIT_MIN_INTERVAL_SECONDS)
 
     authenticated_client()
     with patch("feed.services.DomainThrottle") as MockThrottle, \

@@ -18,6 +18,7 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.models import User
 from django.contrib.auth.views import PasswordChangeView
+from django.contrib.sessions.models import Session
 from django.core.files.uploadedfile import UploadedFile
 from django.forms import BaseModelForm
 from django.http import (HttpRequest, HttpResponse, HttpResponseRedirect,
@@ -28,8 +29,6 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_http_methods
 from django.views.generic.edit import UpdateView
-
-from django.contrib.sessions.models import Session
 
 from accounts.forms import UserProfileForm
 from accounts.models import UserNote, UserProfile, UserSession

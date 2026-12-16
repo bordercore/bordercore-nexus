@@ -6,7 +6,8 @@ from django.utils import timezone
 
 from accounts.tests.factories import UserFactory
 from habit.models import HabitLog, HabitNote
-from habit.services import add_habit_note, get_habit_detail, get_habit_list, serialize_note
+from habit.services import (add_habit_note, get_habit_detail, get_habit_list,
+                            serialize_note)
 from habit.tests.factories import HabitFactory
 from habit.tests.utils import set_note_clock_time, set_note_created
 

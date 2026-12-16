@@ -12,7 +12,6 @@ Tests marked ``pytest.mark.wumpus`` additionally require local filesystem access
 the blob storage directory.
 """
 
-import django
 import logging
 import re
 from collections import defaultdict
@@ -24,10 +23,11 @@ import boto3
 import pytest
 from elasticsearch.helpers import scan
 
+import django
 from django.conf import settings
 from django.db.models import Q
 
-from blob.models import Blob, ILLEGAL_FILENAMES, MetaData
+from blob.models import ILLEGAL_FILENAMES, Blob, MetaData
 from drill.models import Question
 from lib.util import (get_elasticsearch_connection, get_missing_blob_ids,
                       is_image)

@@ -1,13 +1,9 @@
 import pytest
 
 from tag.models import TagAlias
-from tag.services import (
-    find_related_tags,
-    get_additional_info,
-    get_tag_aliases,
-    get_tag_link,
-    search,
-)
+from tag.services import (find_related_tags, get_additional_info,
+                          get_tag_aliases, get_tag_link, search)
+
 pytestmark = [pytest.mark.django_db]
 
 
@@ -231,8 +227,8 @@ class TestFindRelatedTags:
 
 
 def test_get_alias_library_returns_all_aliases_for_user(authenticated_client, tag):
-    from tag.services import get_alias_library
     from tag.models import TagAlias
+    from tag.services import get_alias_library
 
     user, _ = authenticated_client()
     TagAlias.objects.create(name="alias-a", tag=tag[0], user=user)

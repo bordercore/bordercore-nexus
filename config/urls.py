@@ -1,4 +1,3 @@
-from book.views import BookListView
 from rest_framework import routers
 
 from django.conf import settings
@@ -8,15 +7,17 @@ from django.urls import include, path, re_path
 from api.views import (AlbumViewSet, BlobSha1sumViewSet, BlobViewSet,
                        BookmarkViewSet, CollectionViewSet, FeedItemViewSet,
                        FeedViewSet, FitnessViewSet, NodeViewSet,
-                       QuestionViewSet, QuoteViewSet, ReminderViewSet, SongSourceViewSet, SongViewSet, TagAliasViewSet,
+                       QuestionViewSet, QuoteViewSet, ReminderViewSet,
+                       SongSourceViewSet, SongViewSet, TagAliasViewSet,
                        TagNameViewSet, TagViewSet, TodoViewSet)
+from book.views import BookListView
 from bordercore.api.views import PlaylistItemViewSet, PlaylistViewSet
-from config.token_auth import TokenLoginView
 from collection.views import get_images
+from config.token_auth import TokenLoginView
 from homepage.views import robots_txt
-from quantified_self.views import ingest_awakening
 from lib.services import extract_text, site_stats, whoami
 from music.views import mark_song_as_listened_to
+from quantified_self.views import ingest_awakening
 from search.api import search_music
 
 admin.autodiscover()

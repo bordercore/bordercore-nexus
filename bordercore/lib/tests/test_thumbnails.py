@@ -2,12 +2,8 @@ import os
 
 from PIL import Image
 
-from lib.thumbnails import (
-    _get_font,
-    create_thumbnail,
-    create_thumbnail_from_text,
-    render_text_thumbnail,
-)
+from lib.thumbnails import (_get_font, create_thumbnail,
+                            create_thumbnail_from_text, render_text_thumbnail)
 
 
 class TestRenderTextThumbnail:

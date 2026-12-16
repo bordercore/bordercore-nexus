@@ -13,7 +13,6 @@ from rich.segment import Segment
 from rich.style import Style
 from rich.text import Text
 
-
 # Scrollbar characters
 TRACK_CHAR = "░"
 THUMB_CHAR = "█"

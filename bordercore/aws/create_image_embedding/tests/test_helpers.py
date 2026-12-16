@@ -12,8 +12,8 @@ _boto3_stub = ModuleType("boto3")
 sys.modules.setdefault("boto3", _boto3_stub)
 
 # Pre-import the submodules so @patch can resolve them as lib.<name> attributes.
-import lib.thumbnail_fetcher  # noqa: E402, F401
 import lib.elasticsearch_writer  # noqa: E402, F401
+import lib.thumbnail_fetcher  # noqa: E402, F401
 
 
 def _body(data):

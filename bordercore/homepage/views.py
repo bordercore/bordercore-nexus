@@ -9,13 +9,17 @@ and robots.txt.
 import json
 import logging
 from datetime import date
-from uuid import UUID
 from typing import cast
+from uuid import UUID
 
 from botocore.errorfactory import ClientError
 from elasticsearch.exceptions import ConnectionError
 from google.auth.exceptions import GoogleAuthError
 from googleapiclient.errors import HttpError
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.request import Request
+from rest_framework.response import Response
 
 from django.conf import settings
 from django.contrib import messages
@@ -27,11 +31,6 @@ from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.urls import reverse
 
-from rest_framework import status
-from rest_framework.decorators import api_view
-from rest_framework.request import Request
-from rest_framework.response import Response
-
 from accounts.themes import THEMES
 from blob.models import Blob
 from bookmark.models import Bookmark
@@ -39,10 +38,10 @@ from collection.models import Collection
 from drill.models import Question
 from fitness.models import Exercise
 from fitness.services import get_overdue_exercises
+from habit.models import Habit
 from lib.calendar_events import Calendar
 from lib.util import get_elasticsearch_connection
 from music.models import Song
-from habit.models import Habit
 from quote.models import Quote
 from reminder.models import Reminder
 from todo.models import Todo

@@ -4,6 +4,7 @@ from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
 from django.utils import timezone
 
 from accounts.tests.factories import UserFactory

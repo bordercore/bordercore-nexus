@@ -14,7 +14,8 @@ import logging
 import random
 import time
 import uuid
-from datetime import datetime, timezone as dt_timezone
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from typing import TYPE_CHECKING, Any, MutableMapping, TypedDict
 from urllib.parse import urlparse
 
@@ -30,12 +31,9 @@ from django.db import models, transaction
 from django.utils import timezone
 from django.utils.html import strip_tags
 
-from lib.constants import (
-    FEED_FETCH_BACKOFF_BASE_SECONDS,
-    FEED_FETCH_BACKOFF_CAP_SECONDS,
-    FEED_FETCH_MAX_RETRIES,
-    FEED_USER_AGENT,
-)
+from lib.constants import (FEED_FETCH_BACKOFF_BASE_SECONDS,
+                           FEED_FETCH_BACKOFF_CAP_SECONDS,
+                           FEED_FETCH_MAX_RETRIES, FEED_USER_AGENT)
 from lib.mixins import TimeStampedModel
 
 log: logging.Logger = logging.getLogger(f"bordercore.{__name__}")

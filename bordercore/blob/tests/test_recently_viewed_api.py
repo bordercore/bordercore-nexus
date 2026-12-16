@@ -1,8 +1,9 @@
 """Tests for the recently-viewed JSON API used by the live topbar dropdown."""
 
 import pytest
-from django.urls import reverse
 from rest_framework.test import APIClient
+
+from django.urls import reverse
 
 from accounts.tests.factories import UserFactory
 

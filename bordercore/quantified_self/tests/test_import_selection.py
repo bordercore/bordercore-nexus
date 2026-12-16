@@ -1,10 +1,13 @@
 """Selections and known Google Health copies must not create unwanted readings."""
 import pytest
-from django.contrib.auth.models import User
 from rest_framework.test import APIClient
 
+from django.contrib.auth.models import User
+
 from quantified_self import apple_health
-from quantified_self.models import DataSource, ImportBatch, SleepInterval, SleepSession, WeightReading
+from quantified_self.models import (DataSource, ImportBatch, SleepInterval,
+                                    SleepSession, WeightReading)
+
 from .test_apple_health import export, record
 from .test_sleep import apple_sleep, interval
 

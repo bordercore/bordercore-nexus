@@ -6,18 +6,20 @@ from unittest.mock import MagicMock, Mock, patch
 from urllib.parse import urlparse
 
 import pytest
-from django.conf import settings
 from faker import Factory as FakerFactory
 from instaloader.instaloader import Instaloader
+
+from django.conf import settings
 
 pytestmark = [pytest.mark.django_db]
 
 from blob.models import Blob
 from blob.services import (_build_notes_rag_messages,
                            _build_question_chat_messages,
-                           _openai_reasoning_effort, _rewrite_notes_search_query,
-                           chatbot, chatbot_followups,
-                           get_authors, get_blob_naturalsize, get_dashboard_blobs,
+                           _openai_reasoning_effort,
+                           _rewrite_notes_search_query, chatbot,
+                           chatbot_followups, get_authors,
+                           get_blob_naturalsize, get_dashboard_blobs,
                            get_recent_blobs, import_artstation,
                            import_instagram, import_newyorktimes, parse_date,
                            parse_shortcode)

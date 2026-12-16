@@ -8,7 +8,6 @@ from node.models import Node
 from node.tests.factories import NodeFactory
 from quote.tests.factories import QuoteFactory
 
-
 pytestmark = [pytest.mark.django_db]
 
 

@@ -17,7 +17,8 @@ from django.utils import timezone
 
 from bookmark.models import Bookmark
 from bookmark.preview import PREVIEW_ERRORS, fetch_link_preview, public_url
-from bookmark.services import publish_bookmark_screenshot, save_bookmark_with_tags
+from bookmark.services import (publish_bookmark_screenshot,
+                               save_bookmark_with_tags)
 from lib.mixins import get_user_object_or_404
 from lib.util import UnsafeURLError
 from node.models import Node, default_layout

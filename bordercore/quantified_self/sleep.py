@@ -1,6 +1,7 @@
 """Sleep duration and stages, kept separate from self-reported awakenings."""
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta, timezone as dt_timezone
+from datetime import date, datetime, timedelta
+from datetime import timezone as dt_timezone
 from statistics import mean
 from typing import Any, Iterable
 from zoneinfo import ZoneInfo

@@ -1,9 +1,9 @@
 import logging
-import requests
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+import requests
 import responses
 
 from django.db import IntegrityError

@@ -8,16 +8,11 @@ from django.test import RequestFactory
 from django.utils import timezone
 
 from fitness.models import Data
-from fitness.services import (
-    GROUP_TOKENS,
-    SPARKLINE_LIMIT,
-    _card_status,
-    _last_scheduled_day_before,
-    _recent_data_by_exercise,
-    get_fitness_card_summary,
-    get_fitness_summary,
-    get_inactive_card_details,
-)
+from fitness.services import (GROUP_TOKENS, SPARKLINE_LIMIT, _card_status,
+                              _last_scheduled_day_before,
+                              _recent_data_by_exercise,
+                              get_fitness_card_summary, get_fitness_summary,
+                              get_inactive_card_details)
 
 pytestmark = [pytest.mark.django_db]
 

@@ -6,35 +6,35 @@ such as fetching untagged bookmarks and pinned tags.
 """
 
 import logging
-
-from elasticsearch.exceptions import NotFoundError
-from feed.models import Feed, FeedItem
 from typing import cast
 
-from rest_framework.request import Request
+from elasticsearch.exceptions import NotFoundError
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
 from rest_framework.response import Response
 
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Count, OuterRef, Subquery
-from django.db.models import QuerySet
+from django.db.models import Count, OuterRef, QuerySet, Subquery
 from django.shortcuts import get_object_or_404
+
+from feed.models import Feed, FeedItem
 
 log = logging.getLogger(__name__)
 
 from accounts.models import UserFeed
-from lib.mixins import UserScopedQuerysetMixin
+from blob.document_revisions import (RevisionConflict, parse_expected_revision,
+                                     restore_document_revision)
 from blob.models import Blob
-from blob.document_revisions import RevisionConflict, parse_expected_revision, restore_document_revision
 from bookmark.models import Bookmark
 from collection.models import Collection
 from drill.models import Question
 from fitness.models import Data, Exercise, Workout
 from fitness.services import get_fitness_summary
+from lib.mixins import UserScopedQuerysetMixin
 from music.models import Album, Playlist, PlaylistItem, Song, SongSource
 from node.models import Node
 from quote.models import Quote
@@ -46,9 +46,10 @@ from .serializers import (AlbumSerializer, BlobSerializer,
                           BlobSha1sumSerializer, BookmarkSerializer,
                           CollectionSerializer, FeedItemSerializer,
                           FeedSerializer, FitnessExerciseSerializer,
-                          MobileBookmarkSerializer, NodeSerializer, PinnedTagSerializer,
-                          PlaylistItemSerializer, PlaylistSerializer,
-                          QuestionSerializer, QuoteSerializer, ReminderSerializer, SongSerializer,
+                          MobileBookmarkSerializer, NodeSerializer,
+                          PinnedTagSerializer, PlaylistItemSerializer,
+                          PlaylistSerializer, QuestionSerializer,
+                          QuoteSerializer, ReminderSerializer, SongSerializer,
                           SongSourceSerializer, TagAliasSerializer,
                           TagSerializer, TodoSerializer)
 

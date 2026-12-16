@@ -1,16 +1,10 @@
 import pytest
 import tiktoken
 
-from lib.embeddings import (
-    EMBEDDING_ENCODING,
-    NOTE_CHUNK_OVERLAP,
-    NOTE_CHUNK_TOKENS,
-    _window_tokens,
-    batched,
-    build_blob_embedding_text,
-    build_note_chunks,
-    chunk_text,
-)
+from lib.embeddings import (EMBEDDING_ENCODING, NOTE_CHUNK_OVERLAP,
+                            NOTE_CHUNK_TOKENS, _window_tokens, batched,
+                            build_blob_embedding_text, build_note_chunks,
+                            chunk_text)
 
 
 def test_batched():

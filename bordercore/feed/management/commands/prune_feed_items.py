@@ -31,10 +31,10 @@ from argparse import ArgumentParser
 from datetime import timedelta
 from typing import Any
 
-from feed.models import FeedItem
-
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
+
+from feed.models import FeedItem
 
 logger = logging.getLogger(__name__)
 
