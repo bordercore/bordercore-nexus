@@ -230,6 +230,36 @@ def test_verify_song_in_db_by_metadata(command_instance, test_song):
     assert result.first() == test_song
 
 
+def test_directory_preview_with_padded_title_and_artist_override(command_instance, test_song, tmp_path):
+    Song.objects.filter(pk=test_song.pk).update(title=" Curfew ")
+    track = tmp_path / "07. Curfew.mp3"
+    track.touch()
+    tags = {"title": [" Curfew "], "artist": ["Other Artist"]}
+    command_instance.music_dir = str(tmp_path / "library")
+    with patch.object(command_instance, "_get_id3_info", return_value=tags), \
+            patch.object(command_instance.stdout, "write") as output:
+        command_instance.handle(directory=str(tmp_path), artist="Test Artist", dry_run=True)
+    target = tmp_path / "library" / "t" / "Test Artist" / "Curfew.mp3"
+    assert any(f"Would move song to {target}" in call.args[0] for call in output.call_args_list)
+    assert track.exists() and not target.exists()
+
+
+def test_trimmed_title_preserves_exact_match_and_rejects_ambiguity(command_instance, test_song):
+    metadata = SongMetadata(artist="Test Artist", title="Test Song", album_name="Test Album")
+    Song.objects.create(title=" Test Song", artist=test_song.artist, source=test_song.source, user=test_song.user)
+    assert command_instance._verify_song_in_db(metadata, None, False).get() == test_song
+
+    Song.objects.filter(pk=test_song.pk).update(title="Test Song ")
+    with pytest.raises(MusicSyncError, match="Multiple songs"):
+        command_instance._verify_song_in_db(metadata, None, False)
+    assert command_instance._verify_song_in_db(metadata, None, True).get() == test_song
+    with pytest.raises(MusicSyncError, match="Song not found"):
+        command_instance._verify_song_in_db(metadata, str(uuid4()), True)
+    metadata.artist = "Other Artist"
+    with pytest.raises(MusicSyncError, match="Song not found"):
+        command_instance._verify_song_in_db(metadata, None, True)
+
+
 def test_verify_song_in_db_not_found(command_instance, test_song):
     with pytest.raises(MusicSyncError):
         command_instance._verify_song_in_db(SongMetadata(artist="Missing", title="Missing"), None, False)

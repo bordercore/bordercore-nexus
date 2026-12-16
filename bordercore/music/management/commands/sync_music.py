@@ -44,6 +44,7 @@ except ModuleNotFoundError:
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
+from django.db.models.functions import Trim
 from django.db.models.query import QuerySet
 from django.db.transaction import atomic
 
@@ -704,18 +705,24 @@ class Command(BaseCommand):
         Raises:
             MusicSyncError: If no song found or multiple songs match the criteria.
         """
-        if song_uuid:
-            song_qs = Song.objects.filter(uuid=song_uuid)
-        else:
-            song_qs = Song.objects.filter(
-                title=metadata.title,
-                artist__name=metadata.artist
-            )
-
+        candidates = Song.objects.all()
         if is_album_song and metadata.album_name:
-            song_qs = song_qs.filter(album__title=metadata.album_name)
+            candidates = candidates.filter(album__title=metadata.album_name)
+
+        if song_uuid:
+            song_qs = candidates.filter(uuid=song_uuid)
+        else:
+            candidates = candidates.filter(artist__name=metadata.artist)
+            song_qs = candidates.filter(title=metadata.title)
 
         count = song_qs.count()
+        if count == 0 and not song_uuid:
+            # Imported titles can retain spaces that _sanitize_tag strips from ID3.
+            # Prefer exact matches and keep the same artist and album constraints.
+            song_qs = candidates.alias(trimmed_title=Trim("title")).filter(
+                trimmed_title=metadata.title.strip()
+            )
+            count = song_qs.count()
         if count == 0:
             raise MusicSyncError(
                 f"Song not found in database: artist='{metadata.artist}', title='{metadata.title}'"
