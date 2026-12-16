@@ -15,8 +15,8 @@ except (ModuleNotFoundError, NameError):
 
 from lib.aws import (lambda_invoke_async, lambda_invoke_sync, s3_copy_object,
                      s3_delete_object, s3_delete_objects_by_prefix,
-                     s3_list_objects, s3_put_object, s3_update_metadata,
-                     s3_upload_fileobj, sns_publish)
+                     s3_list_objects, s3_put_object, s3_read_object,
+                     s3_update_metadata, s3_upload_fileobj, sns_publish)
 
 BUCKET = "test-aws-helpers-bucket"
 
@@ -62,6 +62,13 @@ def s3(aws_env):
 
 
 # ---- S3 upload / download / put ----
+
+def test_s3_read_object_rejects_oversized_files(s3):
+    s3.put_object(Bucket=BUCKET, Key="file.pdf", Body=b"12345")
+    assert s3_read_object(BUCKET, "file.pdf", max_bytes=5) == b"12345"
+    with pytest.raises(ValueError, match="exceeds the read limit"):
+        s3_read_object(BUCKET, "file.pdf", max_bytes=4)
+
 
 def test_s3_upload_fileobj(s3):
     """Test that s3_upload_fileobj uploads a file with content type and metadata."""

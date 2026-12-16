@@ -38,6 +38,16 @@ def _get_s3_resource() -> Any:
     return _s3_resource
 
 
+def s3_read_object(bucket: str, key: str, *, max_bytes: int) -> bytes:
+    """Read at most max_bytes plus one byte to detect oversized objects."""
+    response = _get_s3_client().get_object(Bucket=bucket, Key=key, Range=f"bytes=0-{max_bytes}")
+    with response["Body"] as body:
+        data: bytes = body.read(max_bytes + 1)
+    if len(data) > max_bytes:
+        raise ValueError("S3 object exceeds the read limit")
+    return data
+
+
 def s3_upload_fileobj(
     fileobj: Any,
     bucket: str,

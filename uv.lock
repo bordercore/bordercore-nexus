@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
@@ -222,6 +222,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary", "pool"] },
     { name = "pyasn1" },
     { name = "pygments" },
+    { name = "pymupdf" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-xdist" },
@@ -238,6 +239,8 @@ dependencies = [
     { name = "simplejson" },
     { name = "singledispatch" },
     { name = "sqlparse" },
+    { name = "tessdata" },
+    { name = "tessdata-fast-eng" },
     { name = "tiktoken" },
     { name = "trafilatura" },
     { name = "types-markdown" },
@@ -262,7 +265,6 @@ dev = [
     { name = "mypy" },
     { name = "nplusone" },
     { name = "pylint-django" },
-    { name = "pymupdf" },
     { name = "pytest-asyncio" },
     { name = "pytest-django" },
     { name = "pyvirtualdisplay" },
@@ -312,6 +314,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary", "pool"], specifier = "==3.2.9" },
     { name = "pyasn1", specifier = ">=0.6.4" },
     { name = "pygments", specifier = "==2.20.0" },
+    { name = "pymupdf", specifier = "==1.26.4" },
     { name = "pytest", specifier = "==9.0.3" },
     { name = "pytest-cov", specifier = "==6.2.1" },
     { name = "pytest-xdist", specifier = "==3.8.0" },
@@ -328,6 +331,8 @@ requires-dist = [
     { name = "simplejson", specifier = "==3.6.5" },
     { name = "singledispatch", specifier = "==3.4.0.3" },
     { name = "sqlparse", specifier = ">=0.6.0" },
+    { name = "tessdata", specifier = "==1.0.0" },
+    { name = "tessdata-fast-eng", specifier = "==1.0.0" },
     { name = "tiktoken", specifier = "==0.8.0" },
     { name = "trafilatura", specifier = "==1.12.1" },
     { name = "types-markdown", specifier = "==3.10.0.20251106" },
@@ -352,7 +357,6 @@ dev = [
     { name = "mypy", specifier = "==1.17.1" },
     { name = "nplusone", specifier = "==1.0.0" },
     { name = "pylint-django", specifier = "==2.8.0" },
-    { name = "pymupdf", specifier = "==1.26.4" },
     { name = "pytest-asyncio", specifier = "==1.3.0" },
     { name = "pytest-django", specifier = "==4.11.1" },
     { name = "pyvirtualdisplay", specifier = "==2.0" },
@@ -2968,6 +2972,27 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/47/c6/ee486fd809e357697ee8a44d3d69222b344920433d3b6666ccd9b374630c/tenacity-9.1.4.tar.gz", hash = "sha256:adb31d4c263f2bd041081ab33b498309a57c77f9acf2db65aadf0898179cf93a", size = 49413, upload-time = "2026-02-07T10:45:33.841Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d7/c1/eb8f9debc45d3b7918a32ab756658a0904732f75e555402972246b0b8e71/tenacity-9.1.4-py3-none-any.whl", hash = "sha256:6095a360c919085f28c6527de529e76a06ad89b23659fa881ae0649b867a9d55", size = 28926, upload-time = "2026-02-07T10:45:32.24Z" },
+]
+
+[[package]]
+name = "tessdata"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d1/6f/4e0f1abe1598e40f5fe99c71d84869cceecd59807cdcf83865f3e7f19c65/tessdata-1.0.0.tar.gz", hash = "sha256:4e289281e2b01ea7561e53400084210cec17d2a19d2d28a4542977af3e5c6fbe", size = 6414, upload-time = "2023-10-20T21:23:06.093Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a0/ab/491728fd0db79545a3f7955202b3fa09381c50a20094fb2a0e91b68dac2e/tessdata-1.0.0-py2.py3-none-any.whl", hash = "sha256:801e828d211c71380e26128db8e66fbd649ef0b0cb96f2403fbafe6c8c448ee6", size = 4314921, upload-time = "2023-10-20T21:22:36.441Z" },
+]
+
+[[package]]
+name = "tessdata-fast-eng"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "tessdata" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/67/e5/c18f71b89882b1a1aed5efadba172e0f50aafb7be40680bc7e3ce3c9f0f1/tessdata.fast_eng-1.0.0.tar.gz", hash = "sha256:d792e14a1906e52e46f4549f023835336d99cec39d8bc1206201bde8ce4fb22f", size = 5686, upload-time = "2023-10-20T21:23:08.282Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8e/cc/26a6a284a2a5ed2b811468a367a5343e2567a39d548457abc600bedaf74e/tessdata.fast_eng-1.0.0-py3-none-any.whl", hash = "sha256:bb578da6398f3abcef6a40079a0d29976fef003c53fd3de4436765ef1e421d60", size = 1983292, upload-time = "2023-10-20T21:23:03.749Z" },
 ]
 
 [[package]]
